@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "configurePresets": [
+    { "name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" } },
+    { "name": "gcc", "hidden": true, "inherits": "base", "cacheVariables": { "CMAKE_CXX_COMPILER": "g++" } },
+    { "name": "clang", "hidden": true, "inherits": "base", "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" } },
+    { "name": "gcc-release", "inherits": "gcc", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    { "name": "clang-release", "inherits": "clang", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    { "name": "gcc-sanitize", "inherits": "gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_SANITIZERS": "address,undefined" } },
+    { "name": "clang-sanitize", "inherits": "clang",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_SANITIZERS": "address,undefined" } }
+  ],
+  "buildPresets": [
+    { "name": "gcc-release", "configurePreset": "gcc-release" },
+    { "name": "clang-release", "configurePreset": "clang-release" },
+    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize" },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize" }
+  ],
+  "testPresets": [
+    { "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true } },
+    { "name": "clang-release", "configurePreset": "clang-release", "output": { "outputOnFailure": true } },
+    { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize", "output": { "outputOnFailure": true } },
+    { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true } }
+  ]
+}

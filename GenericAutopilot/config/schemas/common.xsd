@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Types shared by every category. Included by the other schemas; not used on its own. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- To change the format incompatibly, add a new version here and handle both in the loader. -->
+  <xs:simpleType name="Schema_version">
+    <xs:restriction base="xs:string"><xs:enumeration value="1.0"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Identifier">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-z][a-z0-9\-]*"/><xs:maxLength value="63"/></xs:restriction>
+  </xs:simpleType>
+  <!-- A type name may have a prefix, such as "demo.low-pass". -->
+  <xs:simpleType name="Type_name">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-z][a-z0-9\-]*(\.[a-z][a-z0-9\-]*)*"/><xs:maxLength value="127"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Property_path">
+    <xs:restriction base="xs:string"><xs:pattern value="(/[a-z][a-z0-9\-]*)+"/><xs:maxLength value="255"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Unit_symbol">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9%./^]+"/></xs:restriction>
+  </xs:simpleType>
+  <!-- Relative to the directory of the root file. The loader also rejects "..". -->
+  <xs:simpleType name="Relative_path">
+    <xs:restriction base="xs:string"><xs:pattern value="[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Rate_hz">
+    <xs:restriction base="xs:int"><xs:minInclusive value="1"/><xs:maxInclusive value="1000000"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Count">
+    <xs:restriction base="xs:int"><xs:minInclusive value="0"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Capacity">
+    <xs:restriction base="xs:int"><xs:minInclusive value="1"/><xs:maxInclusive value="16777216"/></xs:restriction>
+  </xs:simpleType>
+</xs:schema>

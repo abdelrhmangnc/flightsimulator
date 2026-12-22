@@ -1,0 +1,38 @@
+# Generic Autopilot Framework: project instructions
+
+C++17 framework for simulating and testing autopilot software components. Civilian research and
+education only.
+
+## Scope limits
+- No operational control laws, flight-ready control loops, or physical actuator commands. Use mocks.
+- Do not claim compliance or certification.
+- `../Eureka` is separate legacy code. Do not modify or reuse it.
+
+## Where things are
+- `docs/decisions.md`: accepted decisions. To change one, add a new entry that supersedes it.
+- `docs/requirements.md`: update the status and tests when a requirement is implemented.
+- `docs/implementation-plan.md`: current phase. Stop for the owner's review between phases.
+- `docs/coding-standard.md`: rules and approved deviations. A new deviation needs approval.
+
+## Architecture rules
+- Layers may include only what `tools/check_conventions.py` allows. libxml2 stays in
+  `configuration_xml`; Eigen and ERFA stay in `math`.
+- No heap allocation, blocking, or string lookup while the system runs. Startup may allocate.
+- Framework code reports failure with `Status` or `Result`, never exceptions. `GAF_ASSERT` is only
+  for programming errors, never for bad input.
+- Never ignore a failure silently: return it, report it, or record an event.
+- Stored values are SI. Time is integer nanoseconds derived from the tick count.
+- Execution timing must never influence simulated results.
+
+## Conventions
+- JSF++ naming: `Property_store`, `find_unit`, lowercase constants, uppercase acronyms (`HAL`).
+- `#ifndef` guards, `<...>` includes, no `continue`, signed arithmetic except container sizes.
+- Comments explain why. Each file starts with a short purpose comment, which also names any
+  "shall" deviation the file uses.
+
+## Build and check
+    cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
+Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All four must pass. Then:
+    find include src tests -name '*.h' -o -name '*.cpp' | xargs clang-format -i
+    find src -name '*.cpp' | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
+Packages (Ubuntu 24.04): ninja-build clang libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Vehicle identity, and metadata of its sensors and actuators. Metadata only: there is no command path. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:complexType name="Device">
+    <xs:sequence>
+      <xs:element name="channel" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="Identifier" use="required"/>
+          <xs:attribute name="unit" type="Unit_symbol" use="required"/>
+          <xs:attribute name="min" type="xs:double" use="required"/>
+          <xs:attribute name="max" type="xs:double" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="Identifier" use="required"/>
+    <xs:attribute name="type" type="Type_name" use="required"/>
+  </xs:complexType>
+  <xs:element name="vehicle">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="sensor" type="Device" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="actuator" type="Device" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+      <xs:attribute name="id" type="Identifier" use="required"/>
+      <!-- Free-form, for example "fixed-wing" or "rover". The framework gives it no meaning. -->
+      <xs:attribute name="type" type="Type_name" use="required"/>
+    </xs:complexType>
+    <xs:unique name="unique_device"><xs:selector xpath="sensor|actuator"/><xs:field xpath="@id"/></xs:unique>
+  </xs:element>
+</xs:schema>

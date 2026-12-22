@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Limits and queue sizes. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:element name="diagnostics">
+    <xs:complexType>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+      <!-- If absent, 256. -->
+      <xs:attribute name="event-queue-capacity" type="Capacity"/>
+      <!-- Requests accepted per tick. If absent, 16. -->
+      <xs:attribute name="external-write-capacity" type="Capacity"/>
+      <!-- Shut down after this many overruns. If absent or 0, never. -->
+      <xs:attribute name="max-deadline-overruns" type="Count"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

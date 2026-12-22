@@ -1,0 +1,31 @@
+# Checks that support docs/coding-standard.md.
+Checks: >
+  -*,
+  bugprone-*, -bugprone-easily-swappable-parameters,
+  cert-*, clang-analyzer-*,
+  cppcoreguidelines-avoid-goto, cppcoreguidelines-avoid-non-const-global-variables,
+  cppcoreguidelines-init-variables, cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-pro-type-member-init, cppcoreguidelines-pro-type-reinterpret-cast,
+  cppcoreguidelines-pro-type-const-cast, cppcoreguidelines-slicing,
+  google-explicit-constructor,
+  misc-no-recursion, misc-unused-parameters, misc-const-correctness,
+  performance-*, -performance-enum-size,
+  readability-braces-around-statements, readability-const-return-type,
+  readability-function-size, readability-function-cognitive-complexity,
+  readability-identifier-naming, readability-make-member-function-const
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/include/GAF/.*|.*/src/.*'
+CheckOptions:
+  readability-function-size.LineThreshold: 200
+  readability-function-cognitive-complexity.Threshold: 25
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.EnumConstantCase: lower_case
+  readability-identifier-naming.ConstexprVariableCase: lower_case
+  readability-identifier-naming.ClassCase: Leading_upper_snake_case
+  readability-identifier-naming.StructCase: Leading_upper_snake_case
+  readability-identifier-naming.EnumCase: Leading_upper_snake_case
