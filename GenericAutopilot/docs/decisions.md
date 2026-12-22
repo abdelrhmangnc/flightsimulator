@@ -1,6 +1,6 @@
 # Architecture decision record
 
-All entries are **proposed** (2026-12-22). Approved entries become **accepted**. Later changes add a
+D1 to D14 were **accepted** by the project owner on 2026-12-22. Later changes add a
 new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
