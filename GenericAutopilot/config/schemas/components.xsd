@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Component instances and reusable parameter sets. May be used by several files. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:complexType name="Parameter">
+    <xs:attribute name="name" type="Identifier" use="required"/>
+    <xs:attribute name="value" type="xs:string" use="required"/>
+    <!-- Any known unit of the right dimension; converted to SI. -->
+    <xs:attribute name="unit" type="Unit_symbol"/>
+  </xs:complexType>
+  <xs:element name="components">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="parameter-set" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence><xs:element name="parameter" type="Parameter" maxOccurs="unbounded"/></xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+          </xs:complexType>
+          <xs:unique name="unique_set_parameter"><xs:selector xpath="parameter"/><xs:field xpath="@name"/></xs:unique>
+        </xs:element>
+        <xs:element name="component" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="use-parameters" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType><xs:attribute name="ref" type="Identifier" use="required"/></xs:complexType>
+              </xs:element>
+              <!-- Overrides a value of the same name from a parameter set. -->
+              <xs:element name="parameter" type="Parameter" minOccurs="0" maxOccurs="unbounded"/>
+              <xs:element name="input" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="port" type="Identifier" use="required"/>
+                  <xs:attribute name="property" type="Property_path" use="required"/>
+                  <!-- If absent or 0, the value never becomes stale. -->
+                  <xs:attribute name="max-age-ms" type="Count"/>
+                  <!-- Read the value from the start of the tick. Breaks dependency cycles. -->
+                  <xs:attribute name="delayed" type="xs:boolean"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="output" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="port" type="Identifier" use="required"/>
+                  <xs:attribute name="property" type="Property_path" use="required"/>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="after" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType><xs:attribute name="ref" type="Identifier" use="required"/></xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="Identifier" use="required"/>
+            <xs:attribute name="type" type="Type_name" use="required"/>
+            <xs:attribute name="rate-hz" type="Rate_hz" use="required"/>
+            <!-- Tick within the period on which the component runs. If absent, 0. -->
+            <xs:attribute name="phase-ticks" type="Count"/>
+            <!-- If absent or 0, execution time is measured but not limited. -->
+            <xs:attribute name="budget-us" type="Count"/>
+            <!-- If absent, "shut-down-system". -->
+            <xs:attribute name="on-fault">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="shut-down-system"/>
+                  <xs:enumeration value="isolate-component"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+          <xs:unique name="unique_parameter"><xs:selector xpath="parameter"/><xs:field xpath="@name"/></xs:unique>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="unique_component"><xs:selector xpath="component"/><xs:field xpath="@id"/></xs:unique>
+    <xs:unique name="unique_set"><xs:selector xpath="parameter-set"/><xs:field xpath="@id"/></xs:unique>
+  </xs:element>
+</xs:schema>

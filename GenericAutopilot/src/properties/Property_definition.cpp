@@ -58,17 +58,16 @@ Status check_bounds(const Property_definition& definition) noexcept
 {
     for (const std::optional<float64>& bound : {definition.minimum, definition.maximum})
     {
-        if (!bound.has_value())
+        if (bound.has_value())
         {
-            continue;
-        }
-        if (!is_numeric(definition.type) || !is_exact_for(definition.type, *bound))
-        {
-            return Status{Status_code::invalid_argument};
-        }
-        if (!std::isfinite(*bound))
-        {
-            return Status{Status_code::not_finite};
+            if (!is_numeric(definition.type) || !is_exact_for(definition.type, *bound))
+            {
+                return Status{Status_code::invalid_argument};
+            }
+            if (!std::isfinite(*bound))
+            {
+                return Status{Status_code::not_finite};
+            }
         }
     }
     if (definition.minimum.has_value() && definition.maximum.has_value() && (*definition.minimum > *definition.maximum))

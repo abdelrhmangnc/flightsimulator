@@ -1,6 +1,6 @@
-# Architecture (proposal)
+# Architecture
 
-Status: **proposed, awaiting approval**. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. Phase 2 is implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
@@ -13,7 +13,8 @@ interfaces and are chosen where the application is assembled.
 
 ## 2. Layers and build targets
 
-An arrow means "depends on". Each box is a CMake target, so a forbidden dependency fails to build.
+An arrow means "depends on". Each box is a CMake target. All public headers
+share one include root, so `tools/check_conventions.py` also checks every include against this diagram.
 
 ```mermaid
 flowchart TD
@@ -63,7 +64,7 @@ flowchart TD
 | `math` | Vectors, matrices, attitude, and Earth geometry over Eigen and ERFA (D14) | Be used by framework targets |
 | `simulation`, desktop HAL | Mock and desktop implementations | Be depended on by framework code |
 
-These map onto the requested `src/` directories, plus `src/runtime/` for the facade and `src/math/`.
+These map onto the requested `src/` directories, plus `src/runtime/` for the facade, `src/math/`, and `src/desktop/`.
 `load_configuration` belongs to `configuration_xml`; the application calls it and passes the
 resulting `System_description` to `System`. Mermaid class detail for the central types:
 

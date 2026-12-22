@@ -3,6 +3,8 @@
 Each phase ends with a working build on GCC and Clang, passing tests, an updated traceability
 table, and a list of anything unfinished. Work stops for review between phases.
 
+**Phase 2 (steps 2a to 2e) is complete and awaits review.**
+
 | Step | Delivers | Exit criteria |
 |---|---|---|
 | **2a** Build | CMake targets and presets, warnings as errors, sanitizer presets, clang-format, clang-tidy, CI, `CLAUDE.md` | Empty library and one test build cleanly in every preset |

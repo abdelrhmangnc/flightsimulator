@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What to record, and where. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:element name="logging">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="record" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="property" type="Property_path" use="required"/>
+            <xs:attribute name="rate-hz" type="Rate_hz" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+      <!-- If absent, "info". -->
+      <xs:attribute name="min-severity">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="debug"/>
+            <xs:enumeration value="info"/>
+            <xs:enumeration value="warning"/>
+            <xs:enumeration value="error"/>
+            <xs:enumeration value="fatal"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <!-- If absent, 1024. -->
+      <xs:attribute name="queue-capacity" type="Capacity"/>
+      <!-- If absent, "log". -->
+      <xs:attribute name="output-directory" type="Relative_path"/>
+    </xs:complexType>
+    <xs:unique name="unique_record"><xs:selector xpath="record"/><xs:field xpath="@property"/></xs:unique>
+  </xs:element>
+</xs:schema>

@@ -1,6 +1,6 @@
 // Replaces every global allocation function so that tests can detect hidden allocations.
 // All forms are replaced together: mixing them with the default ones would mismatch new and delete.
-#include "Allocation_counter.h"
+#include <Allocation_counter.h>
 
 #include <atomic>
 #include <cstddef>

@@ -15,3 +15,12 @@ gaf_add_test(math_tests SOURCES unit/Math_tests.cpp DEPENDS GAF::math PkgConfig:
 target_compile_definitions(math_tests PRIVATE EIGEN_RUNTIME_NO_MALLOC)
 gaf_add_test(diagnostics_tests SOURCES unit/Diagnostics_tests.cpp DEPENDS GAF::diagnostics)
 gaf_add_test(property_tests SOURCES unit/Property_tests.cpp DEPENDS GAF::properties)
+gaf_add_test(configuration_tests
+    SOURCES unit/Component_catalog_tests.cpp unit/Validator_tests.cpp unit/Loader_tests.cpp
+    DEPENDS GAF::configuration_xml GAF::desktop)
+target_compile_definitions(configuration_tests PRIVATE
+    GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas")
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME convention_check
+    COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_conventions.py ${PROJECT_SOURCE_DIR})

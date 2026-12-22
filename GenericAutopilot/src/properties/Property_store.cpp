@@ -1,4 +1,5 @@
 // Property storage and ports.
+// Deviation DEV-12 (AV Rule 168): a fold expression over the comma operator visits each slot vector.
 #include <GAF/core/Assertion.h>
 #include <GAF/diagnostics/Event_recorder.h>
 #include <GAF/properties/Property_store.h>

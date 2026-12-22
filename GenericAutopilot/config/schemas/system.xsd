@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Root file: names the system, sets the base rate, and lists the other files. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:element name="system">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="include" minOccurs="1" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="category" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="properties"/>
+                  <xs:enumeration value="components"/>
+                  <xs:enumeration value="vehicle"/>
+                  <xs:enumeration value="simulation"/>
+                  <xs:enumeration value="logging"/>
+                  <xs:enumeration value="diagnostics"/>
+                  <xs:enumeration value="communication"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="file" type="Relative_path" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+      <xs:attribute name="name" type="Identifier" use="required"/>
+      <!-- Every component rate must divide this rate exactly. -->
+      <xs:attribute name="base-rate-hz" type="Rate_hz" use="required"/>
+    </xs:complexType>
+    <xs:unique name="unique_file"><xs:selector xpath="include"/><xs:field xpath="@file"/></xs:unique>
+  </xs:element>
+</xs:schema>

@@ -1,11 +1,33 @@
 # Requirements and traceability
 
-Status: **proposed, awaiting approval**. "§" refers to sections of the original project brief.
+Status: **accepted 2026-12-22**. "§" refers to sections of the original project brief.
 
 Verification methods: **U** unit test, **I** integration test, **F** fault injection, **G** regression
-baseline, **A** automated build or analysis check, **R** review. Every requirement is currently
-**not started**, except that BLD-3 and the Phase 1 part of DOC-1 are **ready for review**. Test names
-are added to this table as tests are written.
+baseline, **A** automated build or analysis check, **R** review.
+
+## Status after Phase 2
+
+Requirements not listed here are **not started**.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| ARC-2, ARC-4 | Done for existing layers | `convention_check` |
+| COD-1, COD-3, COD-4, COD-5 | Done for existing code | Build flags, clang-tidy, `convention_check` |
+| COD-2 | Partial | Allocation tests for math, events, and properties; whole-system test in Phase 3 |
+| CFG-1, CFG-2, CFG-3 | Done | `Loader.ReadsEveryCategory` |
+| CFG-4 to CFG-7, CFG-9 | Done | `Configuration_mistake.*` (one case per rule), `ResolveParameters.*` |
+| CFG-8 | Done | `ExecutionOrder.*` |
+| CFG-10 | Done | `Loader.OwnParametersOverrideParameterSets` |
+| CFG-11 | Done | libxml2 confined to one library by `convention_check` |
+| PRP-1 to PRP-4 | Done | `Property*` tests |
+| MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
+| SAF-1 | Partial | Configuration failures done; initialization failures in Phase 3 |
+| SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*` |
+| EXE-2 | Partial | Ordering done; execution in Phase 3 |
+| HAL-1, HAL-2 | Partial | File reading only |
+| LOG-1 | Partial | Event severities and times; log output in Phase 4 |
+| BLD-1, BLD-2, BLD-3 | Done | CMake presets, CI workflow |
+| DOC-1 | Partial | This documentation set |
 
 ## Architecture (§3, §8)
 

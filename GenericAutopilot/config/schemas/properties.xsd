@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Property definitions. May be used by several files. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:include schemaLocation="common.xsd"/>
+  <xs:element name="properties">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="property" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="path" type="Property_path" use="required"/>
+            <xs:attribute name="type" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="bool"/>
+                  <xs:enumeration value="int32"/>
+                  <xs:enumeration value="uint32"/>
+                  <xs:enumeration value="int64"/>
+                  <xs:enumeration value="float64"/>
+                  <xs:enumeration value="text"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="default" type="xs:string" use="required"/>
+            <!-- Must be an SI unit. If absent, the property is dimensionless. -->
+            <xs:attribute name="unit" type="Unit_symbol"/>
+            <xs:attribute name="min" type="xs:double"/>
+            <xs:attribute name="max" type="xs:double"/>
+            <!-- If absent, "output": written by exactly one component. -->
+            <xs:attribute name="access">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="constant"/>
+                  <xs:enumeration value="output"/>
+                  <xs:enumeration value="external"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="description" type="xs:string"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="schema-version" type="Schema_version" use="required"/>
+    </xs:complexType>
+    <xs:unique name="unique_path"><xs:selector xpath="property"/><xs:field xpath="@path"/></xs:unique>
+  </xs:element>
+</xs:schema>

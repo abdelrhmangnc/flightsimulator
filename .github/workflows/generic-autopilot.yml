@@ -1,0 +1,32 @@
+name: Generic autopilot
+on:
+  push:
+    paths: ["GenericAutopilot/**", ".github/workflows/generic-autopilot.yml"]
+  pull_request:
+    paths: ["GenericAutopilot/**", ".github/workflows/generic-autopilot.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: GenericAutopilot
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [gcc-release, clang-release, gcc-sanitize, clang-sanitize]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18 libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}
+      - run: ctest --preset ${{ matrix.preset }}
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18 clang-format-18 clang-tidy-18 libxml2-dev libeigen3-dev liberfa-dev libgtest-dev
+      - run: find include src tests -name '*.h' -o -name '*.cpp' | xargs clang-format-18 --dry-run --Werror
+      - run: cmake --preset clang-release
+      - run: find src -name '*.cpp' | xargs -P4 -n1 clang-tidy-18 -p build/clang-release --quiet

@@ -11,3 +11,23 @@ gaf_add_library(diagnostics SOURCES diagnostics/Event.cpp diagnostics/Event_queu
 gaf_add_library(properties
     SOURCES properties/Property_definition.cpp properties/Property_store.cpp
     DEPENDS GAF::diagnostics)
+
+add_library(gaf_hal INTERFACE)
+add_library(GAF::hal ALIAS gaf_hal)
+target_link_libraries(gaf_hal INTERFACE GAF::core)
+
+gaf_add_library(interfaces SOURCES interfaces/Component_catalog.cpp DEPENDS GAF::properties)
+
+gaf_add_library(configuration
+    SOURCES configuration/Configuration_report.cpp
+            configuration/Configuration_validator.cpp
+            configuration/Execution_order.cpp
+    DEPENDS GAF::interfaces)
+
+gaf_add_library(configuration_xml
+    SOURCES configuration_xml/Configuration_loader.cpp configuration_xml/XML_document.cpp
+    DEPENDS GAF::configuration GAF::hal
+    PRIVATE_DEPENDS LibXml2::LibXml2)
+target_include_directories(gaf_configuration_xml PRIVATE configuration_xml)
+
+gaf_add_library(desktop SOURCES desktop/Desktop_file_system.cpp DEPENDS GAF::hal)
