@@ -1,7 +1,7 @@
 # Architecture (proposal)
 
 Status: **proposed, awaiting approval**. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D13), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 
@@ -31,6 +31,10 @@ flowchart TD
     xml --> configuration
     xml -.-> libxml2[(libxml2, private)]
     demo --> interfaces
+    demo --> math
+    sim --> math
+    math --> core
+    math -.-> mathlibs[(Eigen, ERFA)]
     sim --> interfaces
     sim --> hal
     desktop --> hal
@@ -56,9 +60,10 @@ flowchart TD
 | `scheduler` | Building and executing the plan, timing | Know concrete component types |
 | `logging` | Recording selected data, CSV, reports, snapshots | Write files during component execution |
 | `runtime` | `System` facade, system lifecycle | Name a concrete component, vehicle, or platform |
+| `math` | Vectors, matrices, attitude, and Earth geometry over Eigen and ERFA (D14) | Be used by framework targets |
 | `simulation`, desktop HAL | Mock and desktop implementations | Be depended on by framework code |
 
-These map onto the requested `src/` directories, plus `src/runtime/` for the facade.
+These map onto the requested `src/` directories, plus `src/runtime/` for the facade and `src/math/`.
 `load_configuration` belongs to `configuration_xml`; the application calls it and passes the
 resulting `System_description` to `System`. Mermaid class detail for the central types:
 
@@ -267,6 +272,7 @@ another `Vehicle_adapter`, so there is no separate simulator interface to keep i
 | Floating-point results differ between compilers and CPUs | Regression baselines fail | Exact comparison only within one toolchain, tolerances across toolchains; no fast-math |
 | Channel interface is too narrow for some vehicles | Interface change later | Keep hosts thin; exercise it with at least two dissimilar mock vehicles in Phase 4 |
 | Standard library may allocate unexpectedly at run time | Non-deterministic timing | Tests fail on any allocation while running |
+| Rotation conventions get mixed up | Wrong attitude with no error | Rotation types name both frames; tests compare Eigen and ERFA (D14) |
 | Scope is large for one release | Shallow subsystems | Phase exit criteria; report unfinished items in the traceability table |
 | Framework is mistaken for flight-ready software | Unsafe use | Scope statement in the README; no command interface |
 
@@ -281,8 +287,10 @@ Throwaway experiments on Ubuntu 24.04 with GCC 13.3, Clang 18, and libxml2 2.9.1
 | Does it work with `-fno-exceptions` and GoogleTest? | Yes, on GCC. The Clang experiment did not include GoogleTest |
 | Is it clean under address and undefined-behavior sanitizers? | Yes for valid and invalid files on both compilers. A file containing an entity reference leaked 152 bytes, hence the DTD rule |
 | Does computing time from ticks matter? | Yes. At 600 Hz, adding a truncated nanosecond period loses 34.56 ms in 24 hours. The proposed formula is exact there |
+| Do Eigen 3.4.0 and ERFA 2.0.1 meet the constraints? | Yes, on both compilers, with sanitizers and with `-O2`. No heap allocation in a quaternion rotation, a 6x6 Cholesky solve, and a WGS84 round trip (height error under 1 nm). Builds with `-fno-exceptions` |
+| Do they agree on rotations? | Only after a transpose, hence the convention rule in D14 |
 
-The development container also needed `libxml2-dev`, `libgtest-dev`, and `libclang-rt-18-dev`.
+The development container also needed `libxml2-dev`, `libgtest-dev`, `libeigen3-dev`, `liberfa-dev`, and `libclang-rt-18-dev`.
 `cppcheck` is available as a package but not installed.
 
 ## 13. Extension points

@@ -48,7 +48,8 @@ for approval. Source files that use a "shall" deviation will also note it in the
 | DEV-8 | 182 | shall | Casts from `void*` in the XML wrapper | libxml2 callbacks pass context this way |
 | DEV-9 | 130, 132 | will | Comments only where they add information | Commenting every statement and member repeats the code |
 | DEV-10 | 208 | shall | Tests are built with exceptions enabled | GoogleTest; test code only |
+| DEV-11 | 97 | shall | C arrays passed to ERFA in the math wrapper | ERFA's C interface requires them |
 
-AV Rule 16 restricts the libraries usable in safety-critical code. Neither libxml2 nor the desktop
+AV Rule 16 restricts the libraries usable in safety-critical code. None of libxml2, Eigen, ERFA, or the desktop
 standard library is claimed to meet it, which is one reason this framework is not suitable for such use.
 

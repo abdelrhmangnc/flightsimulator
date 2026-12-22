@@ -107,6 +107,14 @@ are added to this table as tests are written.
 | SIM-3 | Simulation adapters are independent modules | 4 | A |
 | TST-1 | Unit, integration, configuration, lifecycle, scheduler, fault, numerical, and regression tests | 2 to 5 | R |
 
+## Mathematics (added by request, 2026-12-22)
+
+| ID | Requirement | Phase | Verified by |
+|---|---|---|---|
+| MTH-1 | Aerospace mathematics comes from established libraries, not new code | 2 | R |
+| MTH-2 | Fixed-size algebra, attitude, and WGS84 conversions with no heap use while running | 2 | U |
+| MTH-3 | Rotation direction and frames are explicit, and solver failures are reported as a `Status` | 2 | U |
+
 ## Logging (§12)
 
 | ID | Requirement | Phase | Verified by |

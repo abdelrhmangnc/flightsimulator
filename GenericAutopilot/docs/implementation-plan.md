@@ -7,6 +7,7 @@ table, and a list of anything unfinished. Work stops for review between phases.
 |---|---|---|
 | **2a** Build | CMake targets and presets, warnings as errors, sanitizer presets, clang-format, clang-tidy, CI, `CLAUDE.md` | Empty library and one test build cleanly in every preset |
 | **2b** Core | Status, time, units, ids, views | Unit tests, including time at very large tick counts |
+| **2b-math** Math | Wrapper over Eigen and ERFA | Eigen and ERFA cross-checked; singular matrices and bad ellipsoids return errors; no allocation |
 | **2c** Diagnostics | Event queue and counters | Overflow is counted and reported |
 | **2d** Properties | Store, ports, metadata, ownership | Second writer, wrong type, wrong unit, NaN, and range cases are tested |
 | **2e** Configuration | Data model, XSDs, loader, semantic checks | At least one invalid file per rule, asserting file, line, and code |
