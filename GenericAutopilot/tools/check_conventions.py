@@ -17,6 +17,10 @@ ALLOWED = {
     "interfaces": {"core", "diagnostics", "properties", "hal"},
     "configuration": {"core", "diagnostics", "properties", "interfaces"},
     "configuration_xml": {"core", "diagnostics", "properties", "configuration", "hal"},
+    "components": {"core", "diagnostics", "properties", "interfaces", "configuration"},
+    "scheduler": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "hal"},
+    "runtime": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "scheduler",
+                "hal"},
     "desktop": {"core", "diagnostics", "properties", "hal"},
 }
 # Third-party headers may appear only in these libraries.

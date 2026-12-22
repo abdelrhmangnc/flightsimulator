@@ -41,8 +41,12 @@ class Validator
 {
 public:
     Validator(const System_description& system, const Component_catalog& catalog, Configuration_report& report)
-        : system_{system}, catalog_{catalog}, report_{report}
+        : system_{system}, catalog_{catalog}, report_{report}, framework_properties_{framework_properties(system)}
     {
+        for (const Property_definition& property : framework_properties_)
+        {
+            properties_.emplace(property.path, &property);
+        }
     }
 
     void run()
@@ -219,7 +223,7 @@ private:
         {
             add(report_, Status_code::permission_denied, output.where,
                 "component " + quoted(component.id) + " cannot write property " + quoted(output.property) +
-                    ", which is constant or set from outside");
+                    ", which is constant, set from outside, or written by the framework");
         }
     }
 
@@ -286,6 +290,7 @@ private:
     const System_description& system_;
     const Component_catalog& catalog_;
     Configuration_report& report_;
+    std::vector<Property_definition> framework_properties_;
     std::map<std::string, const Property_definition*, std::less<>> properties_{};
     std::set<std::string> component_ids_{};
     std::map<std::string, std::string> writers_{}; // property path to component id
@@ -394,6 +399,43 @@ Result<Parameter_set> resolve_parameters(const Component_description& component,
     }
     return (report.size() == issues_before) ? Result<Parameter_set>{std::move(parameters)}
                                             : Result<Parameter_set>{Status_code::invalid_configuration};
+}
+
+std::string component_status_path(const std::string& component_id)
+{
+    return "/components/" + component_id + "/status";
+}
+
+std::vector<Property_definition> framework_properties(const System_description& system)
+{
+    const auto define =
+        [](std::string path, const std::string_view unit, const Property_value& value, std::string description)
+    {
+        Property_definition definition{};
+        definition.path = std::move(path);
+        definition.type = type_of(value);
+        definition.unit = find_unit(unit).value();
+        definition.default_value = value;
+        definition.access = Access::framework_write;
+        definition.description = std::move(description);
+        return definition;
+    };
+    std::vector<Property_definition> properties{
+        define("/simulation/time", "s", 0.0, "time since the start of the run"),
+        define("/simulation/tick", "1", std::int64_t{0}, "base tick number"),
+        define("/simulation/status", "1", std::uint32_t{0U}, "System_state"),
+        define("/diagnostics/error-count", "1", std::int64_t{0}, "events of severity error or fatal"),
+    };
+    std::set<std::string> ids{};
+    for (const Component_description& component : system.components)
+    {
+        if (ids.insert(component.id).second)
+        {
+            properties.push_back(
+                define(component_status_path(component.id), "1", std::uint32_t{0U}, "Component_state"));
+        }
+    }
+    return properties;
 }
 
 Status validate(const System_description& system, const Component_catalog& catalog, Configuration_report& report)

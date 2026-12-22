@@ -24,3 +24,5 @@ target_compile_definitions(configuration_tests PRIVATE
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME convention_check
     COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_conventions.py ${PROJECT_SOURCE_DIR})
+gaf_add_test(component_tests SOURCES unit/Component_tests.cpp DEPENDS GAF::runtime)
+gaf_add_test(system_tests SOURCES integration/System_tests.cpp DEPENDS GAF::runtime)

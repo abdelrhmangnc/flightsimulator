@@ -33,6 +33,8 @@ Every file has `schema-version="1.0"`. A DTD is not allowed.
 - **Ports:** required ports must be connected, each port once. Type must match, and so must unit.
 - **Writers:** an `output` property has exactly one writer, and at least one if anything reads it.
   `constant` and `external` properties cannot be written by components.
+- **Framework properties:** `/simulation/time`, `/simulation/tick`, `/simulation/status`,
+  `/diagnostics/error-count`, and `/components/<id>/status` can be read and recorded, but not defined.
 - **Scheduling:** each rate divides the base rate exactly. `phase-ticks` is less than the period in ticks.
   `budget-us` is at most one base tick.
 - **Order:** cycles are rejected. Mark one input in the loop `delayed="true"`.

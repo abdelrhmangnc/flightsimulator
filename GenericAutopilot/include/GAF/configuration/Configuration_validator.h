@@ -16,6 +16,14 @@ namespace GAF
 // Fails with invalid_configuration if it added any.
 Status validate(const System_description& system, const Component_catalog& catalog, Configuration_report& report);
 
+// Properties the framework itself writes. Components may read them, and configuration may record
+// them, but may not define them again. Timing measurements are deliberately not among them,
+// because they would make simulated results depend on the speed of the computer.
+std::vector<Property_definition> framework_properties(const System_description& system);
+
+// Path of the property that holds a component's lifecycle state.
+std::string component_status_path(const std::string& component_id);
+
 // Converts a component's settings into typed SI values and fills in defaults.
 Result<Parameter_set> resolve_parameters(const Component_description& component,
                                          const Component_descriptor& descriptor,

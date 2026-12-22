@@ -36,7 +36,8 @@ public:
     Status seal() noexcept;
     template <typename T>
     Result<Input_port<T>> resolve_input(std::string_view path, const Input_options& options);
-    // Each property accepts one claim, ever.
+    // Each property accepts one claim, ever. Only framework_id may claim framework_write properties,
+    // and it may claim nothing else.
     template <typename T>
     Result<Output_port<T>> claim_output(std::string_view path, const Unit& unit, Component_id owner);
 
@@ -44,6 +45,10 @@ public:
 
     // Applies external writes in request order, then latches the values delayed inputs will read.
     void begin_tick(Time_point now) noexcept;
+    // Marks every property written by this component invalid, for example after a fault.
+    void invalidate_outputs(Component_id owner) noexcept;
+    // Returns every property to its default value and discards queued external writes.
+    void reset_values() noexcept;
     // Queues a write to an external_write property. A rejected request leaves the property as it was.
     Status request_external_write(Property_id id, const Property_value& value, Time_point now) noexcept;
 
@@ -55,6 +60,8 @@ public:
     const Property_definition* definition(Property_id id) const noexcept;
     // The component that writes the property, or framework_id.
     Component_id owner(Property_id id) const noexcept;
+    // What an input port with these options would report. Invalid if the id is unknown.
+    Quality input_quality(Property_id id, Duration max_age, bool delayed, Time_point now) const noexcept;
     // Current value for logging. Never reports stale, which only a reader can judge.
     Result<Sample<Property_value>> sample(Property_id id) const noexcept;
 

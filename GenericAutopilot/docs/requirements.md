@@ -5,15 +5,16 @@ Status: **accepted 2026-12-22**. "§" refers to sections of the original project
 Verification methods: **U** unit test, **I** integration test, **F** fault injection, **G** regression
 baseline, **A** automated build or analysis check, **R** review.
 
-## Status after Phase 2
+## Status after Phase 3
 
 Requirements not listed here are **not started**.
 
 | Requirement | Status | Evidence |
 |---|---|---|
 | ARC-2, ARC-4 | Done for existing layers | `convention_check` |
+| ARC-3 | Done | Tests register components without changing the framework (`Fakes.h`) |
 | COD-1, COD-3, COD-4, COD-5 | Done for existing code | Build flags, clang-tidy, `convention_check` |
-| COD-2 | Partial | Allocation tests for math, events, and properties; whole-system test in Phase 3 |
+| COD-2 | Done for existing code | `System_test.DoesNotAllocateWhileRunning` and per-module tests |
 | CFG-1, CFG-2, CFG-3 | Done | `Loader.ReadsEveryCategory` |
 | CFG-4 to CFG-7, CFG-9 | Done | `Configuration_mistake.*` (one case per rule), `ResolveParameters.*` |
 | CFG-8 | Done | `ExecutionOrder.*` |
@@ -21,10 +22,12 @@ Requirements not listed here are **not started**.
 | CFG-11 | Done | libxml2 confined to one library by `convention_check` |
 | PRP-1 to PRP-4 | Done | `Property*` tests |
 | MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
-| SAF-1 | Partial | Configuration failures done; initialization failures in Phase 3 |
+| CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
+| SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*` |
 | SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*` |
-| EXE-2 | Partial | Ordering done; execution in Phase 3 |
-| HAL-1, HAL-2 | Partial | File reading only |
+| EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
+| EXE-3 | Partial | Both modes tested with fake clocks; real clocks in Phase 4 |
+| HAL-1, HAL-2 | Partial | Interfaces for files, time, and event sinks; file reading implemented |
 | LOG-1 | Partial | Event severities and times; log output in Phase 4 |
 | BLD-1, BLD-2, BLD-3 | Done | CMake presets, CI workflow |
 | DOC-1 | Partial | This documentation set |
@@ -44,7 +47,7 @@ Requirements not listed here are **not started**.
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
 | COD-1 | C++17; JSF++ followed where applicable; deviations recorded | 2 | A, R |
-| COD-2 | No heap allocation while running | 3 | U, I |
+| COD-2 | Done for existing code | `System_test.DoesNotAllocateWhileRunning` and per-module tests |
 | COD-3 | No recursion, no exceptions in framework code, no mutable globals | 2 | A, R |
 | COD-4 | Strict warnings as errors on GCC and Clang, with no suppression to hide defects | 2 | A |
 | COD-5 | Strong types, explicit units, const-correctness, explicit ownership | 2 | A, R |
@@ -88,7 +91,8 @@ Requirements not listed here are **not started**.
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
 | EXE-1 | Periodic execution at multiple rates | 3 | U |
-| EXE-2 | Explicit order and dependency management | 3 | U |
+| EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
+| EXE-3 | Partial | Both modes tested with fake clocks; real clocks in Phase 4 |
 | EXE-3 | Simulation time and wall-clock time | 3, 4 | U, I |
 | EXE-4 | Execution time measurement, deadline monitoring, overrun detection | 3 | U, F |
 | EXE-5 | Controlled initialization and shutdown | 3 | U, F |
@@ -113,7 +117,8 @@ Requirements not listed here are **not started**.
 
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
-| SAF-1 | Detects initialization and configuration failures | 2, 3 | U, F |
+| CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
+| SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*` |
 | SAF-2 | Detects invalid numbers and stale data | 2 | U, F |
 | SAF-3 | Component health reporting and error propagation | 3 | U, F |
 | SAF-4 | Diagnostic event recording | 2 | U |

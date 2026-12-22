@@ -3,8 +3,9 @@
 A vehicle-independent C++17 framework for building, configuring, and testing autopilot
 software components in simulation. For civilian robotics research and education.
 
-**Status: Phase 2 of 6.** The property system, configuration loading and validation, diagnostics, and
-math wrapper work and are tested. Components cannot run yet: the execution engine is Phase 3.
+**Status: Phase 3 of 6.** The framework loads and checks a configuration and runs its components on a
+schedule, with fault handling. Real clocks, demonstration components, simulated vehicles, and log files
+are Phase 4, so there is no runnable application yet.
 
 This is not flight-ready software. It contains no operational control algorithms and issues no
 physical actuator commands, and it makes no claim of compliance with, or certification to, any

@@ -16,7 +16,7 @@ add_library(gaf_hal INTERFACE)
 add_library(GAF::hal ALIAS gaf_hal)
 target_link_libraries(gaf_hal INTERFACE GAF::core)
 
-gaf_add_library(interfaces SOURCES interfaces/Component_catalog.cpp DEPENDS GAF::properties)
+gaf_add_library(interfaces SOURCES interfaces/Component_catalog.cpp interfaces/Port_binder.cpp DEPENDS GAF::properties)
 
 gaf_add_library(configuration
     SOURCES configuration/Configuration_report.cpp
@@ -31,3 +31,13 @@ gaf_add_library(configuration_xml
 target_include_directories(gaf_configuration_xml PRIVATE configuration_xml)
 
 gaf_add_library(desktop SOURCES desktop/Desktop_file_system.cpp DEPENDS GAF::hal)
+
+gaf_add_library(components
+    SOURCES components/Component_manager.cpp components/Component_registry.cpp components/Component_state.cpp
+    DEPENDS GAF::configuration)
+
+gaf_add_library(scheduler
+    SOURCES scheduler/Execution_engine.cpp scheduler/Execution_plan.cpp
+    DEPENDS GAF::components GAF::hal)
+
+gaf_add_library(runtime SOURCES runtime/System.cpp runtime/System_state.cpp DEPENDS GAF::scheduler)

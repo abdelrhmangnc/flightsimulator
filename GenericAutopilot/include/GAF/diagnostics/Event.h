@@ -28,6 +28,7 @@ enum class Event_code : std::uint8_t
     state_changed,
     transition_rejected,
     component_fault,
+    health_changed,
     component_isolated,
     deadline_overrun,
     tick_slip,
@@ -39,6 +40,7 @@ enum class Event_code : std::uint8_t
     log_records_dropped,
     shutdown_requested
 };
+constexpr std::size_t severity_count{static_cast<std::size_t>(Severity::fatal) + 1U};
 constexpr std::size_t event_code_count{static_cast<std::size_t>(Event_code::shutdown_requested) + 1U};
 
 struct Event

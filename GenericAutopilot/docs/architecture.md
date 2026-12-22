@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **accepted 2026-12-22**. Phase 2 is implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. Phases 2 and 3 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
@@ -27,7 +27,7 @@ flowchart TD
     runtime --> logging
     runtime --> configuration
     scheduler --> components
-    components --> interfaces
+    components --> configuration
     configuration --> interfaces
     xml --> configuration
     xml -.-> libxml2[(libxml2, private)]
@@ -187,6 +187,18 @@ degraded, failed) is reported separately from lifecycle state.
 - **Timing data cannot affect results.** Execution cost comes from a separate stopwatch, is not
   readable by components, and is logged to a separate file. Simulated runs can therefore be
   compared byte for byte.
+
+### Behavior worth knowing
+
+- An error during `initialize` always stops the system, whatever the component's fault policy. The
+  policy applies from `start` onward.
+- After an unrecoverable fault, `System` shuts the components down itself, in reverse order.
+- An isolated component stays off until the system is paused and reset.
+- `reset` restores every initial value, and a simulated run then repeats exactly.
+- `max-deadline-overruns` is the one setting that lets timing affect a simulated run, because it stops
+  it. Leave it unset for reproducible simulation.
+- The framework publishes `/simulation/time`, `/simulation/tick`, `/simulation/status`,
+  `/diagnostics/error-count`, and `/components/<id>/status`. It publishes no timing measurements.
 
 ## 6. Property system
 

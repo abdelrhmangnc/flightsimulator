@@ -49,7 +49,7 @@ approved on 2026-12-22. **DEV-12 is new and awaits approval.** Source files that
 | DEV-9 | 130, 132 | will | Comments only where they add information | Commenting every statement and member repeats the code |
 | DEV-10 | 208 | shall | Tests are built with exceptions enabled | GoogleTest; test code only |
 | DEV-11 | 97 | shall | C arrays passed to ERFA in the math wrapper | ERFA's C interface requires them |
-| DEV-12 | 168 | shall | One fold expression over the comma operator, in `Property_store.cpp` | The C++17 way to visit every element of a tuple; the alternative is six repeated calls |
+| DEV-12 | 168 | shall | Fold expressions over the comma operator, in `Property_store.cpp` | The C++17 way to visit every element of a tuple; the alternative is six repeated calls each time |
 
 AV Rule 16 restricts the libraries usable in safety-critical code. None of libxml2, Eigen, ERFA, or the desktop
 standard library is claimed to meet it, which is one reason this framework is not suitable for such use.

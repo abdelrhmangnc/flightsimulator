@@ -43,6 +43,9 @@ struct Property_slot
     Event_recorder* events{nullptr};
 };
 
+// Quality as seen by a reader that accepts values up to max_age old. Zero disables the check.
+Quality quality_for_reader(Quality quality, Time_point time, Access access, Duration max_age, Time_point now) noexcept;
+
 template <typename T>
 class Input_port
 {

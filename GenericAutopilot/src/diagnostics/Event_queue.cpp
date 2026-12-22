@@ -17,6 +17,11 @@ void Event_queue::record(const Event& event) noexcept
     {
         ++counts_[code];
     }
+    const auto severity = static_cast<std::size_t>(event.severity);
+    if (severity < severity_counts_.size())
+    {
+        ++severity_counts_[severity];
+    }
     const std::int64_t sequence{next_sequence_};
     ++next_sequence_;
     if (size_ == events_.size())
@@ -53,6 +58,12 @@ std::int64_t Event_queue::count(const Event_code code) const noexcept
 {
     const auto index = static_cast<std::size_t>(code);
     return (index < counts_.size()) ? counts_[index] : 0;
+}
+
+std::int64_t Event_queue::count(const Severity severity) const noexcept
+{
+    const auto index = static_cast<std::size_t>(severity);
+    return (index < severity_counts_.size()) ? severity_counts_[index] : 0;
 }
 
 std::int64_t Event_queue::dropped() const noexcept
