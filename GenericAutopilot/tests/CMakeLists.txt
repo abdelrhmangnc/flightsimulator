@@ -13,7 +13,7 @@ function(gaf_add_test name)
 endfunction()
 
 gaf_add_test(core_tests SOURCES unit/Core_tests.cpp DEPENDS GAF::core)
-gaf_add_test(math_tests SOURCES unit/Math_tests.cpp DEPENDS GAF::math PkgConfig::ERFA)
+gaf_add_test(math_tests SOURCES unit/Math_tests.cpp DEPENDS GAF::math GAF::erfa)
 target_compile_definitions(math_tests PRIVATE EIGEN_RUNTIME_NO_MALLOC)
 gaf_add_test(diagnostics_tests SOURCES unit/Diagnostics_tests.cpp DEPENDS GAF::diagnostics)
 gaf_add_test(property_tests SOURCES unit/Property_tests.cpp DEPENDS GAF::properties)
