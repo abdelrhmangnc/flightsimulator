@@ -17,8 +17,8 @@ public:
     virtual Span<const Channel_descriptor> channels() const noexcept = 0;
     // Starts again from the beginning.
     virtual Status reset() noexcept = 0;
-    // Fills one sample per channel with the latest data. The time of a sample is when it was
-    // acquired, not when it was polled. A channel without data yet has quality never_written.
+    // Fills one sample per channel, or per element of a vector or attitude, with the latest data. The time of a sample
+    // is when it was acquired, not when it was polled. A channel without data yet has quality never_written.
     virtual Status poll(Time_point now, Span<Sample<float64>> samples) noexcept = 0;
 
 protected:

@@ -19,7 +19,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | CFG-8 | Done | `ExecutionOrder.*` |
 | CFG-10 | Done | `Loader.OwnParametersOverrideParameterSets` |
 | CFG-11 | Done | libxml2 confined to one library by `convention_check` |
-| PRP-1 to PRP-4 | Done | `Property*` tests |
+| PRP-1 to PRP-4 | Done | `Property*` tests, `Spatial_test.*` |
 | CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
 | CMP-4 | Done | `Library_test.*`, `Application_test.SignalsDemoShowsTheFaultAndTheMessage` |
 | EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
@@ -33,7 +33,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | SIM-1 | Done | `Application_test.SimulatedRunsAreByteIdentical`, `regression_baselines` |
 | SIM-2, SIM-3 | Done | `Replay.*`, `Recording_mistake.*`, `Library_test.VehicleLoopRepeatsAfterReset`, `convention_check`; optional build: `Jsbsim.*` |
 | TST-1 | Done | Unit, integration, configuration, lifecycle, scheduler, fault, numerical, and regression tests exist |
-| MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
+| MTH-1 to MTH-3 | Done | `Rotation.*`, `Turntable_example.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
 | LOG-1, LOG-2, LOG-3 | Done | `Run_log_test.*`, `Application_test.*` |
 | LOG-4 | Done | `Run_log_test.DoesNotAllocateWhileRunning`. File writes happen after the components, and may block ([logging.md](logging.md)) |
 | BLD-1, BLD-2, BLD-3 | Done | CMake presets, CI workflow |

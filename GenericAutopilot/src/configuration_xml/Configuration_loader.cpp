@@ -192,8 +192,9 @@ private:
     static Property_type property_type(const std::string& name)
     {
         Property_type result{Property_type::real64};
-        for (const Property_type type : {Property_type::boolean, Property_type::int32, Property_type::uint32,
-                                         Property_type::int64, Property_type::real64, Property_type::text})
+        for (const Property_type type :
+             {Property_type::boolean, Property_type::int32, Property_type::uint32, Property_type::int64,
+              Property_type::real64, Property_type::text, Property_type::vector3, Property_type::attitude})
         {
             if (to_text(type) == name)
             {

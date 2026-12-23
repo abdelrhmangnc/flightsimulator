@@ -33,6 +33,8 @@ gaf_add_test(logging_tests SOURCES unit/Logging_tests.cpp DEPENDS GAF::runtime)
 gaf_add_test(simulation_tests SOURCES unit/Simulation_tests.cpp DEPENDS GAF::simulation GAF::desktop)
 if(GAF_BUILD_EXAMPLES)
     gaf_add_test(application_tests SOURCES integration/Application_tests.cpp DEPENDS gaf_demo_application)
+    gaf_add_test(spatial_tests SOURCES integration/Spatial_tests.cpp
+        DEPENDS gaf_demo_application GAF::runtime GAF::simulation)
     gaf_add_test(tutorial_tests SOURCES integration/Tutorial_tests.cpp DEPENDS gaf_tutorial GAF::runtime)
     add_test(NAME document_check
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_documents.py ${PROJECT_SOURCE_DIR}
@@ -51,7 +53,7 @@ if(GAF_JSBSIM AND GAF_BUILD_EXAMPLES)
         DEPENDS GAF::jsbsim libJSBSim gaf_demo_application GAF::runtime)
     target_compile_definitions(jsbsim_tests PRIVATE GAF_JSBSIM_DATA_DIRECTORY="${GAF_JSBSIM_DATA_DIRECTORY}")
 endif()
-foreach(name IN ITEMS jsbsim_tests application_tests library_component_tests)
+foreach(name IN ITEMS jsbsim_tests spatial_tests application_tests library_component_tests)
     if(TARGET ${name})
         target_compile_definitions(${name} PRIVATE
             GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas"

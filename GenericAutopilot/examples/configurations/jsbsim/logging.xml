@@ -9,4 +9,7 @@
   <record property="/airplane/heading" rate-hz="10"/>
   <record property="/airplane/airspeed" rate-hz="10"/>
   <record property="/airplane/climb-rate" rate-hz="10"/>
+  <record property="/airplane/position" rate-hz="10"/>
+  <record property="/airplane/velocity" rate-hz="10"/>
+  <record property="/airplane/attitude" rate-hz="10"/>
 </logging>

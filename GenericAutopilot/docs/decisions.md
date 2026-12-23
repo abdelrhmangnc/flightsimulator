@@ -1,6 +1,6 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 followed on 2026-12-23. Later changes add a
+D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 and D16 followed on 2026-12-23. Later changes add a
 new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -115,3 +115,24 @@ core does not depend on it.
   LGPL-2.1. Keeping it optional keeps all three out of every other build.
 - **Rejected:** JSBSim's own reset, because two of the three aircraft tested did not repeat exactly after it.
   The adapter loads the aircraft again.
+
+## D16. Vector and attitude properties are plain data
+
+- **Decision (2026-12-23):** two more property types, `vector3` (x y z) and `attitude` (unit quaternion w x y z).
+  The owner asked for them; the details below have not been individually reviewed. This replaces the first
+  version's rule that a vector is several properties.
+- **Why:** the numbers of a vector then share one time and one quality, so a reader can never combine the
+  north of one moment with the east of another. One connection replaces three or four.
+- **Plain structs in `core`, not Eigen types:** the framework stays free of Eigen (D14). `math` converts them
+  with `from_value` and `to_value`.
+- **Quaternion rather than angles or a matrix:** it has no singularity and only one constraint, which every
+  write checks. A quaternion that is not of unit length to about 1e-6 is rejected, not repaired, because it
+  usually means a mistake.
+- **One meaning for `attitude`:** body to north-east-down, the convention of `math`. Other rotations, such as
+  a sensor's mounting angle, would need their own type.
+- **Channels stay lists of numbers.** A vector takes three places and an attitude four. The interfaces of
+  vehicles, controllers, and sensors did not change, and code without vectors works as before.
+- **Alternatives:** general arrays would need a size in every descriptor and could not check a quaternion.
+  Groups of scalar properties would keep the problem of mixed times.
+- **Cost:** the coordinate frame of a `vector3` is not checked. Connecting a body vector to an input that
+  expects north-east-down is accepted if the units agree, just as with single numbers before.

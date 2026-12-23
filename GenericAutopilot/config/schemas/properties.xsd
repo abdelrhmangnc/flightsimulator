@@ -17,6 +17,8 @@
                   <xs:enumeration value="int64"/>
                   <xs:enumeration value="float64"/>
                   <xs:enumeration value="text"/>
+                  <xs:enumeration value="vector3"/>
+                  <xs:enumeration value="attitude"/>
                 </xs:restriction>
               </xs:simpleType>
             </xs:attribute>

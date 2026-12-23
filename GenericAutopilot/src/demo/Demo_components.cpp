@@ -1,6 +1,7 @@
 // Demonstration components.
 #include <GAF/core/Unit_constants.h>
 #include <GAF/demo/Demo_components.h>
+#include <GAF/math/Rotation.h>
 
 #include <array>
 #include <charconv>
@@ -396,6 +397,95 @@ private:
     std::size_t length_{0U};
 };
 
+// ---- Turntable ----
+
+const std::array<Parameter_descriptor, 2> turntable_parameters{{
+    {"angular-rate", Property_type::vector3, Units::radian_per_second, {}, -100.0, 100.0}, // about the body axes
+    {"start", Property_type::attitude, Units::one, Property_value{Attitude_value{}}, {}, {}},
+}};
+const std::array<Port_descriptor, 2> turntable_outputs{{
+    {"attitude", Property_type::attitude, Units::one, true},
+    {"angular-rate", Property_type::vector3, Units::radian_per_second, false},
+}};
+
+class Turntable final : public Simple_component
+{
+public:
+    Status configure(const Parameter_set& parameters, Port_binder& ports) override
+    {
+        Attitude_value start{};
+        const Status status{
+            first_error({load(parameters, "angular-rate", rate_rad_s_), load(parameters, "start", start),
+                         ports.bind("attitude", attitude_), ports.bind("angular-rate", rate_output_)})};
+        const Result<Attitude> converted{Math::from_value(start)};
+        if (converted.is_ok())
+        {
+            start_ = converted.value();
+        }
+        return first_error({status, converted.status()});
+    }
+    Status execute(const Execution_context& context) noexcept override
+    {
+        // Computed from the total time, so that rounding errors do not add up.
+        const float64 time_s{to_seconds(context.now - Time_point{})};
+        const Result<Turn> turn{Turn::from_rate(Math::from_value(rate_rad_s_), time_s)};
+        if (!turn.is_ok())
+        {
+            return turn.status();
+        }
+        const Status status{attitude_.write(Math::to_value(start_ * turn.value()), context.now)};
+        return rate_output_.is_connected() ? first_error({status, rate_output_.write(rate_rad_s_, context.now)})
+                                           : status;
+    }
+
+private:
+    using Attitude = Math::Rotation<Math::NED_frame, Math::Body_frame>;
+    using Turn = Math::Rotation<Math::Body_frame, Math::Body_frame>; // from the body now to the body at the start
+
+    Output_port<Attitude_value> attitude_{};
+    Output_port<Vector3_value> rate_output_{};
+    Vector3_value rate_rad_s_{};
+    Attitude start_{};
+};
+
+// ---- Body to north-east-down conversion ----
+
+const std::array<Port_descriptor, 2> body_to_ned_inputs{{
+    {"attitude", Property_type::attitude, Units::one, true},
+    {"body", Property_type::vector3, Units::meter, true},
+}};
+const std::array<Port_descriptor, 1> body_to_ned_output{{{"ned", Property_type::vector3, Units::meter, true}}};
+
+class Body_to_ned final : public Simple_component
+{
+public:
+    Status configure(const Parameter_set& /*parameters*/, Port_binder& ports) override
+    {
+        return first_error({ports.bind("attitude", attitude_), ports.bind("body", body_), ports.bind("ned", ned_)});
+    }
+    Status execute(const Execution_context& context) noexcept override
+    {
+        const Sample<Attitude_value> attitude{attitude_.read(context.now)};
+        const Sample<Vector3_value> body{body_.read(context.now)};
+        const bool is_valid{(attitude.quality == Quality::valid) && (body.quality == Quality::valid)};
+        set_health(is_valid ? Health::healthy : Health::degraded);
+        if (!is_valid)
+        {
+            ned_.invalidate();
+            return Status{};
+        }
+        const Result<Math::Rotation<Math::NED_frame, Math::Body_frame>> rotation{Math::from_value(attitude.value)};
+        return rotation.is_ok()
+                   ? ned_.write(Math::to_value(rotation.value().transform(Math::from_value(body.value))), context.now)
+                   : rotation.status();
+    }
+
+private:
+    Input_port<Attitude_value> attitude_{};
+    Input_port<Vector3_value> body_{};
+    Output_port<Vector3_value> ned_{};
+};
+
 template <typename T>
 std::unique_ptr<Component> create()
 {
@@ -418,6 +508,10 @@ Status register_demo_components(Component_registry& registry, HAL::Byte_channels
                      [&channels] { return std::make_unique<Sender>(channels); }),
         registry.add({"demo.receiver", view_of(channel_parameters), {}, view_of(count_output)},
                      [&channels] { return std::make_unique<Receiver>(channels); }),
+        registry.add({"demo.turntable", view_of(turntable_parameters), {}, view_of(turntable_outputs)},
+                     &create<Turntable>),
+        registry.add({"demo.body-to-ned", {}, view_of(body_to_ned_inputs), view_of(body_to_ned_output)},
+                     &create<Body_to_ned>),
     });
 }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- Vector and attitude properties: where is the tip of an arm on a tilted turntable? -->
+<system schema-version="1.0" name="attitude" base-rate-hz="100">
+  <include category="properties" file="attitude/properties.xml"/>
+  <include category="components" file="attitude/components.xml"/>
+  <include category="logging" file="attitude/logging.xml"/>
+  <include category="simulation" file="shared/simulated.xml"/>
+</system>

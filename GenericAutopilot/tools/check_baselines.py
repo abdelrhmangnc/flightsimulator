@@ -12,10 +12,11 @@ import pathlib
 import subprocess
 import sys
 
-NAMES = ("signals", "rover", "multirotor", "replay", "tutorial")
+NAMES = ("signals", "rover", "multirotor", "replay", "tutorial", "attitude")
 FILES = ("properties.csv", "events.csv", "report.txt")
 # Keeps the stored files small: only rows at whole multiples of this time are compared.
 PROPERTY_INTERVAL_NS = 500_000_000
+NUMERIC_TYPES = {"float64", "vector3", "attitude"}
 RELATIVE_TOLERANCE = 1e-9
 ABSOLUTE_TOLERANCE = 1e-9
 
@@ -27,9 +28,13 @@ def reduced(name, text):
     return lines[:1] + [line for line in lines[1:] if int(line.split(",", 1)[0]) % PROPERTY_INTERVAL_NS == 0]
 
 
-def is_same_number(a, b):
+def are_same_numbers(a, b):
+    """Compares numbers separated by spaces: one, or those of a vector or attitude."""
+    a, b = a.split(" "), b.split(" ")
     try:
-        return math.isclose(float(a), float(b), rel_tol=RELATIVE_TOLERANCE, abs_tol=ABSOLUTE_TOLERANCE)
+        return len(a) == len(b) and all(
+            math.isclose(float(x), float(y), rel_tol=RELATIVE_TOLERANCE, abs_tol=ABSOLUTE_TOLERANCE)
+            for x, y in zip(a, b))
     except ValueError:
         return False
 
@@ -39,8 +44,8 @@ def is_same_line(name, expected, actual):
         return True
     a, b = expected.split(","), actual.split(",")
     # Column 4 of properties.csv is the value. Everything else is exact.
-    return (name == "properties.csv" and len(a) == len(b) == 6 and a[2] == "float64" and a[:4] == b[:4]
-            and a[5] == b[5] and is_same_number(a[4], b[4]))
+    return (name == "properties.csv" and len(a) == len(b) == 6 and a[2] in NUMERIC_TYPES and a[:4] == b[:4]
+            and a[5] == b[5] and are_same_numbers(a[4], b[4]))
 
 
 def differences(name, expected, actual):

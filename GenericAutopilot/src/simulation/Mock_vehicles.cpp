@@ -361,6 +361,12 @@ Status register_mock_vehicle(Component_registry& registry,
     return status.is_ok() ? register_mock_controller(registry, type_name + "-controller", states, demands) : status;
 }
 
+bool all_scalar(const Channels channels) noexcept
+{
+    return std::all_of(channels.begin(), channels.end(),
+                       [](const HAL::Channel_descriptor& channel) { return channel.type == Property_type::real64; });
+}
+
 } // namespace
 
 Status register_mock_controller(Component_registry& registry,
@@ -368,12 +374,20 @@ Status register_mock_controller(Component_registry& registry,
                                 const Channels inputs,
                                 const Channels demands)
 {
+    if (!all_scalar(inputs) || !all_scalar(demands))
+    {
+        return Status{Status_code::invalid_argument};
+    }
     return register_controller(registry, type_name,
                                [inputs, demands] { return std::make_unique<Mock_controller>(inputs, demands); });
 }
 
 Status register_mock_sensor(Component_registry& registry, const std::string& type_name, const Channels channels)
 {
+    if (!all_scalar(channels))
+    {
+        return Status{Status_code::invalid_argument};
+    }
     const std::vector<Port_descriptor> inputs{ports_for(channels, true)};
     const std::vector<Port_descriptor> outputs{ports_for(channels, false)};
     return registry.add({type_name,

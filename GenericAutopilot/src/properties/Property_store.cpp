@@ -28,13 +28,15 @@ Quality initial_quality(const Access access) noexcept
 template <typename Slot_vectors, typename Action>
 void for_each_type(Slot_vectors& slots, const Action& action) noexcept
 {
-    static_assert(std::tuple_size_v<Slot_vectors> == 6U, "add a call below for each new property type");
+    static_assert(std::tuple_size_v<Slot_vectors> == 8U, "add a call below for each new property type");
     action(std::get<std::vector<Property_slot<bool>>>(slots));
     action(std::get<std::vector<Property_slot<std::int32_t>>>(slots));
     action(std::get<std::vector<Property_slot<std::uint32_t>>>(slots));
     action(std::get<std::vector<Property_slot<std::int64_t>>>(slots));
     action(std::get<std::vector<Property_slot<float64>>>(slots));
     action(std::get<std::vector<Property_slot<Text>>>(slots));
+    action(std::get<std::vector<Property_slot<Vector3_value>>>(slots));
+    action(std::get<std::vector<Property_slot<Attitude_value>>>(slots));
 }
 
 } // namespace
@@ -451,23 +453,31 @@ template class Input_port<std::uint32_t>;
 template class Input_port<std::int64_t>;
 template class Input_port<float64>;
 template class Input_port<Text>;
+template class Input_port<Vector3_value>;
+template class Input_port<Attitude_value>;
 template class Output_port<bool>;
 template class Output_port<std::int32_t>;
 template class Output_port<std::uint32_t>;
 template class Output_port<std::int64_t>;
 template class Output_port<float64>;
 template class Output_port<Text>;
+template class Output_port<Vector3_value>;
+template class Output_port<Attitude_value>;
 template Result<Input_port<bool>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Input_port<std::int32_t>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Input_port<std::uint32_t>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Input_port<std::int64_t>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Input_port<float64>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Input_port<Text>> Property_store::resolve_input(std::string_view, const Input_options&);
+template Result<Input_port<Vector3_value>> Property_store::resolve_input(std::string_view, const Input_options&);
+template Result<Input_port<Attitude_value>> Property_store::resolve_input(std::string_view, const Input_options&);
 template Result<Output_port<bool>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 template Result<Output_port<std::int32_t>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 template Result<Output_port<std::uint32_t>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 template Result<Output_port<std::int64_t>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 template Result<Output_port<float64>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 template Result<Output_port<Text>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
+template Result<Output_port<Vector3_value>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
+template Result<Output_port<Attitude_value>> Property_store::claim_output(std::string_view, const Unit&, Component_id);
 
 } // namespace GAF

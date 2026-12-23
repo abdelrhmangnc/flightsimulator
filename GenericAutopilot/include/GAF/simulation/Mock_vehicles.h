@@ -11,6 +11,7 @@ namespace GAF::Simulation
 
 // A mock controller with these inputs and demands. It is open loop: each demand follows a slow sine
 // wave between fractions of its range, and goes to zero while any input is not valid.
+// Refuses vector and attitude channels, as the mock sensor does.
 Status register_mock_controller(Component_registry& registry,
                                 const std::string& type_name,
                                 Span<const HAL::Channel_descriptor> inputs,

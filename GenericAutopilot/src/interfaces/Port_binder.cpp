@@ -105,11 +105,15 @@ template Status Port_binder::bind(std::string_view, Input_port<std::uint32_t>&);
 template Status Port_binder::bind(std::string_view, Input_port<std::int64_t>&);
 template Status Port_binder::bind(std::string_view, Input_port<float64>&);
 template Status Port_binder::bind(std::string_view, Input_port<Text>&);
+template Status Port_binder::bind(std::string_view, Input_port<Vector3_value>&);
+template Status Port_binder::bind(std::string_view, Input_port<Attitude_value>&);
 template Status Port_binder::bind(std::string_view, Output_port<bool>&);
 template Status Port_binder::bind(std::string_view, Output_port<std::int32_t>&);
 template Status Port_binder::bind(std::string_view, Output_port<std::uint32_t>&);
 template Status Port_binder::bind(std::string_view, Output_port<std::int64_t>&);
 template Status Port_binder::bind(std::string_view, Output_port<float64>&);
 template Status Port_binder::bind(std::string_view, Output_port<Text>&);
+template Status Port_binder::bind(std::string_view, Output_port<Vector3_value>&);
+template Status Port_binder::bind(std::string_view, Output_port<Attitude_value>&);
 
 } // namespace GAF

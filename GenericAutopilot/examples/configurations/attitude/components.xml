@@ -1,0 +1,14 @@
+<components schema-version="1.0">
+  <component id="table" type="demo.turntable" rate-hz="100">
+    <!-- One turn in 4 s about the body z axis. It starts pitched up by 60 degrees. -->
+    <parameter name="angular-rate" value="0 0 90" unit="deg/s"/>
+    <parameter name="start" value="0.8660254037844386 0 0.5 0"/>
+    <output port="attitude" property="/table/attitude"/>
+    <output port="angular-rate" property="/table/angular-rate"/>
+  </component>
+  <component id="arm" type="demo.body-to-ned" rate-hz="50">
+    <input port="attitude" property="/table/attitude" max-age-ms="50"/>
+    <input port="body" property="/arm/body"/>
+    <output port="ned" property="/arm/ned"/>
+  </component>
+</components>

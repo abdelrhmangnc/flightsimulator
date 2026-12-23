@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <tuple>
 
 using namespace GAF;
 
@@ -35,6 +36,12 @@ const std::array<std::pair<const char*, const char*>, 13> states{{{"north", "m"}
                                                                   {"yaw-rate", "rad/s"},
                                                                   {"airspeed", "m/s"},
                                                                   {"climb-rate", "m/s"}}};
+
+const std::array<std::tuple<const char*, const char*, Property_value>, 4> spatial_states{
+    {{"position", "m", Vector3_value{}},
+     {"velocity", "m/s", Vector3_value{}},
+     {"attitude", "1", Attitude_value{}},
+     {"angular-rate", "rad/s", Vector3_value{}}}};
 
 struct Flight_options
 {
@@ -80,6 +87,16 @@ public:
             description_.properties.push_back(property);
             airplane.outputs.push_back({name, property.definition.path, {}, false, {}});
         }
+        for (const auto& [name, unit, value] : spatial_states)
+        {
+            Property_declaration property{};
+            property.definition.path = std::string{"/"} + name;
+            property.definition.type = type_of(value);
+            property.definition.unit = find_unit(unit).value();
+            property.definition.default_value = value;
+            description_.properties.push_back(property);
+            airplane.outputs.push_back({name, property.definition.path, {}, false, {}});
+        }
         description_.components = {airplane};
         description_.base_rate_hz = setup.rate_hz;
     }
@@ -92,6 +109,12 @@ public:
         ASSERT_TRUE(configure().is_ok()) << messages;
         ASSERT_TRUE(system.initialize().is_ok()) << messages;
         ASSERT_TRUE(system.start().is_ok());
+    }
+    template <typename T>
+    T get(const std::string& state)
+    {
+        const Property_store& store{*system.properties()};
+        return std::get<T>(store.sample(store.find("/" + state).value()).value().value);
     }
     float64 operator[](const std::string& state)
     {
@@ -206,6 +229,41 @@ TEST(Jsbsim, StartsAsConfigured)
     EXPECT_NEAR(fly(options, 1, "airspeed"), 55.0, 0.1);
     EXPECT_NEAR(fly(options, 1, "north"), 0.55 * std::cos(60.0 * degree), 0.01);
     EXPECT_NEAR(fly(options, 1, "east"), 0.55 * std::sin(60.0 * degree), 0.01);
+}
+
+TEST(Jsbsim, VectorsAgreeWithSingleNumbers)
+{
+    Flight_options options{};
+    options.controls = {0.1, -0.05, 0.05, 1.0};
+    Flight flight{options};
+    flight.start();
+    Vector3_value previous{};
+    for (std::int32_t tick{0}; tick < 1000; ++tick)
+    {
+        ASSERT_TRUE(flight.system.step().is_ok());
+        const auto position = flight.get<Vector3_value>("position");
+        const auto velocity = flight.get<Vector3_value>("velocity");
+        const auto rate = flight.get<Vector3_value>("angular-rate");
+        const auto q = flight.get<Attitude_value>("attitude");
+        ASSERT_DOUBLE_EQ(position.x, flight["north"]);
+        ASSERT_DOUBLE_EQ(position.y, flight["east"]);
+        ASSERT_DOUBLE_EQ(velocity.z, -flight["climb-rate"]);
+        ASSERT_EQ(rate, (Vector3_value{flight["roll-rate"], flight["pitch-rate"], flight["yaw-rate"]}));
+        // Where the nose points, once from the quaternion and once from the angles.
+        const float64 north{1.0 - (2.0 * ((q.y * q.y) + (q.z * q.z)))};
+        const float64 east{2.0 * ((q.x * q.y) + (q.w * q.z))};
+        const float64 down{2.0 * ((q.x * q.z) - (q.w * q.y))};
+        ASSERT_NEAR(north, std::cos(flight["pitch"]) * std::cos(flight["heading"]), 1.0e-12);
+        ASSERT_NEAR(east, std::cos(flight["pitch"]) * std::sin(flight["heading"]), 1.0e-12);
+        ASSERT_NEAR(down, -std::sin(flight["pitch"]), 1.0e-12);
+        if (tick > 0)
+        {
+            ASSERT_NEAR((position.x - previous.x) / 0.01, velocity.x, 0.2);
+            ASSERT_NEAR((position.y - previous.y) / 0.01, velocity.y, 0.2);
+            ASSERT_NEAR((position.z - previous.z) / 0.01, velocity.z, 0.2);
+        }
+        previous = position;
+    }
 }
 
 TEST(Jsbsim, ControlsActInTheDocumentedDirections)

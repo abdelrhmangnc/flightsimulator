@@ -53,7 +53,7 @@ gaf_add_library(simulation
     SOURCES simulation/Mock_services.cpp simulation/Mock_vehicles.cpp simulation/Replay.cpp
     DEPENDS GAF::components)
 
-gaf_add_library(demo SOURCES demo/Demo_components.cpp DEPENDS GAF::components)
+gaf_add_library(demo SOURCES demo/Demo_components.cpp DEPENDS GAF::components PRIVATE_DEPENDS GAF::math)
 
 if(GAF_JSBSIM)
     gaf_add_library(jsbsim

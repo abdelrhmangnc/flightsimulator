@@ -28,10 +28,13 @@ struct Row
 {
     std::string_view path{};
     Unit unit{};
-    Sample<float64> sample{};
+    Property_type type{Property_type::real64};
+    Sample<Property_value> sample{};
 };
 
 constexpr std::size_t type_column{2U};
+constexpr std::array<Property_type, 3> replayed_types{
+    {Property_type::real64, Property_type::vector3, Property_type::attitude}};
 using Fields = std::array<std::string_view, recording_column_count>;
 
 // Text values may contain commas, so only the columns before the value are reliable for other types.
@@ -45,19 +48,19 @@ Fields split(std::string_view line) noexcept
     return fields;
 }
 
-Result<Row> parse_row(const Fields& fields) noexcept
+Result<Row> parse_row(const Fields& fields, const Property_type value_type) noexcept
 {
     const auto [time_text, path, type, symbol, value_text, quality_text] = fields;
     const Result<Property_value> time{parse_value(Property_type::int64, time_text)};
-    const Result<Property_value> value{parse_value(Property_type::real64, value_text)};
+    const Result<Property_value> value{parse_value(value_type, value_text)};
     const Result<Unit> unit{find_unit(symbol)};
     if (!time.is_ok() || !value.is_ok() || !unit.is_ok() || !is_si(unit.value()) || !is_valid_path(path))
     {
         return Result<Row>{Status_code::invalid_argument};
     }
-    Row row{path, unit.value(), {}};
+    Row row{path, unit.value(), value_type, {}};
     row.sample.time = Time_point::from_ns(std::get<std::int64_t>(time.value()));
-    row.sample.value = std::get<float64>(value.value());
+    row.sample.value = value.value();
     bool is_known{false};
     for (const Quality quality : {Quality::never_written, Quality::valid, Quality::stale, Quality::invalid})
     {
@@ -68,6 +71,33 @@ Result<Row> parse_row(const Fields& fields) noexcept
         }
     }
     return is_known ? Result<Row>{row} : Result<Row>{Status_code::invalid_argument};
+}
+
+// Adds one sample for each element of the value.
+void append(std::vector<Sample<float64>>& samples, const Sample<Property_value>& sample)
+{
+    const auto add = [&samples, &sample](const float64 element)
+    {
+        samples.push_back({element, sample.time, sample.quality});
+    };
+    if (const float64* const number = std::get_if<float64>(&sample.value); number != nullptr)
+    {
+        add(*number);
+    }
+    else if (const Vector3_value* const vector = std::get_if<Vector3_value>(&sample.value); vector != nullptr)
+    {
+        for (const float64 element : elements(*vector))
+        {
+            add(element);
+        }
+    }
+    else
+    {
+        for (const float64 element : elements(std::get<Attitude_value>(sample.value)))
+        {
+            add(element);
+        }
+    }
 }
 
 std::string channel_name(const std::string_view path)
@@ -103,22 +133,28 @@ parse_recording(const std::string_view csv, const std::string& file, Configurati
     {
         ++line;
         const Fields fields{split(take(rest, '\n'))};
-        if (fields[type_column] == to_text(Property_type::real64))
+        const auto type = std::find_if(replayed_types.begin(), replayed_types.end(),
+                                       [&fields](const Property_type t) { return fields[type_column] == to_text(t); });
+        if (type != replayed_types.end())
         {
-            const Result<Row> row{parse_row(fields)};
+            const Result<Row> row{parse_row(fields, *type)};
             if (row.is_ok())
             {
                 const std::string name{channel_name(row.value().path)};
                 const auto entry = index.emplace(name, channels.size());
                 if (entry.second)
                 {
-                    channels.push_back({name, row.value().unit, {}});
+                    channels.push_back({name, row.value().unit, *type, {}});
                     paths.emplace_back(row.value().path);
                 }
                 Recorded_channel& channel{channels[entry.first->second]};
                 if (paths[entry.first->second] != row.value().path)
                 {
                     fail(line, "two properties give the same channel name '" + name + "'");
+                }
+                else if (channel.type != *type)
+                {
+                    fail(line, "channel '" + name + "' changes its type");
                 }
                 else if (!is_same_dimension(channel.unit, row.value().unit))
                 {
@@ -130,7 +166,7 @@ parse_recording(const std::string_view csv, const std::string& file, Configurati
                 }
                 else
                 {
-                    channel.samples.push_back(row.value().sample);
+                    append(channel.samples, row.value().sample);
                 }
             }
             else
@@ -141,7 +177,7 @@ parse_recording(const std::string_view csv, const std::string& file, Configurati
     }
     if ((report.size() == issues_before) && channels.empty())
     {
-        fail(line, "contains no float64 data");
+        fail(line, "contains no float64, vector3, or attitude data");
     }
     return (report.size() == issues_before) ? Channels{std::move(channels)}
                                             : Channels{Status_code::invalid_configuration};
@@ -152,8 +188,8 @@ Replay_sensor::Replay_sensor(std::shared_ptr<const std::vector<Recorded_channel>
 {
     for (const Recorded_channel& channel : *recording_)
     {
-        descriptors_.push_back(
-            {channel.name, channel.unit, std::numeric_limits<float64>::lowest(), std::numeric_limits<float64>::max()});
+        descriptors_.push_back({channel.name, channel.unit, std::numeric_limits<float64>::lowest(),
+                                std::numeric_limits<float64>::max(), channel.type});
     }
 }
 
@@ -170,14 +206,20 @@ Status Replay_sensor::reset() noexcept
 
 Status Replay_sensor::poll(const Time_point now, const Span<Sample<float64>> samples) noexcept
 {
+    std::size_t target{0U};
     for (std::size_t i{0U}; i < next_.size(); ++i)
     {
         const std::vector<Sample<float64>>& recorded{(*recording_)[i].samples};
-        while ((next_[i] < recorded.size()) && (recorded[next_[i]].time.ns() <= now.ns()))
+        const std::size_t width{element_count((*recording_)[i].type)};
+        while (((next_[i] * width) < recorded.size()) && (recorded[next_[i] * width].time.ns() <= now.ns()))
         {
             ++next_[i];
         }
-        samples[i] = (next_[i] > 0U) ? recorded[next_[i] - 1U] : Sample<float64>{};
+        for (std::size_t element{0U}; element < width; ++element)
+        {
+            samples[target] = (next_[i] > 0U) ? recorded[((next_[i] - 1U) * width) + element] : Sample<float64>{};
+            ++target;
+        }
     }
     return Status{};
 }

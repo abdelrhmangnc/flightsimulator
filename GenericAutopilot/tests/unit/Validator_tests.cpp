@@ -97,6 +97,33 @@ TEST(ResolveParameters, ConvertsUnitsAndFillsDefaults)
     EXPECT_EQ(set.value().get<float64>("none").status().code(), Status_code::not_found);
 }
 
+TEST(ResolveParameters, VectorsAreScaledAndAttitudesAreNot)
+{
+    const Parameter_descriptor parameters[]{
+        {"rate", Property_type::vector3, find_unit("rad/s").value(), {}, -7.0, 7.0},
+        {"attitude", Property_type::attitude, Unit{}, Property_value{Attitude_value{}}, {}, {}}};
+    const Component_descriptor type{"test.spatial", Span<const Parameter_descriptor>{parameters}, {}, {}};
+    Component_description component{};
+    component.parameters = {{"rate", "180 0 -360", "deg/s", {}}};
+    Configuration_report report{};
+    const Result<Parameter_set> set{resolve_parameters(component, type, report)};
+    ASSERT_TRUE(set.is_ok());
+    const Vector3_value rate{set.value().get<Vector3_value>("rate").value()};
+    EXPECT_DOUBLE_EQ(rate.x, 3.14159265358979323846);
+    EXPECT_DOUBLE_EQ(rate.y, 0.0);
+    EXPECT_DOUBLE_EQ(rate.z, -6.28318530717958647692);
+    EXPECT_EQ(set.value().get<Attitude_value>("attitude").value(), Attitude_value{});
+
+    component.parameters = {{"rate", "0 0 500", "deg/s", {}}, {"attitude", "1 1 0 0", "1", {}}};
+    EXPECT_FALSE(resolve_parameters(component, type, report).is_ok());
+    ASSERT_EQ(report.size(), 2U);
+    EXPECT_EQ(report[0].code, Status_code::out_of_range); // the limit is in rad/s
+    EXPECT_NE(report[1].message.find("not a unit quaternion"), std::string::npos) << report[1].message;
+    component.parameters = {{"rate", "0 0 0", "deg/s", {}}, {"attitude", "1 0 0 0", "%", {}}};
+    report.clear();
+    EXPECT_FALSE(resolve_parameters(component, type, report).is_ok());
+}
+
 TEST(ResolveParameters, IntegersAreNeverScaled)
 {
     Component_description component{};

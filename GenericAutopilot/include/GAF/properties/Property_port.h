@@ -54,6 +54,7 @@ template <typename T>
 class Input_port
 {
 public:
+    using Value = T;
     // An unconnected port reads as invalid.
     Sample<T> read(Time_point now) const noexcept;
     bool is_connected() const noexcept
@@ -72,6 +73,7 @@ template <typename T>
 class Output_port
 {
 public:
+    using Value = T;
     // A non-finite or out-of-range value is rejected: the last good value and its time are kept,
     // the property becomes invalid, and an event is recorded.
     Status write(const T& value, Time_point time) noexcept;

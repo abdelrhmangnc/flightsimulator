@@ -2,6 +2,7 @@
 // Deviations: DEV-16 (AV Rule 208), exceptions are caught here because JSBSim throws them. DEV-17 (AV Rule
 // 206), JSBSim allocates memory in every step.
 #include <GAF/components/Hosts.h>
+#include <GAF/core/Assertion.h>
 #include <GAF/core/Unit_constants.h>
 #include <GAF/jsbsim/Jsbsim_vehicle.h>
 #include <GAF/math/Geodesy.h>
@@ -48,7 +49,7 @@ constexpr std::array<HAL::Channel_descriptor, 4> airplane_demands{{
     {"rudder", Units::one, -1.0, 1.0},   // positive turns the nose left
     {"throttle", Units::one, 0.0, 1.0},  // all engines
 }};
-constexpr std::array<HAL::Channel_descriptor, 13> airplane_states{{
+constexpr std::array<HAL::Channel_descriptor, 17> airplane_states{{
     {"north", Units::meter, -distance_limit_m, distance_limit_m}, // from the start, in its horizontal plane
     {"east", Units::meter, -distance_limit_m, distance_limit_m},
     {"height", Units::meter, -1000.0, 100'000.0}, // above the WGS84 ellipsoid
@@ -62,7 +63,14 @@ constexpr std::array<HAL::Channel_descriptor, 13> airplane_states{{
     {"yaw-rate", Units::radian_per_second, -100.0, 100.0},
     {"airspeed", Units::meter_per_second, 0.0, 1000.0},
     {"climb-rate", Units::meter_per_second, -1000.0, 1000.0},
+    // The same data as vectors. Position is in north-east-down coordinates at the start, the velocity over
+    // ground in those at the airplane, and the angular rate about the body axes.
+    {"position", Units::meter, -distance_limit_m, distance_limit_m, Property_type::vector3},
+    {"velocity", Units::meter_per_second, -1000.0, 1000.0, Property_type::vector3},
+    {"attitude", Units::one, 0.0, 0.0, Property_type::attitude},
+    {"angular-rate", Units::radian_per_second, -100.0, 100.0, Property_type::vector3},
 }};
+constexpr std::size_t state_count{26U}; // numbers in all states together
 
 template <typename T, std::size_t N>
 constexpr Span<const T> view_of(const std::array<T, N>& items) noexcept
@@ -299,12 +307,16 @@ private:
         const Math::Geodetic_position position{motion.GetGeodLatitudeRad(), motion.GetLongitude(),
                                                motion.GetGeodeticAltitude() * meters_per_foot};
         const Result<Math::Vector3> ecef_m{Math::to_ecef(position)};
-        if (!ecef_m.is_ok())
+        const Result<Math::Rotation<Math::NED_frame, Math::Body_frame>> attitude{
+            Math::Rotation<Math::NED_frame, Math::Body_frame>::from_yaw_pitch_roll(
+                motion.GetEuler(3), motion.GetEuler(2), motion.GetEuler(1))};
+        if (!ecef_m.is_ok() || !attitude.is_ok())
         {
-            return ecef_m.status();
+            return Status{Status_code::not_finite};
         }
+        const Attitude_value quaternion{Math::to_value(attitude.value())};
         const Math::Vector3 moved_m{ned_from_ecef_.transform(ecef_m.value() - origin_ecef_m_)};
-        const std::array<float64, airplane_states.size()> values{{
+        const std::array<float64, state_count> values{{
             moved_m.x(),
             moved_m.y(),
             position.height_m,
@@ -318,7 +330,21 @@ private:
             motion.GetPQR(3),
             model_->GetAuxiliary()->GetVt() * meters_per_foot,
             motion.Gethdot() * meters_per_foot,
+            moved_m.x(),
+            moved_m.y(),
+            moved_m.z(),
+            motion.GetVel(1) * meters_per_foot,
+            motion.GetVel(2) * meters_per_foot,
+            motion.GetVel(3) * meters_per_foot,
+            quaternion.w,
+            quaternion.x,
+            quaternion.y,
+            quaternion.z,
+            motion.GetPQR(1),
+            motion.GetPQR(2),
+            motion.GetPQR(3),
         }};
+        GAF_ASSERT(states.size() == values.size());
         std::copy(values.begin(), values.end(), states.begin());
         return Status{};
     }
