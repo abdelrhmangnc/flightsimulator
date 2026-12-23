@@ -1,0 +1,8 @@
+<!-- Metadata only: nothing commands these actuators. -->
+<vehicle schema-version="1.0" id="helicopter-1" type="helicopter">
+  <sensor id="altimeter" type="mock.sensor"><channel name="height" unit="m" min="0" max="500"/></sensor>
+  <sensor id="tachometer" type="mock.sensor"><channel name="rotor-speed" unit="rpm" min="0" max="400"/></sensor>
+  <actuator id="engine" type="mock.actuator"><channel name="torque" unit="N.m" min="0" max="500"/></actuator>
+  <actuator id="main-rotor" type="mock.actuator"><channel name="collective" unit="deg" min="0" max="15"/></actuator>
+  <actuator id="tail-rotor" type="mock.actuator"><channel name="pitch" unit="deg" min="-10" max="20"/></actuator>
+</vehicle>

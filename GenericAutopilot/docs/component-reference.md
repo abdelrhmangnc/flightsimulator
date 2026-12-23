@@ -124,6 +124,69 @@ listed, because its outputs come from the recording.
 | Parameter | `seed` | int32 | 1 | 1 | 1 | 2147483647 |
 | Parameter | `dropout-interval` | int32 | 1 | 0 | 0 | 2147483647 |
 
+## mock.helicopter
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `speed-forward` | float64 | m/s | required | | |
+| Input | `speed-right` | float64 | m/s | required | | |
+| Input | `climb-rate` | float64 | m/s | required | | |
+| Input | `turn-rate` | float64 | rad/s | required | | |
+| Output | `north` | float64 | m | optional | | |
+| Output | `east` | float64 | m | optional | | |
+| Output | `height` | float64 | m | optional | | |
+| Output | `heading` | float64 | rad | optional | | |
+| Output | `velocity-north` | float64 | m/s | optional | | |
+| Output | `velocity-east` | float64 | m/s | optional | | |
+| Output | `climb-rate` | float64 | m/s | optional | | |
+| Output | `rotor-speed` | float64 | 1 | optional | | |
+| Parameter | `response-time` | float64 | s | 0.5 | 0 | 60 |
+| Parameter | `spin-up-time` | float64 | s | 10 | 0.1 | 600 |
+
+## mock.helicopter-controller
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `north` | float64 | m | required | | |
+| Input | `east` | float64 | m | required | | |
+| Input | `height` | float64 | m | required | | |
+| Input | `heading` | float64 | rad | required | | |
+| Input | `velocity-north` | float64 | m/s | required | | |
+| Input | `velocity-east` | float64 | m/s | required | | |
+| Input | `climb-rate` | float64 | m/s | required | | |
+| Input | `rotor-speed` | float64 | 1 | required | | |
+| Output | `speed-forward` | float64 | m/s | optional | | |
+| Output | `speed-right` | float64 | m/s | optional | | |
+| Output | `climb-rate` | float64 | m/s | optional | | |
+| Output | `turn-rate` | float64 | rad/s | optional | | |
+| Parameter | `period` | float64 | s | 20 | 0.1 | 3600 |
+| Parameter | `amplitude` | float64 | 1 | 0.5 | 0 | 1 |
+
+## mock.helicopter-sensor
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `north` | float64 | m | required | | |
+| Input | `east` | float64 | m | required | | |
+| Input | `height` | float64 | m | required | | |
+| Input | `heading` | float64 | rad | required | | |
+| Input | `velocity-north` | float64 | m/s | required | | |
+| Input | `velocity-east` | float64 | m/s | required | | |
+| Input | `climb-rate` | float64 | m/s | required | | |
+| Input | `rotor-speed` | float64 | 1 | required | | |
+| Output | `north` | float64 | m | optional | | |
+| Output | `east` | float64 | m | optional | | |
+| Output | `height` | float64 | m | optional | | |
+| Output | `heading` | float64 | rad | optional | | |
+| Output | `velocity-north` | float64 | m/s | optional | | |
+| Output | `velocity-east` | float64 | m/s | optional | | |
+| Output | `climb-rate` | float64 | m/s | optional | | |
+| Output | `rotor-speed` | float64 | 1 | optional | | |
+| Parameter | `noise` | float64 | 1 | 0 | 0 | 1 |
+| Parameter | `bias` | float64 | 1 | 0 | -1 | 1 |
+| Parameter | `seed` | int32 | 1 | 1 | 1 | 2147483647 |
+| Parameter | `dropout-interval` | int32 | 1 | 0 | 0 | 2147483647 |
+
 ## mock.multirotor
 
 | | Name | Type | Unit | Default | Minimum | Maximum |

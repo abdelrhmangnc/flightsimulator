@@ -90,7 +90,7 @@ fallback message in a case where another message is already given.
 
 ## Not checked
 
-- Other vehicle kinds than rover, multirotor, boat, and the airplanes in [jsbsim.md](jsbsim.md).
+- Other vehicle kinds than rover, multirotor, boat, helicopter, and the airplanes in [jsbsim.md](jsbsim.md).
 - Other platforms than x86-64 Linux and Windows, and Visual Studio's compiler.
 - On Windows: sanitizers, Clang, and allocations made inside the C++ library's DLL, which the test that
   forbids them while running cannot see there.

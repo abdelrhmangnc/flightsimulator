@@ -124,10 +124,10 @@ protected:
         ASSERT_TRUE(system.start().is_ok());
         EXPECT_EQ(record(ticks), first);
     }
-    // The boat alone, with fixed demands. A demand that is left out is never valid.
-    void start_boat(const std::map<std::string, float64>& demands)
+    // The vehicle of an example alone, with fixed demands. A demand that is left out is never valid.
+    void start_vehicle(const std::string& name, const std::map<std::string, float64>& demands)
     {
-        load("boat.xml");
+        load(name);
         description.components = {Component_description{component("vehicle")}};
         for (Property_declaration& property : description.properties)
         {
@@ -143,7 +143,7 @@ protected:
             }
             else
             {
-                // A state, which the boat writes.
+                // A state, which the vehicle writes.
             }
         }
         start();
@@ -154,7 +154,7 @@ protected:
     }
     void expect_tightest_turn(const float64 speed)
     {
-        start_boat({{"/demand/speed", speed}, {"/demand/turn-rate", 0.5}});
+        start_vehicle("boat.xml", {{"/demand/speed", speed}, {"/demand/turn-rate", 0.5}});
         ASSERT_TRUE(system.run(6000).is_ok()); // a minute, 20 response times
         EXPECT_NEAR(number("/true/speed"), speed, 1.0e-6);
         const float64 heading{number("/true/heading")};
@@ -228,7 +228,7 @@ TEST_F(Library_test, UnreadableMessagesAreFaults)
 
 TEST_F(Library_test, BoatDriftsButCannotTurnWithoutSpeed)
 {
-    start_boat({{"/demand/speed", 0.0}, {"/demand/turn-rate", 0.5}});
+    start_vehicle("boat.xml", {{"/demand/speed", 0.0}, {"/demand/turn-rate", 0.5}});
     ASSERT_TRUE(system.run(1000).is_ok()); // 10 s
     EXPECT_DOUBLE_EQ(number("/true/heading"), 0.0);
     EXPECT_DOUBLE_EQ(number("/true/speed"), 0.0);
@@ -238,7 +238,7 @@ TEST_F(Library_test, BoatDriftsButCannotTurnWithoutSpeed)
 
 TEST_F(Library_test, BoatWithoutDemandsDrifts)
 {
-    start_boat({});
+    start_vehicle("boat.xml", {});
     ASSERT_TRUE(system.run(1000).is_ok());
     EXPECT_NEAR(number("/true/north"), -3.0, 1.0e-9);
     EXPECT_NEAR(number("/true/east"), 4.0, 1.0e-9);
@@ -257,8 +257,73 @@ TEST_F(Library_test, BoatTurnsInReverseToo)
 TEST_F(Library_test, BoatRepeatsAfterReset)
 {
     // A slow turn, which the turning radius does not limit even in the first step.
-    start_boat({{"/demand/speed", 2.0}, {"/demand/turn-rate", 0.05}});
+    start_vehicle("boat.xml", {{"/demand/speed", 2.0}, {"/demand/turn-rate", 0.05}});
     expect_same_after_reset(500);
+}
+
+TEST_F(Library_test, HelicopterStaysOnTheGroundUntilItsRotorIsUpToSpeed)
+{
+    start_vehicle("helicopter.xml", {{"/demand/speed-forward", 10.0},
+                                     {"/demand/speed-right", 5.0},
+                                     {"/demand/climb-rate", 2.0},
+                                     {"/demand/turn-rate", 0.5}});
+    ASSERT_TRUE(system.run(500).is_ok());
+    EXPECT_NEAR(number("/true/rotor-speed"), 0.5, 1.0e-9);
+    ASSERT_TRUE(system.run(490).is_ok()); // 9.9 s of 10 s
+    for (const char* const state : {"north", "east", "height", "heading", "climb-rate"})
+    {
+        EXPECT_DOUBLE_EQ(number(std::string{"/true/"} + state), 0.0) << state;
+    }
+    ASSERT_TRUE(system.run(110).is_ok()); // one second later
+    EXPECT_DOUBLE_EQ(number("/true/rotor-speed"), 1.0);
+    EXPECT_GT(number("/true/height"), 0.5);
+    EXPECT_GT(number("/true/heading"), 0.1);
+}
+
+TEST_F(Library_test, HelicopterDoesNotSlideOrTurnOnTheGround)
+{
+    start_vehicle("helicopter.xml", {{"/demand/speed-forward", 10.0},
+                                     {"/demand/speed-right", 5.0},
+                                     {"/demand/climb-rate", -1.0},
+                                     {"/demand/turn-rate", 0.5}});
+    ASSERT_TRUE(system.run(3000).is_ok());
+    for (const char* const state : {"north", "east", "height", "heading", "velocity-north", "climb-rate"})
+    {
+        EXPECT_DOUBLE_EQ(number(std::string{"/true/"} + state), 0.0) << state;
+    }
+}
+
+TEST_F(Library_test, HelicopterFliesAlongItsOwnAxes)
+{
+    start_vehicle("helicopter.xml", {{"/demand/speed-forward", 10.0},
+                                     {"/demand/speed-right", 5.0},
+                                     {"/demand/climb-rate", 2.0},
+                                     {"/demand/turn-rate", 0.1}});
+    ASSERT_TRUE(system.run(4000).is_ok()); // 30 response times after the start of the flight
+    const float64 north_part{std::cos(number("/true/heading"))};
+    const float64 east_part{std::sin(number("/true/heading"))};
+    EXPECT_NEAR(number("/true/velocity-north"), (10.0 * north_part) - (5.0 * east_part), 1.0e-6);
+    EXPECT_NEAR(number("/true/velocity-east"), (10.0 * east_part) + (5.0 * north_part), 1.0e-6);
+    EXPECT_NEAR(number("/true/climb-rate"), 2.0, 1.0e-6);
+    // At its ceiling it stops climbing, but goes on flying.
+    ASSERT_TRUE(system.run(26000).is_ok());
+    EXPECT_DOUBLE_EQ(number("/true/height"), 500.0);
+    EXPECT_DOUBLE_EQ(number("/true/climb-rate"), 0.0);
+}
+
+TEST_F(Library_test, HelicopterWithoutDemandsStaysWhereItIs)
+{
+    start_vehicle("helicopter.xml", {});
+    ASSERT_TRUE(system.run(2000).is_ok());
+    EXPECT_DOUBLE_EQ(number("/true/height"), 0.0);
+    EXPECT_DOUBLE_EQ(number("/true/rotor-speed"), 1.0);
+}
+
+TEST_F(Library_test, HelicopterLoopRepeatsAfterReset)
+{
+    load("helicopter.xml");
+    start();
+    expect_same_after_reset(2500); // it is in the air by then
 }
 
 TEST_F(Library_test, VehicleLoopRepeatsAfterReset)

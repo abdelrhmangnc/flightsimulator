@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- The same loop as multirotor.xml with a helicopter. Only configuration differs. -->
+<system schema-version="1.0" name="helicopter" base-rate-hz="100">
+  <include category="properties" file="helicopter/properties.xml"/>
+  <include category="components" file="helicopter/components.xml"/>
+  <include category="vehicle" file="helicopter/vehicle.xml"/>
+  <include category="logging" file="helicopter/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>
