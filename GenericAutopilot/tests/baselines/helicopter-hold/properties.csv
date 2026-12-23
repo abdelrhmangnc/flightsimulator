@@ -1,4 +1,6 @@
 time-ns,property,type,unit,value,quality
+0,/target/height,float64,m,30,valid
+0,/target/heading,float64,rad,-1.5,valid
 0,/demand/climb-rate,float64,m/s,0,valid
 0,/demand/turn-rate,float64,rad/s,0,valid
 0,/true/north,float64,m,0,valid
@@ -17,6 +19,8 @@ time-ns,property,type,unit,value,quality
 0,/measured/velocity-east,float64,m/s,-0.001721715973767055,valid
 0,/measured/climb-rate,float64,m/s,0.00014676307697793895,valid
 0,/measured/rotor-speed,float64,1,0.001057211743514815,valid
+500000000,/target/height,float64,m,30,valid
+500000000,/target/heading,float64,rad,-1.5,valid
 500000000,/demand/climb-rate,float64,m/s,3,valid
 500000000,/demand/turn-rate,float64,rad/s,-0.37511130816203636,valid
 500000000,/true/north,float64,m,0,valid
@@ -35,6 +39,8 @@ time-ns,property,type,unit,value,quality
 500000000,/measured/velocity-east,float64,m/s,-0.0008808258164871846,valid
 500000000,/measured/climb-rate,float64,m/s,0.00023198727257361723,valid
 500000000,/measured/rotor-speed,float64,1,0.05095108913879532,valid
+1000000000,/target/height,float64,m,30,valid
+1000000000,/target/heading,float64,rad,-1.5,valid
 1000000000,/demand/climb-rate,float64,m/s,3,valid
 1000000000,/demand/turn-rate,float64,rad/s,-0.374951970135598,valid
 1000000000,/true/north,float64,m,0,valid
@@ -53,6 +59,8 @@ time-ns,property,type,unit,value,quality
 1000000000,/measured/velocity-east,float64,m/s,-0.0032049244710313034,valid
 1000000000,/measured/climb-rate,float64,m/s,-0.0006872595907010972,valid
 1000000000,/measured/rotor-speed,float64,1,0.1009560468804875,valid
+1500000000,/target/height,float64,m,30,valid
+1500000000,/target/heading,float64,rad,-1.5,valid
 1500000000,/demand/climb-rate,float64,m/s,3,valid
 1500000000,/demand/turn-rate,float64,rad/s,-0.37494925555095054,valid
 1500000000,/true/north,float64,m,0,valid
@@ -71,6 +79,8 @@ time-ns,property,type,unit,value,quality
 1500000000,/measured/velocity-east,float64,m/s,-0.0014354672512535017,valid
 1500000000,/measured/climb-rate,float64,m/s,-0.0002015469016994539,valid
 1500000000,/measured/rotor-speed,float64,1,0.15096135958944648,valid
+2000000000,/target/height,float64,m,30,valid
+2000000000,/target/heading,float64,rad,-1.5,valid
 2000000000,/demand/climb-rate,float64,m/s,3,valid
 2000000000,/demand/turn-rate,float64,rad/s,-0.3748503111864384,valid
 2000000000,/true/north,float64,m,0,valid
@@ -89,6 +99,8 @@ time-ns,property,type,unit,value,quality
 2000000000,/measured/velocity-east,float64,m/s,0.0008363195776515453,valid
 2000000000,/measured/climb-rate,float64,m/s,-2.478669168164993e-06,valid
 2000000000,/measured/rotor-speed,float64,1,0.20090745152776254,valid
+2500000000,/target/height,float64,m,30,valid
+2500000000,/target/heading,float64,rad,-1.5,valid
 2500000000,/demand/climb-rate,float64,m/s,3,valid
 2500000000,/demand/turn-rate,float64,rad/s,-0.374974478036703,valid
 2500000000,/true/north,float64,m,0,valid
@@ -107,6 +119,8 @@ time-ns,property,type,unit,value,quality
 2500000000,/measured/velocity-east,float64,m/s,0.001504363161284984,valid
 2500000000,/measured/climb-rate,float64,m/s,-0.0004040272943266117,valid
 2500000000,/measured/rotor-speed,float64,1,0.25108549910344036,valid
+3000000000,/target/height,float64,m,30,valid
+3000000000,/target/heading,float64,rad,-1.5,valid
 3000000000,/demand/climb-rate,float64,m/s,3,valid
 3000000000,/demand/turn-rate,float64,rad/s,-0.37493254852160895,valid
 3000000000,/true/north,float64,m,0,valid
@@ -125,6 +139,8 @@ time-ns,property,type,unit,value,quality
 3000000000,/measured/velocity-east,float64,m/s,0.0003033974701120479,valid
 3000000000,/measured/climb-rate,float64,m/s,-0.0006581027411270459,valid
 3000000000,/measured/rotor-speed,float64,1,0.30101751609172345,valid
+3500000000,/target/height,float64,m,30,valid
+3500000000,/target/heading,float64,rad,-1.5,valid
 3500000000,/demand/climb-rate,float64,m/s,3,valid
 3500000000,/demand/turn-rate,float64,rad/s,-0.3748770912264428,valid
 3500000000,/true/north,float64,m,0,valid
@@ -143,6 +159,8 @@ time-ns,property,type,unit,value,quality
 3500000000,/measured/velocity-east,float64,m/s,0.0009780204565888562,valid
 3500000000,/measured/climb-rate,float64,m/s,3.5582446077255585e-06,valid
 3500000000,/measured/rotor-speed,float64,1,0.3509371464713067,valid
+4000000000,/target/height,float64,m,30,valid
+4000000000,/target/heading,float64,rad,-1.5,valid
 4000000000,/demand/climb-rate,float64,m/s,3,valid
 4000000000,/demand/turn-rate,float64,rad/s,-0.37486677234518617,valid
 4000000000,/true/north,float64,m,0,valid
@@ -161,6 +179,8 @@ time-ns,property,type,unit,value,quality
 4000000000,/measured/velocity-east,float64,m/s,-0.000583654468297476,valid
 4000000000,/measured/climb-rate,float64,m/s,-0.0005018738132927667,valid
 4000000000,/measured/rotor-speed,float64,1,0.4009498830152444,valid
+4500000000,/target/height,float64,m,30,valid
+4500000000,/target/heading,float64,rad,-1.5,valid
 4500000000,/demand/climb-rate,float64,m/s,3,valid
 4500000000,/demand/turn-rate,float64,rad/s,-0.3750972110986574,valid
 4500000000,/true/north,float64,m,0,valid
@@ -179,6 +199,8 @@ time-ns,property,type,unit,value,quality
 4500000000,/measured/velocity-east,float64,m/s,-0.0035519112346953413,valid
 4500000000,/measured/climb-rate,float64,m/s,-0.0006029870424927032,valid
 4500000000,/measured/rotor-speed,float64,1,0.45108749984901547,valid
+5000000000,/target/height,float64,m,30,valid
+5000000000,/target/heading,float64,rad,-1.5,valid
 5000000000,/demand/climb-rate,float64,m/s,3,valid
 5000000000,/demand/turn-rate,float64,rad/s,-0.37512078864801274,valid
 5000000000,/true/north,float64,m,0,valid
@@ -197,6 +219,8 @@ time-ns,property,type,unit,value,quality
 5000000000,/measured/velocity-east,float64,m/s,-0.0017786788709163838,valid
 5000000000,/measured/climb-rate,float64,m/s,0.00019492227420432807,valid
 5000000000,/measured/rotor-speed,float64,1,0.5009561556219911,valid
+5500000000,/target/height,float64,m,30,valid
+5500000000,/target/heading,float64,rad,-1.5,valid
 5500000000,/demand/climb-rate,float64,m/s,3,valid
 5500000000,/demand/turn-rate,float64,rad/s,-0.3750192430442832,valid
 5500000000,/true/north,float64,m,0,valid
@@ -215,6 +239,8 @@ time-ns,property,type,unit,value,quality
 5500000000,/measured/velocity-east,float64,m/s,0.0023857688541325307,valid
 5500000000,/measured/climb-rate,float64,m/s,0.0004827550812383486,valid
 5500000000,/measured/rotor-speed,float64,1,0.551010072107674,valid
+6000000000,/target/height,float64,m,30,valid
+6000000000,/target/heading,float64,rad,-1.5,valid
 6000000000,/demand/climb-rate,float64,m/s,3,valid
 6000000000,/demand/turn-rate,float64,rad/s,-0.37505150876566906,valid
 6000000000,/true/north,float64,m,0,valid
@@ -233,6 +259,8 @@ time-ns,property,type,unit,value,quality
 6000000000,/measured/velocity-east,float64,m/s,-0.00471656066325944,valid
 6000000000,/measured/climb-rate,float64,m/s,-0.0004339389827110883,valid
 6000000000,/measured/rotor-speed,float64,1,0.6010187692944693,valid
+6500000000,/target/height,float64,m,30,valid
+6500000000,/target/heading,float64,rad,-1.5,valid
 6500000000,/demand/climb-rate,float64,m/s,3,valid
 6500000000,/demand/turn-rate,float64,rad/s,-0.374927278789319,valid
 6500000000,/true/north,float64,m,0,valid
@@ -251,6 +279,8 @@ time-ns,property,type,unit,value,quality
 6500000000,/measured/velocity-east,float64,m/s,-0.0010939491904721817,valid
 6500000000,/measured/climb-rate,float64,m/s,0.0005570146260648239,valid
 6500000000,/measured/rotor-speed,float64,1,0.6510932842478067,valid
+7000000000,/target/height,float64,m,30,valid
+7000000000,/target/heading,float64,rad,-1.5,valid
 7000000000,/demand/climb-rate,float64,m/s,3,valid
 7000000000,/demand/turn-rate,float64,rad/s,-0.3750669678713205,valid
 7000000000,/true/north,float64,m,0,valid
@@ -269,6 +299,8 @@ time-ns,property,type,unit,value,quality
 7000000000,/measured/velocity-east,float64,m/s,-0.0018723168133836946,valid
 7000000000,/measured/climb-rate,float64,m/s,0.0001953259460097075,valid
 7000000000,/measured/rotor-speed,float64,1,0.7009398187218795,valid
+7500000000,/target/height,float64,m,30,valid
+7500000000,/target/heading,float64,rad,-1.5,valid
 7500000000,/demand/climb-rate,float64,m/s,3,valid
 7500000000,/demand/turn-rate,float64,rad/s,-0.37509419165914426,valid
 7500000000,/true/north,float64,m,0,valid
@@ -287,6 +319,8 @@ time-ns,property,type,unit,value,quality
 7500000000,/measured/velocity-east,float64,m/s,-0.003927631320796392,valid
 7500000000,/measured/climb-rate,float64,m/s,-9.678334304613532e-05,valid
 7500000000,/measured/rotor-speed,float64,1,0.7509958931672801,valid
+8000000000,/target/height,float64,m,30,valid
+8000000000,/target/heading,float64,rad,-1.5,valid
 8000000000,/demand/climb-rate,float64,m/s,3,valid
 8000000000,/demand/turn-rate,float64,rad/s,-0.3749968015549777,valid
 8000000000,/true/north,float64,m,0,valid
@@ -305,6 +339,8 @@ time-ns,property,type,unit,value,quality
 8000000000,/measured/velocity-east,float64,m/s,-0.0037175603565539612,valid
 8000000000,/measured/climb-rate,float64,m/s,-4.981257265873145e-05,valid
 8000000000,/measured/rotor-speed,float64,1,0.8010996153471992,valid
+8500000000,/target/height,float64,m,30,valid
+8500000000,/target/heading,float64,rad,-1.5,valid
 8500000000,/demand/climb-rate,float64,m/s,3,valid
 8500000000,/demand/turn-rate,float64,rad/s,-0.3749889595628535,valid
 8500000000,/true/north,float64,m,0,valid
@@ -323,6 +359,8 @@ time-ns,property,type,unit,value,quality
 8500000000,/measured/velocity-east,float64,m/s,0.0028983617730881485,valid
 8500000000,/measured/climb-rate,float64,m/s,-0.00044505741886569756,valid
 8500000000,/measured/rotor-speed,float64,1,0.8509476219916456,valid
+9000000000,/target/height,float64,m,30,valid
+9000000000,/target/heading,float64,rad,-1.5,valid
 9000000000,/demand/climb-rate,float64,m/s,3,valid
 9000000000,/demand/turn-rate,float64,rad/s,-0.37507208413487253,valid
 9000000000,/true/north,float64,m,0,valid
@@ -341,6 +379,8 @@ time-ns,property,type,unit,value,quality
 9000000000,/measured/velocity-east,float64,m/s,-0.004763858662588325,valid
 9000000000,/measured/climb-rate,float64,m/s,0.0005290197312305958,valid
 9000000000,/measured/rotor-speed,float64,1,0.9010444889214052,valid
+9500000000,/target/height,float64,m,30,valid
+9500000000,/target/heading,float64,rad,-1.5,valid
 9500000000,/demand/climb-rate,float64,m/s,3,valid
 9500000000,/demand/turn-rate,float64,rad/s,-0.37503691067479106,valid
 9500000000,/true/north,float64,m,0,valid
@@ -359,6 +399,8 @@ time-ns,property,type,unit,value,quality
 9500000000,/measured/velocity-east,float64,m/s,-0.003583846481401259,valid
 9500000000,/measured/climb-rate,float64,m/s,0.0005805320358097536,valid
 9500000000,/measured/rotor-speed,float64,1,0.9510659820678176,valid
+10000000000,/target/height,float64,m,30,valid
+10000000000,/target/heading,float64,rad,-1.5,valid
 10000000000,/demand/climb-rate,float64,m/s,0,valid
 10000000000,/demand/turn-rate,float64,rad/s,0,valid
 10000000000,/true/north,float64,m,0.0014802470315752009,valid
@@ -377,6 +419,8 @@ time-ns,property,type,unit,value,quality
 10000000000,/measured/velocity-east,float64,m/s,-0.002551126770249685,valid
 10000000000,/measured/climb-rate,float64,m/s,0.028830892269302584,valid
 10000000000,/measured/rotor-speed,float64,1,1,valid
+10500000000,/target/height,float64,m,30,valid
+10500000000,/target/heading,float64,rad,-1.5,valid
 10500000000,/demand/climb-rate,float64,m/s,3,valid
 10500000000,/demand/turn-rate,float64,rad/s,-0.3665247810376324,valid
 10500000000,/true/north,float64,m,0.5801681122188154,valid
@@ -395,6 +439,8 @@ time-ns,property,type,unit,value,quality
 10500000000,/measured/velocity-east,float64,m/s,-0.07436317257638222,valid
 10500000000,/measured/climb-rate,float64,m/s,1.1198406810758494,valid
 10500000000,/measured/rotor-speed,float64,1,1,valid
+11000000000,/target/height,float64,m,30,valid
+11000000000,/target/heading,float64,rad,-1.5,valid
 11000000000,/demand/climb-rate,float64,m/s,3,valid
 11000000000,/demand/turn-rate,float64,rad/s,-0.3438865019058138,valid
 11000000000,/true/north,float64,m,1.906868265641437,valid
@@ -413,6 +459,8 @@ time-ns,property,type,unit,value,quality
 11000000000,/measured/velocity-east,float64,m/s,-0.41345604097426086,valid
 11000000000,/measured/climb-rate,float64,m/s,1.8565421448078996,valid
 11000000000,/measured/rotor-speed,float64,1,1,valid
+11500000000,/target/height,float64,m,30,valid
+11500000000,/target/heading,float64,rad,-1.5,valid
 11500000000,/demand/climb-rate,float64,m/s,3,valid
 11500000000,/demand/turn-rate,float64,rad/s,-0.31305803280903644,valid
 11500000000,/true/north,float64,m,3.662243587310107,valid
@@ -431,6 +479,8 @@ time-ns,property,type,unit,value,quality
 11500000000,/measured/velocity-east,float64,m/s,-0.9746242423893154,valid
 11500000000,/measured/climb-rate,float64,m/s,2.3054806860608945,valid
 11500000000,/measured/rotor-speed,float64,1,0.9999928769355074,valid
+12000000000,/target/height,float64,m,30,valid
+12000000000,/target/heading,float64,rad,-1.5,valid
 12000000000,/demand/climb-rate,float64,m/s,3,valid
 12000000000,/demand/turn-rate,float64,rad/s,-0.27895593770851546,valid
 12000000000,/true/north,float64,m,5.621561146886392,valid
@@ -449,6 +499,8 @@ time-ns,property,type,unit,value,quality
 12000000000,/measured/velocity-east,float64,m/s,-1.6475197715941619,valid
 12000000000,/measured/climb-rate,float64,m/s,2.577408454328042,valid
 12000000000,/measured/rotor-speed,float64,1,0.9999445420764077,valid
+12500000000,/target/height,float64,m,30,valid
+12500000000,/target/heading,float64,rad,-1.5,valid
 12500000000,/demand/climb-rate,float64,m/s,3,valid
 12500000000,/demand/turn-rate,float64,rad/s,-0.2446080418441888,valid
 12500000000,/true/north,float64,m,7.624188690819469,valid
@@ -467,6 +519,8 @@ time-ns,property,type,unit,value,quality
 12500000000,/measured/velocity-east,float64,m/s,-2.3085190247327834,valid
 12500000000,/measured/climb-rate,float64,m/s,2.7427186125100183,valid
 12500000000,/measured/rotor-speed,float64,1,0.9999221300021123,valid
+13000000000,/target/height,float64,m,30,valid
+13000000000,/target/heading,float64,rad,-1.5,valid
 13000000000,/demand/climb-rate,float64,m/s,3,valid
 13000000000,/demand/turn-rate,float64,rad/s,-0.21167979480496746,valid
 13000000000,/true/north,float64,m,9.560882483292856,valid
@@ -485,6 +539,8 @@ time-ns,property,type,unit,value,quality
 13000000000,/measured/velocity-east,float64,m/s,-2.9099877950807267,valid
 13000000000,/measured/climb-rate,float64,m/s,2.843431281739959,valid
 13000000000,/measured/rotor-speed,float64,1,1,valid
+13500000000,/target/height,float64,m,30,valid
+13500000000,/target/heading,float64,rad,-1.5,valid
 13500000000,/demand/climb-rate,float64,m/s,3,valid
 13500000000,/demand/turn-rate,float64,rad/s,-0.18145085311096537,valid
 13500000000,/true/north,float64,m,11.364361441861554,valid
@@ -503,6 +559,8 @@ time-ns,property,type,unit,value,quality
 13500000000,/measured/velocity-east,float64,m/s,-3.4061999938068954,valid
 13500000000,/measured/climb-rate,float64,m/s,2.9054849253542794,valid
 13500000000,/measured/rotor-speed,float64,1,1,valid
+14000000000,/target/height,float64,m,30,valid
+14000000000,/target/heading,float64,rad,-1.5,valid
 14000000000,/demand/climb-rate,float64,m/s,3,valid
 14000000000,/demand/turn-rate,float64,rad/s,-0.1539150431755214,valid
 14000000000,/true/north,float64,m,12.999660798055857,valid
@@ -521,6 +579,8 @@ time-ns,property,type,unit,value,quality
 14000000000,/measured/velocity-east,float64,m/s,-3.811566106569972,valid
 14000000000,/measured/climb-rate,float64,m/s,2.9421031988231108,valid
 14000000000,/measured/rotor-speed,float64,1,0.9999674612091866,valid
+14500000000,/target/height,float64,m,30,valid
+14500000000,/target/heading,float64,rad,-1.5,valid
 14500000000,/demand/climb-rate,float64,m/s,3,valid
 14500000000,/demand/turn-rate,float64,rad/s,-0.12958032244048337,valid
 14500000000,/true/north,float64,m,14.454825236972827,valid
@@ -539,6 +599,8 @@ time-ns,property,type,unit,value,quality
 14500000000,/measured/velocity-east,float64,m/s,-4.124138595871885,valid
 14500000000,/measured/climb-rate,float64,m/s,2.9649424811723213,valid
 14500000000,/measured/rotor-speed,float64,1,1,valid
+15000000000,/target/height,float64,m,30,valid
+15000000000,/target/heading,float64,rad,-1.5,valid
 15000000000,/demand/climb-rate,float64,m/s,3,valid
 15000000000,/demand/turn-rate,float64,rad/s,-0.10849379903608475,valid
 15000000000,/true/north,float64,m,15.73294650713831,valid
@@ -557,6 +619,8 @@ time-ns,property,type,unit,value,quality
 15000000000,/measured/velocity-east,float64,m/s,-4.349127780987531,valid
 15000000000,/measured/climb-rate,float64,m/s,2.979008213296009,valid
 15000000000,/measured/rotor-speed,float64,1,1,valid
+15500000000,/target/height,float64,m,30,valid
+15500000000,/target/heading,float64,rad,-1.5,valid
 15500000000,/demand/climb-rate,float64,m/s,3,valid
 15500000000,/demand/turn-rate,float64,rad/s,-0.09044846620598596,valid
 15500000000,/true/north,float64,m,16.846012861438684,valid
@@ -575,6 +639,8 @@ time-ns,property,type,unit,value,quality
 15500000000,/measured/velocity-east,float64,m/s,-4.531335161158849,valid
 15500000000,/measured/climb-rate,float64,m/s,2.9873180994239883,valid
 15500000000,/measured/rotor-speed,float64,1,1,valid
+16000000000,/target/height,float64,m,30,valid
+16000000000,/target/heading,float64,rad,-1.5,valid
 16000000000,/demand/climb-rate,float64,m/s,3,valid
 16000000000,/demand/turn-rate,float64,rad/s,-0.07502002486576997,valid
 16000000000,/true/north,float64,m,17.810513738803255,valid
@@ -593,6 +659,8 @@ time-ns,property,type,unit,value,quality
 16000000000,/measured/velocity-east,float64,m/s,-4.6492962401044915,valid
 16000000000,/measured/climb-rate,float64,m/s,2.991950567564088,valid
 16000000000,/measured/rotor-speed,float64,1,1,valid
+16500000000,/target/height,float64,m,30,valid
+16500000000,/target/heading,float64,rad,-1.5,valid
 16500000000,/demand/climb-rate,float64,m/s,3,valid
 16500000000,/demand/turn-rate,float64,rad/s,-0.06181438436287717,valid
 16500000000,/true/north,float64,m,18.644538507377934,valid
@@ -611,6 +679,8 @@ time-ns,property,type,unit,value,quality
 16500000000,/measured/velocity-east,float64,m/s,-4.740468180956187,valid
 16500000000,/measured/climb-rate,float64,m/s,2.994600148323221,valid
 16500000000,/measured/rotor-speed,float64,1,1,valid
+17000000000,/target/height,float64,m,30,valid
+17000000000,/target/heading,float64,rad,-1.5,valid
 17000000000,/demand/climb-rate,float64,m/s,3,valid
 17000000000,/demand/turn-rate,float64,rad/s,-0.050817805609127464,valid
 17000000000,/true/north,float64,m,19.36600488032063,valid
@@ -629,6 +699,8 @@ time-ns,property,type,unit,value,quality
 17000000000,/measured/velocity-east,float64,m/s,-4.813352677589019,valid
 17000000000,/measured/climb-rate,float64,m/s,2.997274137416778,valid
 17000000000,/measured/rotor-speed,float64,1,0.9999003144756895,valid
+17500000000,/target/height,float64,m,30,valid
+17500000000,/target/heading,float64,rad,-1.5,valid
 17500000000,/demand/climb-rate,float64,m/s,2.667101178852385,valid
 17500000000,/demand/turn-rate,float64,rad/s,-0.041497147789604616,valid
 17500000000,/true/north,float64,m,19.991676948214934,valid
@@ -647,6 +719,8 @@ time-ns,property,type,unit,value,quality
 17500000000,/measured/velocity-east,float64,m/s,-4.863381116445429,valid
 17500000000,/measured/climb-rate,float64,m/s,2.9350313478561034,valid
 17500000000,/measured/rotor-speed,float64,1,1,valid
+18000000000,/target/height,float64,m,30,valid
+18000000000,/target/heading,float64,rad,-1.5,valid
 18000000000,/demand/climb-rate,float64,m/s,2.317296471302093,valid
 18000000000,/demand/turn-rate,float64,rad/s,-0.03395393656023088,valid
 18000000000,/true/north,float64,m,20.536681706632837,valid
@@ -665,6 +739,8 @@ time-ns,property,type,unit,value,quality
 18000000000,/measured/velocity-east,float64,m/s,-4.895112719125168,valid
 18000000000,/measured/climb-rate,float64,m/s,2.7535489209340285,valid
 18000000000,/measured/rotor-speed,float64,1,1,valid
+18500000000,/target/height,float64,m,30,valid
+18500000000,/target/heading,float64,rad,-1.5,valid
 18500000000,/demand/climb-rate,float64,m/s,1.9797913983769453,valid
 18500000000,/demand/turn-rate,float64,rad/s,-0.027497924714065924,valid
 18500000000,/true/north,float64,m,21.014328407896013,valid
@@ -683,6 +759,8 @@ time-ns,property,type,unit,value,quality
 18500000000,/measured/velocity-east,float64,m/s,-4.919935669538109,valid
 18500000000,/measured/climb-rate,float64,m/s,2.5087097890534573,valid
 18500000000,/measured/rotor-speed,float64,1,1,valid
+19000000000,/target/height,float64,m,30,valid
+19000000000,/target/heading,float64,rad,-1.5,valid
 19000000000,/demand/climb-rate,float64,m/s,1.668672559829833,valid
 19000000000,/demand/turn-rate,float64,rad/s,-0.022489541215248987,valid
 19000000000,/true/north,float64,m,21.43609141719366,valid
@@ -701,6 +779,8 @@ time-ns,property,type,unit,value,quality
 19000000000,/measured/velocity-east,float64,m/s,-4.9343618944039696,valid
 19000000000,/measured/climb-rate,float64,m/s,2.2376605296809844,valid
 19000000000,/measured/rotor-speed,float64,1,0.9999981689450771,valid
+19500000000,/target/height,float64,m,30,valid
+19500000000,/target/heading,float64,rad,-1.5,valid
 19500000000,/demand/climb-rate,float64,m/s,1.4223578461783006,valid
 19500000000,/demand/turn-rate,float64,rad/s,-0.018138016216574404,valid
 19500000000,/true/north,float64,m,21.81174523204368,valid
@@ -719,6 +799,8 @@ time-ns,property,type,unit,value,quality
 19500000000,/measured/velocity-east,float64,m/s,-4.9441374047013795,valid
 19500000000,/measured/climb-rate,float64,m/s,1.9634187881763814,valid
 19500000000,/measured/rotor-speed,float64,1,0.9999163104245667,valid
+20000000000,/target/height,float64,m,30,valid
+20000000000,/target/heading,float64,rad,-1.5,valid
 20000000000,/demand/climb-rate,float64,m/s,0,valid
 20000000000,/demand/turn-rate,float64,rad/s,0,valid
 20000000000,/true/north,float64,m,22.149524423560685,valid
@@ -737,6 +819,8 @@ time-ns,property,type,unit,value,quality
 20000000000,/measured/velocity-east,float64,m/s,-4.958772001130972,valid
 20000000000,/measured/climb-rate,float64,m/s,1.6901783671783808,valid
 20000000000,/measured/rotor-speed,float64,1,0.9999326171447047,valid
+20500000000,/target/height,float64,m,30,valid
+20500000000,/target/heading,float64,rad,-1.5,valid
 20500000000,/demand/climb-rate,float64,m/s,0.9954312493344739,valid
 20500000000,/demand/turn-rate,float64,rad/s,-0.011857646017703782,valid
 20500000000,/true/north,float64,m,22.456694236963173,valid
@@ -755,6 +839,8 @@ time-ns,property,type,unit,value,quality
 20500000000,/measured/velocity-east,float64,m/s,-4.967738637360294,valid
 20500000000,/measured/climb-rate,float64,m/s,1.4213582958167226,valid
 20500000000,/measured/rotor-speed,float64,1,0.9999333395120222,valid
+21000000000,/target/height,float64,m,30,valid
+21000000000,/target/heading,float64,rad,-1.5,valid
 21000000000,/demand/climb-rate,float64,m/s,0.8387902251571182,valid
 21000000000,/demand/turn-rate,float64,rad/s,-0.0096486819983852,valid
 21000000000,/true/north,float64,m,22.739157996491343,valid
@@ -773,6 +859,8 @@ time-ns,property,type,unit,value,quality
 21000000000,/measured/velocity-east,float64,m/s,-4.974049785381403,valid
 21000000000,/measured/climb-rate,float64,m/s,1.2195095424178575,valid
 21000000000,/measured/rotor-speed,float64,1,0.9999553667143761,valid
+21500000000,/target/height,float64,m,30,valid
+21500000000,/target/heading,float64,rad,-1.5,valid
 21500000000,/demand/climb-rate,float64,m/s,0.6751978994911862,valid
 21500000000,/demand/turn-rate,float64,rad/s,-0.00785481226676904,valid
 21500000000,/true/north,float64,m,23.001398913649858,valid
@@ -791,6 +879,8 @@ time-ns,property,type,unit,value,quality
 21500000000,/measured/velocity-east,float64,m/s,-4.97741168759063,valid
 21500000000,/measured/climb-rate,float64,m/s,1.0375282092728326,valid
 21500000000,/measured/rotor-speed,float64,1,0.9999438964390809,valid
+22000000000,/target/height,float64,m,30,valid
+22000000000,/target/heading,float64,rad,-1.5,valid
 22000000000,/demand/climb-rate,float64,m/s,0.5700292912765557,valid
 22000000000,/demand/turn-rate,float64,rad/s,-0.006192082396759002,valid
 22000000000,/true/north,float64,m,23.24711986844735,valid
@@ -809,6 +899,8 @@ time-ns,property,type,unit,value,quality
 22000000000,/measured/velocity-east,float64,m/s,-4.980039561407359,valid
 22000000000,/measured/climb-rate,float64,m/s,0.8744590790267217,valid
 22000000000,/measured/rotor-speed,float64,1,1,valid
+22500000000,/target/height,float64,m,30,valid
+22500000000,/target/heading,float64,rad,-1.5,valid
 22500000000,/demand/climb-rate,float64,m/s,0.47262294112395153,valid
 22500000000,/demand/turn-rate,float64,rad/s,-0.005030883732041858,valid
 22500000000,/true/north,float64,m,23.47940556790186,valid
@@ -827,6 +919,8 @@ time-ns,property,type,unit,value,quality
 22500000000,/measured/velocity-east,float64,m/s,-4.9768102261666,valid
 22500000000,/measured/climb-rate,float64,m/s,0.7322101182202364,valid
 22500000000,/measured/rotor-speed,float64,1,0.9999860804788108,valid
+23000000000,/target/height,float64,m,30,valid
+23000000000,/target/heading,float64,rad,-1.5,valid
 23000000000,/demand/climb-rate,float64,m/s,0.3731820023399015,valid
 23000000000,/demand/turn-rate,float64,rad/s,-0.003922905387139797,valid
 23000000000,/true/north,float64,m,23.700783075438704,valid
@@ -845,6 +939,8 @@ time-ns,property,type,unit,value,quality
 23000000000,/measured/velocity-east,float64,m/s,-4.976356666413634,valid
 23000000000,/measured/climb-rate,float64,m/s,0.6113476558364755,valid
 23000000000,/measured/rotor-speed,float64,1,0.9999179545167153,valid
+23500000000,/target/height,float64,m,30,valid
+23500000000,/target/heading,float64,rad,-1.5,valid
 23500000000,/demand/climb-rate,float64,m/s,0.3160419473352265,valid
 23500000000,/demand/turn-rate,float64,rad/s,-0.003177557396395081,valid
 23500000000,/true/north,float64,m,23.91332473631573,valid
@@ -863,6 +959,8 @@ time-ns,property,type,unit,value,quality
 23500000000,/measured/velocity-east,float64,m/s,-4.981331170602727,valid
 23500000000,/measured/climb-rate,float64,m/s,0.5068683743424132,valid
 23500000000,/measured/rotor-speed,float64,1,1,valid
+24000000000,/target/height,float64,m,30,valid
+24000000000,/target/heading,float64,rad,-1.5,valid
 24000000000,/demand/climb-rate,float64,m/s,0.25719586084697355,valid
 24000000000,/demand/turn-rate,float64,rad/s,-0.002436164993450063,valid
 24000000000,/true/north,float64,m,24.118739727490304,valid
@@ -881,6 +979,8 @@ time-ns,property,type,unit,value,quality
 24000000000,/measured/velocity-east,float64,m/s,-4.98287418300803,valid
 24000000000,/measured/climb-rate,float64,m/s,0.41704329822340447,valid
 24000000000,/measured/rotor-speed,float64,1,0.9999969153043305,valid
+24500000000,/target/height,float64,m,30,valid
+24500000000,/target/heading,float64,rad,-1.5,valid
 24500000000,/demand/climb-rate,float64,m/s,0.21509131512937696,valid
 24500000000,/demand/turn-rate,float64,rad/s,-0.002101190436214262,valid
 24500000000,/true/north,float64,m,24.318426310332477,valid
@@ -899,6 +999,8 @@ time-ns,property,type,unit,value,quality
 24500000000,/measured/velocity-east,float64,m/s,-4.988338574428104,valid
 24500000000,/measured/climb-rate,float64,m/s,0.34390545835775677,valid
 24500000000,/measured/rotor-speed,float64,1,0.9999290239658613,valid
+25000000000,/target/height,float64,m,30,valid
+25000000000,/target/heading,float64,rad,-1.5,valid
 25000000000,/demand/climb-rate,float64,m/s,0.1669602923753324,valid
 25000000000,/demand/turn-rate,float64,rad/s,-0.0016998106959549841,valid
 25000000000,/true/north,float64,m,24.513492925181367,valid
@@ -917,6 +1019,8 @@ time-ns,property,type,unit,value,quality
 25000000000,/measured/velocity-east,float64,m/s,-4.9823947784203995,valid
 25000000000,/measured/climb-rate,float64,m/s,0.2800923558241829,valid
 25000000000,/measured/rotor-speed,float64,1,0.9999111053565672,valid
+25500000000,/target/height,float64,m,30,valid
+25500000000,/target/heading,float64,rad,-1.5,valid
 25500000000,/demand/climb-rate,float64,m/s,0.1322353689804654,valid
 25500000000,/demand/turn-rate,float64,rad/s,-0.00115697430962719,valid
 25500000000,/true/north,float64,m,24.704847562008606,valid
@@ -935,6 +1039,8 @@ time-ns,property,type,unit,value,quality
 25500000000,/measured/velocity-east,float64,m/s,-4.990342653407277,valid
 25500000000,/measured/climb-rate,float64,m/s,0.22929898540027294,valid
 25500000000,/measured/rotor-speed,float64,1,1,valid
+26000000000,/target/height,float64,m,30,valid
+26000000000,/target/heading,float64,rad,-1.5,valid
 26000000000,/demand/climb-rate,float64,m/s,0.10775665387243194,valid
 26000000000,/demand/turn-rate,float64,rad/s,-0.0011123991526895138,valid
 26000000000,/true/north,float64,m,24.89324659023302,valid
@@ -953,6 +1059,8 @@ time-ns,property,type,unit,value,quality
 26000000000,/measured/velocity-east,float64,m/s,-4.9895215547012715,valid
 26000000000,/measured/climb-rate,float64,m/s,0.18716155076294916,valid
 26000000000,/measured/rotor-speed,float64,1,1,valid
+26500000000,/target/height,float64,m,30,valid
+26500000000,/target/heading,float64,rad,-1.5,valid
 26500000000,/demand/climb-rate,float64,m/s,0.09306838728401168,valid
 26500000000,/demand/turn-rate,float64,rad/s,-0.0008676004610950749,valid
 26500000000,/true/north,float64,m,25.079280704726333,valid
@@ -971,6 +1079,8 @@ time-ns,property,type,unit,value,quality
 26500000000,/measured/velocity-east,float64,m/s,-4.985070521719335,valid
 26500000000,/measured/climb-rate,float64,m/s,0.15121763846028966,valid
 26500000000,/measured/rotor-speed,float64,1,1,valid
+27000000000,/target/height,float64,m,30,valid
+27000000000,/target/heading,float64,rad,-1.5,valid
 27000000000,/demand/climb-rate,float64,m/s,0.07736492648663074,valid
 27000000000,/demand/turn-rate,float64,rad/s,-0.0005541863202705444,valid
 27000000000,/true/north,float64,m,25.263437583545986,valid
@@ -989,6 +1099,8 @@ time-ns,property,type,unit,value,quality
 27000000000,/measured/velocity-east,float64,m/s,-4.982609054709054,valid
 27000000000,/measured/climb-rate,float64,m/s,0.12236042666130231,valid
 27000000000,/measured/rotor-speed,float64,1,0.9999225190338993,valid
+27500000000,/target/height,float64,m,30,valid
+27500000000,/target/heading,float64,rad,-1.5,valid
 27500000000,/demand/climb-rate,float64,m/s,0.043439283507468396,valid
 27500000000,/demand/turn-rate,float64,rad/s,-0.0006439662970943449,valid
 27500000000,/true/north,float64,m,25.446108910743956,valid
@@ -1007,6 +1119,8 @@ time-ns,property,type,unit,value,quality
 27500000000,/measured/velocity-east,float64,m/s,-4.988762478926707,valid
 27500000000,/measured/climb-rate,float64,m/s,0.0980109269386424,valid
 27500000000,/measured/rotor-speed,float64,1,0.9999135890178572,valid
+28000000000,/target/height,float64,m,30,valid
+28000000000,/target/heading,float64,rad,-1.5,valid
 28000000000,/demand/climb-rate,float64,m/s,0.055190753182252195,valid
 28000000000,/demand/turn-rate,float64,rad/s,-0.0004202724769946653,valid
 28000000000,/true/north,float64,m,25.62759361327509,valid
@@ -1025,6 +1139,8 @@ time-ns,property,type,unit,value,quality
 28000000000,/measured/velocity-east,float64,m/s,-4.9829717581748785,valid
 28000000000,/measured/climb-rate,float64,m/s,0.0783641374261427,valid
 28000000000,/measured/rotor-speed,float64,1,0.9999097866571645,valid
+28500000000,/target/height,float64,m,30,valid
+28500000000,/target/heading,float64,rad,-1.5,valid
 28500000000,/demand/climb-rate,float64,m/s,0.0233522379809612,valid
 28500000000,/demand/turn-rate,float64,rad/s,-0.0003638752395512257,valid
 28500000000,/true/north,float64,m,25.808136285849905,valid
@@ -1043,6 +1159,8 @@ time-ns,property,type,unit,value,quality
 28500000000,/measured/velocity-east,float64,m/s,-4.990507975392068,valid
 28500000000,/measured/climb-rate,float64,m/s,0.06335684828169237,valid
 28500000000,/measured/rotor-speed,float64,1,0.9999765989740518,valid
+29000000000,/target/height,float64,m,30,valid
+29000000000,/target/heading,float64,rad,-1.5,valid
 29000000000,/demand/climb-rate,float64,m/s,0.0376350310014697,valid
 29000000000,/demand/turn-rate,float64,rad/s,-0.0002908027884361841,valid
 29000000000,/true/north,float64,m,25.98791653066175,valid
@@ -1061,6 +1179,8 @@ time-ns,property,type,unit,value,quality
 29000000000,/measured/velocity-east,float64,m/s,-4.9825542222480035,valid
 29000000000,/measured/climb-rate,float64,m/s,0.04982349871894745,valid
 29000000000,/measured/rotor-speed,float64,1,1,valid
+29500000000,/target/height,float64,m,30,valid
+29500000000,/target/heading,float64,rad,-1.5,valid
 29500000000,/demand/climb-rate,float64,m/s,0.012936730267457897,valid
 29500000000,/demand/turn-rate,float64,rad/s,-0.00034667837575252936,valid
 29500000000,/true/north,float64,m,26.167098806425447,valid
@@ -1079,6 +1199,8 @@ time-ns,property,type,unit,value,quality
 29500000000,/measured/velocity-east,float64,m/s,-4.988086647441183,valid
 29500000000,/measured/climb-rate,float64,m/s,0.03858908132420631,valid
 29500000000,/measured/rotor-speed,float64,1,1,valid
+30000000000,/target/height,float64,m,30,valid
+30000000000,/target/heading,float64,rad,-1.5,valid
 30000000000,/demand/climb-rate,float64,m/s,0,valid
 30000000000,/demand/turn-rate,float64,rad/s,0,valid
 30000000000,/true/north,float64,m,26.345806790259523,valid
@@ -1097,6 +1219,8 @@ time-ns,property,type,unit,value,quality
 30000000000,/measured/velocity-east,float64,m/s,-4.98715953993518,valid
 30000000000,/measured/climb-rate,float64,m/s,0.030474142233828164,valid
 30000000000,/measured/rotor-speed,float64,1,0.9999528867491329,valid
+30500000000,/target/height,float64,m,30,valid
+30500000000,/target/heading,float64,rad,-1.5,valid
 30500000000,/demand/climb-rate,float64,m/s,0.006962483173361456,valid
 30500000000,/demand/turn-rate,float64,rad/s,-0.00012718211069734364,valid
 30500000000,/true/north,float64,m,26.524143697360334,valid
@@ -1115,6 +1239,8 @@ time-ns,property,type,unit,value,quality
 30500000000,/measured/velocity-east,float64,m/s,-4.988161503821881,valid
 30500000000,/measured/climb-rate,float64,m/s,0.023775087373484077,valid
 30500000000,/measured/rotor-speed,float64,1,1,valid
+31000000000,/target/height,float64,m,30,valid
+31000000000,/target/heading,float64,rad,-1.5,valid
 31000000000,/demand/climb-rate,float64,m/s,0.015377942556633606,valid
 31000000000,/demand/turn-rate,float64,rad/s,-0.0002497008507517662,valid
 31000000000,/true/north,float64,m,26.702186160644967,valid
@@ -1133,6 +1259,8 @@ time-ns,property,type,unit,value,quality
 31000000000,/measured/velocity-east,float64,m/s,-4.991259820678775,valid
 31000000000,/measured/climb-rate,float64,m/s,0.021578617725697257,valid
 31000000000,/measured/rotor-speed,float64,1,0.999936112367319,valid
+31500000000,/target/height,float64,m,30,valid
+31500000000,/target/heading,float64,rad,-1.5,valid
 31500000000,/demand/climb-rate,float64,m/s,-0.0012580494326890346,valid
 31500000000,/demand/turn-rate,float64,rad/s,-0.00011201379425279656,valid
 31500000000,/true/north,float64,m,26.8799810791568,valid
@@ -1151,6 +1279,8 @@ time-ns,property,type,unit,value,quality
 31500000000,/measured/velocity-east,float64,m/s,-4.98978081615263,valid
 31500000000,/measured/climb-rate,float64,m/s,0.018746733439860427,valid
 31500000000,/measured/rotor-speed,float64,1,0.9999120502433908,valid
+32000000000,/target/height,float64,m,30,valid
+32000000000,/target/heading,float64,rad,-1.5,valid
 32000000000,/demand/climb-rate,float64,m/s,0.0024779949135309565,valid
 32000000000,/demand/turn-rate,float64,rad/s,-0.00017289942974424433,valid
 32000000000,/true/north,float64,m,27.057562078318217,valid
@@ -1169,6 +1299,8 @@ time-ns,property,type,unit,value,quality
 32000000000,/measured/velocity-east,float64,m/s,-4.991567500950095,valid
 32000000000,/measured/climb-rate,float64,m/s,0.015124221024321842,valid
 32000000000,/measured/rotor-speed,float64,1,0.9999522246462091,valid
+32500000000,/target/height,float64,m,30,valid
+32500000000,/target/heading,float64,rad,-1.5,valid
 32500000000,/demand/climb-rate,float64,m/s,-0.0034173114991080666,valid
 32500000000,/demand/turn-rate,float64,rad/s,-3.8141641884315014e-06,valid
 32500000000,/true/north,float64,m,27.234956994961166,valid
@@ -1187,6 +1319,8 @@ time-ns,property,type,unit,value,quality
 32500000000,/measured/velocity-east,float64,m/s,-4.987278169752526,valid
 32500000000,/measured/climb-rate,float64,m/s,0.01235443420617796,valid
 32500000000,/measured/rotor-speed,float64,1,0.9999095139266124,valid
+33000000000,/target/height,float64,m,30,valid
+33000000000,/target/heading,float64,rad,-1.5,valid
 33000000000,/demand/climb-rate,float64,m/s,-0.006463817748795009,valid
 33000000000,/demand/turn-rate,float64,rad/s,-0.00013319118304416788,valid
 33000000000,/true/north,float64,m,27.41218671106394,valid
@@ -1205,6 +1339,8 @@ time-ns,property,type,unit,value,quality
 33000000000,/measured/velocity-east,float64,m/s,-4.9908176225271905,valid
 33000000000,/measured/climb-rate,float64,m/s,0.008816999248234076,valid
 33000000000,/measured/rotor-speed,float64,1,0.9999016921692552,valid
+33500000000,/target/height,float64,m,30,valid
+33500000000,/target/heading,float64,rad,-1.5,valid
 33500000000,/demand/climb-rate,float64,m/s,0.012669360515706884,valid
 33500000000,/demand/turn-rate,float64,rad/s,0.00013449991274749884,valid
 33500000000,/true/north,float64,m,27.589287823353843,valid
@@ -1223,6 +1359,8 @@ time-ns,property,type,unit,value,quality
 33500000000,/measured/velocity-east,float64,m/s,-4.983686886277841,valid
 33500000000,/measured/climb-rate,float64,m/s,0.006654920558382798,valid
 33500000000,/measured/rotor-speed,float64,1,1,valid
+34000000000,/target/height,float64,m,30,valid
+34000000000,/target/heading,float64,rad,-1.5,valid
 34000000000,/demand/climb-rate,float64,m/s,0.012909930874863917,valid
 34000000000,/demand/turn-rate,float64,rad/s,-4.8233240289685675e-05,valid
 34000000000,/true/north,float64,m,27.766280153244338,valid
@@ -1241,6 +1379,8 @@ time-ns,property,type,unit,value,quality
 34000000000,/measured/velocity-east,float64,m/s,-4.98437483689205,valid
 34000000000,/measured/climb-rate,float64,m/s,0.006596786574668983,valid
 34000000000,/measured/rotor-speed,float64,1,0.9999453667040616,valid
+34500000000,/target/height,float64,m,30,valid
+34500000000,/target/heading,float64,rad,-1.5,valid
 34500000000,/demand/climb-rate,float64,m/s,-0.00718335883919341,valid
 34500000000,/demand/turn-rate,float64,rad/s,2.9724804087694068e-05,valid
 34500000000,/true/north,float64,m,27.943186603090403,valid
@@ -1259,6 +1399,8 @@ time-ns,property,type,unit,value,quality
 34500000000,/measured/velocity-east,float64,m/s,-4.987600174292943,valid
 34500000000,/measured/climb-rate,float64,m/s,0.0052409260301868885,valid
 34500000000,/measured/rotor-speed,float64,1,1,valid
+35000000000,/target/height,float64,m,30,valid
+35000000000,/target/heading,float64,rad,-1.5,valid
 35000000000,/demand/climb-rate,float64,m/s,-0.0020760208026349147,valid
 35000000000,/demand/turn-rate,float64,rad/s,-7.745858217356183e-05,valid
 35000000000,/true/north,float64,m,28.120029493457782,valid
@@ -1277,6 +1419,8 @@ time-ns,property,type,unit,value,quality
 35000000000,/measured/velocity-east,float64,m/s,-4.991592629417866,valid
 35000000000,/measured/climb-rate,float64,m/s,0.004019791955483886,valid
 35000000000,/measured/rotor-speed,float64,1,1,valid
+35500000000,/target/height,float64,m,30,valid
+35500000000,/target/heading,float64,rad,-1.5,valid
 35500000000,/demand/climb-rate,float64,m/s,0.011277501957069447,valid
 35500000000,/demand/turn-rate,float64,rad/s,0.00011599770484077565,valid
 35500000000,/true/north,float64,m,28.296838306610674,valid
@@ -1295,6 +1439,8 @@ time-ns,property,type,unit,value,quality
 35500000000,/measured/velocity-east,float64,m/s,-4.992227856976808,valid
 35500000000,/measured/climb-rate,float64,m/s,0.0037784082906560964,valid
 35500000000,/measured/rotor-speed,float64,1,1,valid
+36000000000,/target/height,float64,m,30,valid
+36000000000,/target/heading,float64,rad,-1.5,valid
 36000000000,/demand/climb-rate,float64,m/s,-0.00030798876253435026,valid
 36000000000,/demand/turn-rate,float64,rad/s,0.00014644211566278154,valid
 36000000000,/true/north,float64,m,28.473623913713396,valid
@@ -1313,6 +1459,8 @@ time-ns,property,type,unit,value,quality
 36000000000,/measured/velocity-east,float64,m/s,-4.992448456486772,valid
 36000000000,/measured/climb-rate,float64,m/s,0.0015072738464135935,valid
 36000000000,/measured/rotor-speed,float64,1,0.9999073950604639,valid
+36500000000,/target/height,float64,m,30,valid
+36500000000,/target/heading,float64,rad,-1.5,valid
 36500000000,/demand/climb-rate,float64,m/s,0.01027927542869822,valid
 36500000000,/demand/turn-rate,float64,rad/s,9.862303277674567e-05,valid
 36500000000,/true/north,float64,m,28.65040758968472,valid
@@ -1331,6 +1479,8 @@ time-ns,property,type,unit,value,quality
 36500000000,/measured/velocity-east,float64,m/s,-4.984567739982749,valid
 36500000000,/measured/climb-rate,float64,m/s,0.0025669389711869663,valid
 36500000000,/measured/rotor-speed,float64,1,1,valid
+37000000000,/target/height,float64,m,30,valid
+37000000000,/target/heading,float64,rad,-1.5,valid
 37000000000,/demand/climb-rate,float64,m/s,-0.011417672197617357,valid
 37000000000,/demand/turn-rate,float64,rad/s,2.5252978132550563e-05,valid
 37000000000,/true/north,float64,m,28.827196992733246,valid
@@ -1349,6 +1499,8 @@ time-ns,property,type,unit,value,quality
 37000000000,/measured/velocity-east,float64,m/s,-4.986332893731397,valid
 37000000000,/measured/climb-rate,float64,m/s,0.0004859971860866771,valid
 37000000000,/measured/rotor-speed,float64,1,1,valid
+37500000000,/target/height,float64,m,30,valid
+37500000000,/target/heading,float64,rad,-1.5,valid
 37500000000,/demand/climb-rate,float64,m/s,-0.01119961062820174,valid
 37500000000,/demand/turn-rate,float64,rad/s,-9.176634942298367e-05,valid
 37500000000,/true/north,float64,m,29.00397290629837,valid
@@ -1367,6 +1519,8 @@ time-ns,property,type,unit,value,quality
 37500000000,/measured/velocity-east,float64,m/s,-4.99197352357454,valid
 37500000000,/measured/climb-rate,float64,m/s,0.0012521196597277012,valid
 37500000000,/measured/rotor-speed,float64,1,1,valid
+38000000000,/target/height,float64,m,30,valid
+38000000000,/target/heading,float64,rad,-1.5,valid
 38000000000,/demand/climb-rate,float64,m/s,-0.011953155290241213,valid
 38000000000,/demand/turn-rate,float64,rad/s,8.168539403458075e-05,valid
 38000000000,/true/north,float64,m,29.18072617529312,valid
@@ -1385,6 +1539,8 @@ time-ns,property,type,unit,value,quality
 38000000000,/measured/velocity-east,float64,m/s,-4.988521063800631,valid
 38000000000,/measured/climb-rate,float64,m/s,0.0006215321631791908,valid
 38000000000,/measured/rotor-speed,float64,1,0.9999157610793818,valid
+38500000000,/target/height,float64,m,30,valid
+38500000000,/target/heading,float64,rad,-1.5,valid
 38500000000,/demand/climb-rate,float64,m/s,0.002062074667509961,valid
 38500000000,/demand/turn-rate,float64,rad/s,3.5683688757170984e-05,valid
 38500000000,/true/north,float64,m,29.35747427800401,valid
@@ -1403,6 +1559,8 @@ time-ns,property,type,unit,value,quality
 38500000000,/measured/velocity-east,float64,m/s,-4.988264098952009,valid
 38500000000,/measured/climb-rate,float64,m/s,-9.528283696289284e-05,valid
 38500000000,/measured/rotor-speed,float64,1,1,valid
+39000000000,/target/height,float64,m,30,valid
+39000000000,/target/heading,float64,rad,-1.5,valid
 39000000000,/demand/climb-rate,float64,m/s,-0.0025761184539181414,valid
 39000000000,/demand/turn-rate,float64,rad/s,5.4875070455984165e-05,valid
 39000000000,/true/north,float64,m,29.53421460916559,valid
@@ -1421,6 +1579,8 @@ time-ns,property,type,unit,value,quality
 39000000000,/measured/velocity-east,float64,m/s,-4.986769800899081,valid
 39000000000,/measured/climb-rate,float64,m/s,0.0003386117702825756,valid
 39000000000,/measured/rotor-speed,float64,1,1,valid
+39500000000,/target/height,float64,m,30,valid
+39500000000,/target/heading,float64,rad,-1.5,valid
 39500000000,/demand/climb-rate,float64,m/s,0.0008861147163701233,valid
 39500000000,/demand/turn-rate,float64,rad/s,-5.276957161737261e-05,valid
 39500000000,/true/north,float64,m,29.710946444024508,valid
@@ -1439,6 +1599,8 @@ time-ns,property,type,unit,value,quality
 39500000000,/measured/velocity-east,float64,m/s,-4.988466936028571,valid
 39500000000,/measured/climb-rate,float64,m/s,-0.0003152113140360013,valid
 39500000000,/measured/rotor-speed,float64,1,0.9999462443881383,valid
+40000000000,/target/height,float64,m,30,valid
+40000000000,/target/heading,float64,rad,-1.5,valid
 40000000000,/demand/climb-rate,float64,m/s,0,valid
 40000000000,/demand/turn-rate,float64,rad/s,0,valid
 40000000000,/true/north,float64,m,29.887688939117435,valid
@@ -1457,6 +1619,8 @@ time-ns,property,type,unit,value,quality
 40000000000,/measured/velocity-east,float64,m/s,-4.986782570216664,valid
 40000000000,/measured/climb-rate,float64,m/s,0.0002866316817065375,valid
 40000000000,/measured/rotor-speed,float64,1,1,valid
+40500000000,/target/height,float64,m,30,valid
+40500000000,/target/heading,float64,rad,-1.5,valid
 40500000000,/demand/climb-rate,float64,m/s,-0.0072761413394379915,valid
 40500000000,/demand/turn-rate,float64,rad/s,-3.161346745156335e-05,valid
 40500000000,/true/north,float64,m,30.06444530050028,valid
@@ -1475,6 +1639,8 @@ time-ns,property,type,unit,value,quality
 40500000000,/measured/velocity-east,float64,m/s,-4.990594655069647,valid
 40500000000,/measured/climb-rate,float64,m/s,0.0004779539083282863,valid
 40500000000,/measured/rotor-speed,float64,1,0.9999150151479268,valid
+41000000000,/target/height,float64,m,30,valid
+41000000000,/target/heading,float64,rad,-1.5,valid
 41000000000,/demand/climb-rate,float64,m/s,-0.0028677062923918584,valid
 41000000000,/demand/turn-rate,float64,rad/s,-0.00011327966859370209,valid
 41000000000,/true/north,float64,m,30.24122732776186,valid
@@ -1493,6 +1659,8 @@ time-ns,property,type,unit,value,quality
 41000000000,/measured/velocity-east,float64,m/s,-4.985941425619759,valid
 41000000000,/measured/climb-rate,float64,m/s,0.0008348852746111128,valid
 41000000000,/measured/rotor-speed,float64,1,1,valid
+41500000000,/target/height,float64,m,30,valid
+41500000000,/target/heading,float64,rad,-1.5,valid
 41500000000,/demand/climb-rate,float64,m/s,-0.010989957007871531,valid
 41500000000,/demand/turn-rate,float64,rad/s,9.096371182459873e-05,valid
 41500000000,/true/north,float64,m,30.418021881240627,valid
@@ -1511,6 +1679,8 @@ time-ns,property,type,unit,value,quality
 41500000000,/measured/velocity-east,float64,m/s,-4.984905139657939,valid
 41500000000,/measured/climb-rate,float64,m/s,0.0010307541083438127,valid
 41500000000,/measured/rotor-speed,float64,1,1,valid
+42000000000,/target/height,float64,m,30,valid
+42000000000,/target/heading,float64,rad,-1.5,valid
 42000000000,/demand/climb-rate,float64,m/s,-0.0050338034486951955,valid
 42000000000,/demand/turn-rate,float64,rad/s,-5.726702136571449e-05,valid
 42000000000,/true/north,float64,m,30.59483249177666,valid
@@ -1529,6 +1699,8 @@ time-ns,property,type,unit,value,quality
 42000000000,/measured/velocity-east,float64,m/s,-4.991054171410176,valid
 42000000000,/measured/climb-rate,float64,m/s,0.000438063455862139,valid
 42000000000,/measured/rotor-speed,float64,1,0.999985545619883,valid
+42500000000,/target/height,float64,m,30,valid
+42500000000,/target/heading,float64,rad,-1.5,valid
 42500000000,/demand/climb-rate,float64,m/s,0.00019172616085505467,valid
 42500000000,/demand/turn-rate,float64,rad/s,0.00014279574672526607,valid
 42500000000,/true/north,float64,m,30.771666733697106,valid
@@ -1547,6 +1719,8 @@ time-ns,property,type,unit,value,quality
 42500000000,/measured/velocity-east,float64,m/s,-4.982830109264851,valid
 42500000000,/measured/climb-rate,float64,m/s,0.0006312469578994111,valid
 42500000000,/measured/rotor-speed,float64,1,0.9999888438629296,valid
+43000000000,/target/height,float64,m,30,valid
+43000000000,/target/heading,float64,rad,-1.5,valid
 43000000000,/demand/climb-rate,float64,m/s,0.004579521169801204,valid
 43000000000,/demand/turn-rate,float64,rad/s,2.0740626685444852e-05,valid
 43000000000,/true/north,float64,m,30.94852508105799,valid
@@ -1565,6 +1739,8 @@ time-ns,property,type,unit,value,quality
 43000000000,/measured/velocity-east,float64,m/s,-4.986669464032295,valid
 43000000000,/measured/climb-rate,float64,m/s,-0.0003082512683026964,valid
 43000000000,/measured/rotor-speed,float64,1,1,valid
+43500000000,/target/height,float64,m,30,valid
+43500000000,/target/heading,float64,rad,-1.5,valid
 43500000000,/demand/climb-rate,float64,m/s,0.009234654571382173,valid
 43500000000,/demand/turn-rate,float64,rad/s,-0.00011001790136050404,valid
 43500000000,/true/north,float64,m,31.12540111707792,valid
@@ -1583,6 +1759,8 @@ time-ns,property,type,unit,value,quality
 43500000000,/measured/velocity-east,float64,m/s,-4.984435141253908,valid
 43500000000,/measured/climb-rate,float64,m/s,-0.0008319176657629345,valid
 43500000000,/measured/rotor-speed,float64,1,1,valid
+44000000000,/target/height,float64,m,30,valid
+44000000000,/target/heading,float64,rad,-1.5,valid
 44000000000,/demand/climb-rate,float64,m/s,0.00561888820150358,valid
 44000000000,/demand/turn-rate,float64,rad/s,9.480842971615333e-05,valid
 44000000000,/true/north,float64,m,31.302274225712495,valid
@@ -1601,6 +1779,8 @@ time-ns,property,type,unit,value,quality
 44000000000,/measured/velocity-east,float64,m/s,-4.988730126913571,valid
 44000000000,/measured/climb-rate,float64,m/s,-0.0017811472914100028,valid
 44000000000,/measured/rotor-speed,float64,1,0.9999804524954601,valid
+44500000000,/target/height,float64,m,30,valid
+44500000000,/target/heading,float64,rad,-1.5,valid
 44500000000,/demand/climb-rate,float64,m/s,0.00041547958374898997,valid
 44500000000,/demand/turn-rate,float64,rad/s,0.00013832836763244538,valid
 44500000000,/true/north,float64,m,31.47913665898047,valid
@@ -1619,6 +1799,8 @@ time-ns,property,type,unit,value,quality
 44500000000,/measured/velocity-east,float64,m/s,-4.989962755801856,valid
 44500000000,/measured/climb-rate,float64,m/s,0.00045697432302071024,valid
 44500000000,/measured/rotor-speed,float64,1,1,valid
+45000000000,/target/height,float64,m,30,valid
+45000000000,/target/heading,float64,rad,-1.5,valid
 45000000000,/demand/climb-rate,float64,m/s,0.005281662735078463,valid
 45000000000,/demand/turn-rate,float64,rad/s,-0.00011936046973942682,valid
 45000000000,/true/north,float64,m,31.65598638882461,valid
@@ -1637,6 +1819,8 @@ time-ns,property,type,unit,value,quality
 45000000000,/measured/velocity-east,float64,m/s,-4.9865628920145255,valid
 45000000000,/measured/climb-rate,float64,m/s,0.0007756834041612996,valid
 45000000000,/measured/rotor-speed,float64,1,0.999972429889728,valid
+45500000000,/target/height,float64,m,30,valid
+45500000000,/target/heading,float64,rad,-1.5,valid
 45500000000,/demand/climb-rate,float64,m/s,0.009859630565662414,valid
 45500000000,/demand/turn-rate,float64,rad/s,1.5648504366860827e-05,valid
 45500000000,/true/north,float64,m,31.832811627388782,valid
@@ -1655,6 +1839,8 @@ time-ns,property,type,unit,value,quality
 45500000000,/measured/velocity-east,float64,m/s,-4.986991851535801,valid
 45500000000,/measured/climb-rate,float64,m/s,-0.0004958659764475234,valid
 45500000000,/measured/rotor-speed,float64,1,0.9999141935578746,valid
+46000000000,/target/height,float64,m,30,valid
+46000000000,/target/heading,float64,rad,-1.5,valid
 46000000000,/demand/climb-rate,float64,m/s,0.0015937778486065923,valid
 46000000000,/demand/turn-rate,float64,rad/s,2.011478412300427e-05,valid
 46000000000,/true/north,float64,m,32.00960280360099,valid
@@ -1673,6 +1859,8 @@ time-ns,property,type,unit,value,quality
 46000000000,/measured/velocity-east,float64,m/s,-4.9892698940472116,valid
 46000000000,/measured/climb-rate,float64,m/s,0.0006754240177138135,valid
 46000000000,/measured/rotor-speed,float64,1,0.9999640277385675,valid
+46500000000,/target/height,float64,m,30,valid
+46500000000,/target/heading,float64,rad,-1.5,valid
 46500000000,/demand/climb-rate,float64,m/s,-0.009153962096705826,valid
 46500000000,/demand/turn-rate,float64,rad/s,9.556445313102513e-05,valid
 46500000000,/true/north,float64,m,32.18637981122142,valid
@@ -1691,6 +1879,8 @@ time-ns,property,type,unit,value,quality
 46500000000,/measured/velocity-east,float64,m/s,-4.9912278357017765,valid
 46500000000,/measured/climb-rate,float64,m/s,-0.0006601386781009902,valid
 46500000000,/measured/rotor-speed,float64,1,0.9999322078370008,valid
+47000000000,/target/height,float64,m,30,valid
+47000000000,/target/heading,float64,rad,-1.5,valid
 47000000000,/demand/climb-rate,float64,m/s,0.011846623602672857,valid
 47000000000,/demand/turn-rate,float64,rad/s,0.00010610994087639769,valid
 47000000000,/true/north,float64,m,32.36316151291508,valid
@@ -1709,6 +1899,8 @@ time-ns,property,type,unit,value,quality
 47000000000,/measured/velocity-east,float64,m/s,-4.9874686865490325,valid
 47000000000,/measured/climb-rate,float64,m/s,-0.0011688713823293493,valid
 47000000000,/measured/rotor-speed,float64,1,1,valid
+47500000000,/target/height,float64,m,30,valid
+47500000000,/target/heading,float64,rad,-1.5,valid
 47500000000,/demand/climb-rate,float64,m/s,0.0035183715158568774,valid
 47500000000,/demand/turn-rate,float64,rad/s,-0.00013775033325252872,valid
 47500000000,/true/north,float64,m,32.53996194813452,valid
@@ -1727,6 +1919,8 @@ time-ns,property,type,unit,value,quality
 47500000000,/measured/velocity-east,float64,m/s,-4.985016697320842,valid
 47500000000,/measured/climb-rate,float64,m/s,0.00024277992432052066,valid
 47500000000,/measured/rotor-speed,float64,1,0.9999442306150369,valid
+48000000000,/target/height,float64,m,30,valid
+48000000000,/target/heading,float64,rad,-1.5,valid
 48000000000,/demand/climb-rate,float64,m/s,-0.0072293670211314165,valid
 48000000000,/demand/turn-rate,float64,rad/s,1.8617701293632827e-05,valid
 48000000000,/true/north,float64,m,32.716767708160155,valid
@@ -1745,6 +1939,8 @@ time-ns,property,type,unit,value,quality
 48000000000,/measured/velocity-east,float64,m/s,-4.983739472702464,valid
 48000000000,/measured/climb-rate,float64,m/s,-0.0001443200916082419,valid
 48000000000,/measured/rotor-speed,float64,1,0.9999519709359649,valid
+48500000000,/target/height,float64,m,30,valid
+48500000000,/target/heading,float64,rad,-1.5,valid
 48500000000,/demand/climb-rate,float64,m/s,0.006442975829860309,valid
 48500000000,/demand/turn-rate,float64,rad/s,2.7087570860284682e-05,valid
 48500000000,/true/north,float64,m,32.893569054390795,valid
@@ -1763,6 +1959,8 @@ time-ns,property,type,unit,value,quality
 48500000000,/measured/velocity-east,float64,m/s,-4.986333710002549,valid
 48500000000,/measured/climb-rate,float64,m/s,-0.00048212267074147595,valid
 48500000000,/measured/rotor-speed,float64,1,0.9999217991802215,valid
+49000000000,/target/height,float64,m,30,valid
+49000000000,/target/heading,float64,rad,-1.5,valid
 49000000000,/demand/climb-rate,float64,m/s,0.00035995473067806927,valid
 49000000000,/demand/turn-rate,float64,rad/s,-9.962836501276051e-05,valid
 49000000000,/true/north,float64,m,33.070375508408866,valid
@@ -1781,6 +1979,8 @@ time-ns,property,type,unit,value,quality
 49000000000,/measured/velocity-east,float64,m/s,-4.988091126766535,valid
 49000000000,/measured/climb-rate,float64,m/s,0.00042173098401042364,valid
 49000000000,/measured/rotor-speed,float64,1,1,valid
+49500000000,/target/height,float64,m,30,valid
+49500000000,/target/heading,float64,rad,-1.5,valid
 49500000000,/demand/climb-rate,float64,m/s,0.0016814557341620073,valid
 49500000000,/demand/turn-rate,float64,rad/s,-6.307101323427267e-05,valid
 49500000000,/true/north,float64,m,33.247188266350285,valid
@@ -1799,6 +1999,8 @@ time-ns,property,type,unit,value,quality
 49500000000,/measured/velocity-east,float64,m/s,-4.985586828879159,valid
 49500000000,/measured/climb-rate,float64,m/s,0.001678958693174067,valid
 49500000000,/measured/rotor-speed,float64,1,0.999913737995383,valid
+50000000000,/target/height,float64,m,30,valid
+50000000000,/target/heading,float64,rad,-1.5,valid
 50000000000,/demand/climb-rate,float64,m/s,0,valid
 50000000000,/demand/turn-rate,float64,rad/s,0,valid
 50000000000,/true/north,float64,m,33.424005785978046,valid
@@ -1817,6 +2019,8 @@ time-ns,property,type,unit,value,quality
 50000000000,/measured/velocity-east,float64,m/s,-4.9841333994693375,valid
 50000000000,/measured/climb-rate,float64,m/s,0.0014098955860369967,valid
 50000000000,/measured/rotor-speed,float64,1,1,valid
+50500000000,/target/height,float64,m,30,valid
+50500000000,/target/heading,float64,rad,-1.5,valid
 50500000000,/demand/climb-rate,float64,m/s,-0.012159483312502495,valid
 50500000000,/demand/turn-rate,float64,rad/s,7.791412810526088e-05,valid
 50500000000,/true/north,float64,m,33.60084478592632,valid
@@ -1835,6 +2039,8 @@ time-ns,property,type,unit,value,quality
 50500000000,/measured/velocity-east,float64,m/s,-4.986878636288932,valid
 50500000000,/measured/climb-rate,float64,m/s,0.0032885949087875376,valid
 50500000000,/measured/rotor-speed,float64,1,1,valid
+51000000000,/target/height,float64,m,30,valid
+51000000000,/target/heading,float64,rad,-1.5,valid
 51000000000,/demand/climb-rate,float64,m/s,0.005156651837857851,valid
 51000000000,/demand/turn-rate,float64,rad/s,4.837195994616961e-05,valid
 51000000000,/true/north,float64,m,33.77770627975389,valid
@@ -1853,6 +2059,8 @@ time-ns,property,type,unit,value,quality
 51000000000,/measured/velocity-east,float64,m/s,-4.984272604722907,valid
 51000000000,/measured/climb-rate,float64,m/s,0.0009390970742092842,valid
 51000000000,/measured/rotor-speed,float64,1,0.9999522375659815,valid
+51500000000,/target/height,float64,m,30,valid
+51500000000,/target/heading,float64,rad,-1.5,valid
 51500000000,/demand/climb-rate,float64,m/s,-0.00823624065626749,valid
 51500000000,/demand/turn-rate,float64,rad/s,-0.00011140822487326618,valid
 51500000000,/true/north,float64,m,33.95459292056265,valid
@@ -1871,6 +2079,8 @@ time-ns,property,type,unit,value,quality
 51500000000,/measured/velocity-east,float64,m/s,-4.991089086444738,valid
 51500000000,/measured/climb-rate,float64,m/s,0.0016634137972085284,valid
 51500000000,/measured/rotor-speed,float64,1,1,valid
+52000000000,/target/height,float64,m,30,valid
+52000000000,/target/heading,float64,rad,-1.5,valid
 52000000000,/demand/climb-rate,float64,m/s,0.005861977162052945,valid
 52000000000,/demand/turn-rate,float64,rad/s,1.4033059638873802e-05,valid
 52000000000,/true/north,float64,m,34.13149266664506,valid
@@ -1889,6 +2099,8 @@ time-ns,property,type,unit,value,quality
 52000000000,/measured/velocity-east,float64,m/s,-4.983766352230145,valid
 52000000000,/measured/climb-rate,float64,m/s,0.0010545352275381527,valid
 52000000000,/measured/rotor-speed,float64,1,1,valid
+52500000000,/target/height,float64,m,30,valid
+52500000000,/target/heading,float64,rad,-1.5,valid
 52500000000,/demand/climb-rate,float64,m/s,0.008693237255321229,valid
 52500000000,/demand/turn-rate,float64,rad/s,0.00012457837442464426,valid
 52500000000,/true/north,float64,m,34.308402441202304,valid
@@ -1907,6 +2119,8 @@ time-ns,property,type,unit,value,quality
 52500000000,/measured/velocity-east,float64,m/s,-4.99170964098092,valid
 52500000000,/measured/climb-rate,float64,m/s,-0.00117424200201592,valid
 52500000000,/measured/rotor-speed,float64,1,1,valid
+53000000000,/target/height,float64,m,30,valid
+53000000000,/target/heading,float64,rad,-1.5,valid
 53000000000,/demand/climb-rate,float64,m/s,-0.0056644914333414675,valid
 53000000000,/demand/turn-rate,float64,rad/s,-6.549451384019189e-05,valid
 53000000000,/true/north,float64,m,34.48533071797269,valid
@@ -1925,6 +2139,8 @@ time-ns,property,type,unit,value,quality
 53000000000,/measured/velocity-east,float64,m/s,-4.985443491356345,valid
 53000000000,/measured/climb-rate,float64,m/s,-0.002362347952486428,valid
 53000000000,/measured/rotor-speed,float64,1,1,valid
+53500000000,/target/height,float64,m,30,valid
+53500000000,/target/heading,float64,rad,-1.5,valid
 53500000000,/demand/climb-rate,float64,m/s,0.008440517761822086,valid
 53500000000,/demand/turn-rate,float64,rad/s,-9.043412838505294e-05,valid
 53500000000,/true/north,float64,m,34.662278067156485,valid
@@ -1943,6 +2159,8 @@ time-ns,property,type,unit,value,quality
 53500000000,/measured/velocity-east,float64,m/s,-4.989062769176205,valid
 53500000000,/measured/climb-rate,float64,m/s,-0.001446676322802091,valid
 53500000000,/measured/rotor-speed,float64,1,1,valid
+54000000000,/target/height,float64,m,30,valid
+54000000000,/target/heading,float64,rad,-1.5,valid
 54000000000,/demand/climb-rate,float64,m/s,0.012198621007781796,valid
 54000000000,/demand/turn-rate,float64,rad/s,-0.00013417799769427363,valid
 54000000000,/true/north,float64,m,34.83922666819472,valid
@@ -1961,6 +2179,8 @@ time-ns,property,type,unit,value,quality
 54000000000,/measured/velocity-east,float64,m/s,-4.984049285677028,valid
 54000000000,/measured/climb-rate,float64,m/s,-0.0010096023765405323,valid
 54000000000,/measured/rotor-speed,float64,1,0.9999438456621633,valid
+54500000000,/target/height,float64,m,30,valid
+54500000000,/target/heading,float64,rad,-1.5,valid
 54500000000,/demand/climb-rate,float64,m/s,0.012102937851796725,valid
 54500000000,/demand/turn-rate,float64,rad/s,-3.551408532742606e-05,valid
 54500000000,/true/north,float64,m,35.01617122214402,valid
@@ -1979,6 +2199,8 @@ time-ns,property,type,unit,value,quality
 54500000000,/measured/velocity-east,float64,m/s,-4.989656555684847,valid
 54500000000,/measured/climb-rate,float64,m/s,0.002648959236998195,valid
 54500000000,/measured/rotor-speed,float64,1,1,valid
+55000000000,/target/height,float64,m,30,valid
+55000000000,/target/heading,float64,rad,-1.5,valid
 55000000000,/demand/climb-rate,float64,m/s,-0.012309910206635521,valid
 55000000000,/demand/turn-rate,float64,rad/s,9.697204153585881e-05,valid
 55000000000,/true/north,float64,m,35.1931103605709,valid
@@ -1997,6 +2219,8 @@ time-ns,property,type,unit,value,quality
 55000000000,/measured/velocity-east,float64,m/s,-4.9908364624605595,valid
 55000000000,/measured/climb-rate,float64,m/s,0.0003661255039864025,valid
 55000000000,/measured/rotor-speed,float64,1,1,valid
+55500000000,/target/height,float64,m,30,valid
+55500000000,/target/heading,float64,rad,-1.5,valid
 55500000000,/demand/climb-rate,float64,m/s,-0.0071858442685082125,valid
 55500000000,/demand/turn-rate,float64,rad/s,3.785322196347973e-05,valid
 55500000000,/true/north,float64,m,35.370028822038584,valid
@@ -2015,6 +2239,8 @@ time-ns,property,type,unit,value,quality
 55500000000,/measured/velocity-east,float64,m/s,-4.985028547174365,valid
 55500000000,/measured/climb-rate,float64,m/s,0.0005528790000254173,valid
 55500000000,/measured/rotor-speed,float64,1,0.9999802368491146,valid
+56000000000,/target/height,float64,m,30,valid
+56000000000,/target/heading,float64,rad,-1.5,valid
 56000000000,/demand/climb-rate,float64,m/s,0.006417570583216126,valid
 56000000000,/demand/turn-rate,float64,rad/s,9.989501462365213e-05,valid
 56000000000,/true/north,float64,m,35.546914906389596,valid
@@ -2033,6 +2259,8 @@ time-ns,property,type,unit,value,quality
 56000000000,/measured/velocity-east,float64,m/s,-4.982581152695671,valid
 56000000000,/measured/climb-rate,float64,m/s,-0.0009929221365005264,valid
 56000000000,/measured/rotor-speed,float64,1,0.999990860192139,valid
+56500000000,/target/height,float64,m,30,valid
+56500000000,/target/heading,float64,rad,-1.5,valid
 56500000000,/demand/climb-rate,float64,m/s,0.0009947037304165463,valid
 56500000000,/demand/turn-rate,float64,rad/s,1.6651630664998862e-05,valid
 56500000000,/true/north,float64,m,35.7237803991104,valid
@@ -2051,6 +2279,8 @@ time-ns,property,type,unit,value,quality
 56500000000,/measured/velocity-east,float64,m/s,-4.9896734462783074,valid
 56500000000,/measured/climb-rate,float64,m/s,-0.001967356582007098,valid
 56500000000,/measured/rotor-speed,float64,1,0.9999818402639802,valid
+57000000000,/target/height,float64,m,30,valid
+57000000000,/target/heading,float64,rad,-1.5,valid
 57000000000,/demand/climb-rate,float64,m/s,0.001982053106719839,valid
 57000000000,/demand/turn-rate,float64,rad/s,6.727136282419499e-05,valid
 57000000000,/true/north,float64,m,35.90064581223252,valid
@@ -2069,6 +2299,8 @@ time-ns,property,type,unit,value,quality
 57000000000,/measured/velocity-east,float64,m/s,-4.986070162359849,valid
 57000000000,/measured/climb-rate,float64,m/s,0.0009308538355666961,valid
 57000000000,/measured/rotor-speed,float64,1,1,valid
+57500000000,/target/height,float64,m,30,valid
+57500000000,/target/heading,float64,rad,-1.5,valid
 57500000000,/demand/climb-rate,float64,m/s,0.004778476166496404,valid
 57500000000,/demand/turn-rate,float64,rad/s,-6.559081601587025e-05,valid
 57500000000,/true/north,float64,m,36.077513565612314,valid
@@ -2087,6 +2319,8 @@ time-ns,property,type,unit,value,quality
 57500000000,/measured/velocity-east,float64,m/s,-4.989646620097931,valid
 57500000000,/measured/climb-rate,float64,m/s,-0.00018578960032199975,valid
 57500000000,/measured/rotor-speed,float64,1,1,valid
+58000000000,/target/height,float64,m,30,valid
+58000000000,/target/heading,float64,rad,-1.5,valid
 58000000000,/demand/climb-rate,float64,m/s,0.0024617826322703706,valid
 58000000000,/demand/turn-rate,float64,rad/s,-0.00015222345393234304,valid
 58000000000,/true/north,float64,m,36.25438133160167,valid
@@ -2105,6 +2339,8 @@ time-ns,property,type,unit,value,quality
 58000000000,/measured/velocity-east,float64,m/s,-4.987803344499152,valid
 58000000000,/measured/climb-rate,float64,m/s,0.0004619114551443801,valid
 58000000000,/measured/rotor-speed,float64,1,1,valid
+58500000000,/target/height,float64,m,30,valid
+58500000000,/target/heading,float64,rad,-1.5,valid
 58500000000,/demand/climb-rate,float64,m/s,-0.010890435058637848,valid
 58500000000,/demand/turn-rate,float64,rad/s,-0.00011856315470126777,valid
 58500000000,/true/north,float64,m,36.4312289143599,valid
@@ -2123,6 +2359,8 @@ time-ns,property,type,unit,value,quality
 58500000000,/measured/velocity-east,float64,m/s,-4.987676456335157,valid
 58500000000,/measured/climb-rate,float64,m/s,-0.000293976402344859,valid
 58500000000,/measured/rotor-speed,float64,1,0.9999948093745319,valid
+59000000000,/target/height,float64,m,30,valid
+59000000000,/target/heading,float64,rad,-1.5,valid
 59000000000,/demand/climb-rate,float64,m/s,0.005504960106494039,valid
 59000000000,/demand/turn-rate,float64,rad/s,7.2086260446802e-05,valid
 59000000000,/true/north,float64,m,36.608054770317615,valid
@@ -2141,6 +2379,8 @@ time-ns,property,type,unit,value,quality
 59000000000,/measured/velocity-east,float64,m/s,-4.986888178496408,valid
 59000000000,/measured/climb-rate,float64,m/s,-8.114981904348861e-05,valid
 59000000000,/measured/rotor-speed,float64,1,1,valid
+59500000000,/target/height,float64,m,30,valid
+59500000000,/target/heading,float64,rad,-1.5,valid
 59500000000,/demand/climb-rate,float64,m/s,-0.007210581819432349,valid
 59500000000,/demand/turn-rate,float64,rad/s,-4.534265853933794e-05,valid
 59500000000,/true/north,float64,m,36.78485850949894,valid

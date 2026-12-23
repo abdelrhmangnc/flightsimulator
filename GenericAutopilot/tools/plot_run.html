@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<!-- Template of plot_run.py, which puts the data of a run in place of the marked null. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plots of a run</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+  --ring: rgba(11,11,11,0.10); --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --ring: rgba(255,255,255,0.10); --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px 48px; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 15px; margin: 0; font-weight: 600; }
+p { margin: 4px 0 0; color: var(--ink-2); }
+.charts { display: grid; gap: 16px; margin-top: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); }
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 14px 16px; min-width: 0; }
+.map { grid-row: span 2; }
+.unit { color: var(--ink-2); font-weight: 400; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 24px; margin-top: 4px; }
+.legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; padding: 2px 0; background: none;
+  color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; }
+.legend button[aria-pressed="false"] { text-decoration: line-through; opacity: .55; }
+.plot { position: relative; margin-top: 4px; }
+svg { display: block; width: 100%; touch-action: pan-y; }
+svg text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot svg:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--s0); outline-offset: 2px; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: var(--surface); border-radius: 6px; padding: 6px 9px;
+  box-shadow: 0 0 0 1px var(--ring), 0 4px 14px rgba(0,0,0,.16); font-size: 12px; white-space: nowrap; }
+.tip div { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.tip b { color: var(--ink); font-variant-numeric: tabular-nums; }
+details { margin-top: 6px; font-size: 12px; }
+summary { cursor: pointer; color: var(--ink-2); }
+.table { max-height: 260px; overflow: auto; margin-top: 6px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 2px 14px 2px 0; text-align: right; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p>Point at a chart to read values: the same moment is marked in all of them. Click a name to hide its line. A gap means that the value was not valid.</p>
+  <p id="skipped" hidden></p>
+  <div class="charts" id="charts"></div>
+</main>
+<script>
+"use strict";
+const DATA = /*DATA*/null;
+const SVG = "http://www.w3.org/2000/svg";
+const KNOWN = { "true": 0, measured: 1, demand: 2 }; // these keep their color in every chart
+const COLORS = 4;
+const TABLE_ROWS = 500;
+const HEIGHT = 230, MAP_HEIGHT = 581, NARROW_MAP_HEIGHT = 360, LEFT = 58, RIGHT = 14, TOP = 10, BOTTOM = 34;
+
+function make(name, attributes = {}, parent = null, text = null) {
+  const isDrawing = ["svg", "g", "path", "line", "circle", "text"].includes(name);
+  const node = isDrawing ? document.createElementNS(SVG, name) : document.createElement(name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== null) node.textContent = text; // never as HTML: names come from the log
+  if (parent) parent.append(node);
+  return node;
+}
+
+function assignColors(lines) {
+  const taken = new Set();
+  const origin = line => line.path.split("/")[1];
+  for (const line of lines) line.isTarget = origin(line) === "target";
+  // One target is gray. Several in one chart need colors to be told apart, and are still dashed.
+  const isGray = line => line.isTarget && lines.filter(other => other.isTarget).length === 1;
+  for (const line of lines) {
+    const name = lines.length === 1 ? origin(line) : line.name; // a line alone is named after its property
+    if (name in KNOWN) { line.slot = KNOWN[name]; taken.add(line.slot); }
+  }
+  for (const line of lines) {
+    if (isGray(line) || line.slot !== undefined) continue;
+    let slot = 0;
+    while (taken.has(slot) && slot < COLORS) ++slot;
+    taken.add(slot);
+    line.slot = slot; // beyond the last color a line is gray, and told apart by the tooltip
+  }
+  for (const line of lines) line.color = isGray(line) || line.slot >= COLORS ? "var(--ink-2)" : `var(--s${line.slot})`;
+}
+
+function stroke(line) {
+  const base = { fill: "none", stroke: line.color, "stroke-linejoin": "round", "stroke-linecap": "round" };
+  return line.isTarget ? { ...base, "stroke-width": 1.5, "stroke-dasharray": "6 4", "stroke-linecap": "butt" }
+                       : { ...base, "stroke-width": 2 };
+}
+
+function key(line) {
+  const svg = make("svg", { width: 16, height: 8, viewBox: "0 0 16 8", "aria-hidden": "true", style: "width:16px;flex:none" });
+  make("path", { d: "M1 4H15", ...stroke(line) }, svg);
+  return svg;
+}
+
+const show = value => value === null ? "not valid" : value === 0 ? "0"
+  : Math.abs(value) >= 1e6 || Math.abs(value) < 1e-3 ? value.toExponential(2) : String(+value.toFixed(3));
+
+function ticks(low, high, count) {
+  const raw = (high - low) / count, power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map(m => m * power).find(s => s >= raw);
+  const result = [];
+  for (let i = Math.ceil(low / step - 1e-9); i * step <= high + step * 1e-9; ++i) result.push(+(i * step).toPrecision(12));
+  return result;
+}
+
+// Index of the last time that is not after t, or 0.
+function indexAt(times, t) {
+  let low = 0, high = times.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (times[middle] <= t + 1e-9) low = middle; else high = middle - 1;
+  }
+  return low;
+}
+
+function range(values) {
+  let low = Infinity, high = -Infinity;
+  for (const list of values) for (const v of list) if (v !== null) { low = Math.min(low, v); high = Math.max(high, v); }
+  return low > high ? [0, 1] : [low, high];
+}
+
+function padded([low, high], isWhole = false) {
+  // At least a visible band around a constant, so that rounding noise does not fill the chart.
+  const least = isWhole ? 1 : Math.max(Math.abs(low), Math.abs(high)) * 1e-3 || 1;
+  const margin = high - low < least ? least : (high - low) * 0.06;
+  return [low - margin, high + margin];
+}
+
+const allTimes = [...DATA.charts.flatMap(c => c.lines), ...DATA.paths].map(line => line.times);
+const START = Math.min(...allTimes.map(t => t[0]));
+const END = Math.max(...allTimes.map(t => t[t.length - 1]), START + 1e-3);
+const SAMPLES = [...new Set(allTimes.flat())].sort((a, b) => a - b);
+const listeners = [];
+let cursor = null;
+function setCursor(time) { cursor = time; for (const listener of listeners) listener(); }
+
+function card(title, unit, lines) {
+  assignColors(lines);
+  const box = make("section", { class: "card" }, document.getElementById("charts"));
+  const heading = make("h2", {}, box, title);
+  if (unit) make("span", { class: "unit" }, heading, ` (${unit})`);
+  const legend = make("div", { class: "legend" }, box);
+  const plot = make("div", { class: "plot" }, box);
+  const view = { box, plot, lines, draw: () => {} };
+  if (lines.length > 1) {
+    for (const line of lines) {
+      const button = make("button", { type: "button", "aria-pressed": "true", title: line.path }, legend);
+      button.append(key(line), line.name);
+      button.addEventListener("click", () => {
+        line.hidden = !line.hidden;
+        button.setAttribute("aria-pressed", String(!line.hidden));
+        view.draw();
+      });
+    }
+  } else {
+    make("span", { class: "unit" }, legend, lines[0].path);
+  }
+  return view;
+}
+
+function addTable(box, headings, times, row) {
+  const details = make("details", {}, box);
+  make("summary", {}, details, "Table");
+  details.addEventListener("toggle", () => {
+    if (!details.open || details.children.length > 1) return;
+    const step = Math.ceil(times.length / TABLE_ROWS);
+    if (step > 1) make("div", { class: "unit" }, details, `Every ${step}th row. All values are in properties.csv.`);
+    const table = make("table", {}, make("div", { class: "table", tabindex: 0 }, details));
+    const head = make("tr", {}, make("thead", {}, table));
+    for (const text of ["time (s)", ...headings]) make("th", { scope: "col" }, head, text);
+    const body = make("tbody", {}, table);
+    for (let i = 0; i < times.length; i += step) {
+      const cells = make("tr", {}, body);
+      for (const value of [times[i], ...row(times[i])]) make("td", {}, cells, value === undefined ? "" : show(value));
+    }
+  });
+}
+
+function placeTip(tip, x, width) {
+  const size = tip.offsetWidth;
+  tip.style.left = `${x + 12 + size > width ? Math.max(0, x - 12 - size) : x + 12}px`;
+}
+
+function tipRow(tip, line, text) {
+  const row = make("div", {}, tip);
+  row.append(key(line));
+  make("b", {}, row, text);
+  row.append(line.name);
+}
+
+function control(svg, timeOf) {
+  const point = event => { const box = svg.getBoundingClientRect(); setCursor(timeOf(event.clientX - box.left, event.clientY - box.top)); };
+  svg.addEventListener("pointermove", point);
+  svg.addEventListener("pointerdown", point);
+  svg.addEventListener("pointerleave", () => setCursor(null));
+  svg.addEventListener("blur", () => setCursor(null));
+  svg.addEventListener("focus", () => { if (cursor === null && svg.matches(":focus-visible")) setCursor(START); });
+  svg.addEventListener("keydown", event => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -20, PageDown: 20 }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    const now = cursor === null ? 0 : indexAt(SAMPLES, cursor);
+    setCursor(SAMPLES[Math.min(SAMPLES.length - 1, Math.max(0, now + step))]);
+  });
+}
+
+function whenSized(view) {
+  let width = 0;
+  new ResizeObserver(() => {
+    if (view.plot.clientWidth !== width) { width = view.plot.clientWidth; view.draw(); }
+  }).observe(view.plot);
+}
+
+function timeChart({ title, unit, lines }) {
+  const view = card(title, unit, lines);
+  const svg = make("svg", { height: HEIGHT, tabindex: 0, role: "img",
+    "aria-label": `${title} over time. Use the arrow keys to read values, or the table below.` }, view.plot);
+  const tip = make("div", { class: "tip", hidden: "" }, view.plot);
+  let x, marks;
+  view.draw = () => {
+    const width = view.plot.clientWidth, right = width - RIGHT, bottom = HEIGHT - BOTTOM;
+    const shown = lines.filter(line => !line.hidden);
+    const [low, high] = padded(range(shown.map(line => line.values)), lines.every(line => line.stepped));
+    x = t => LEFT + (t - START) / (END - START) * (right - LEFT);
+    const y = v => bottom - (v - low) / (high - low) * (bottom - TOP);
+    svg.replaceChildren();
+    for (const v of ticks(low, high, 5)) {
+      make("line", { x1: LEFT, x2: right, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+      make("text", { x: LEFT - 8, y: y(v) + 4, "text-anchor": "end" }, svg, v.toLocaleString("en-US", { maximumSignificantDigits: 6 }));
+    }
+    make("line", { x1: LEFT, x2: right, y1: bottom, y2: bottom, stroke: "var(--axis)" }, svg);
+    for (const t of ticks(START, END, Math.max(2, width / 90))) {
+      make("text", { x: x(t), y: bottom + 17, "text-anchor": "middle" }, svg, `${t} s`);
+    }
+    // The first named line ends up on top, except that a target stays below all others.
+    for (const line of [...shown].sort((a, b) => b.isTarget - a.isTarget || b.slot - a.slot)) {
+      let d = "", previous = null;
+      line.values.forEach((v, i) => {
+        if (v !== null) {
+          const px = x(line.times[i]).toFixed(1), py = y(v).toFixed(1);
+          const isBreak = previous === null || (line.wraps && Math.abs(v - previous) > 180);
+          d += isBreak ? `M${px} ${py}h0` : line.stepped ? `H${px}V${py}` : `L${px} ${py}`;
+        }
+        previous = v;
+      });
+      make("path", { d, ...stroke(line) }, svg);
+    }
+    marks = make("g", {}, svg);
+    marks.y = y;
+    move();
+  };
+  const move = () => {
+    if (!marks) return;
+    marks.replaceChildren();
+    tip.hidden = cursor === null;
+    if (cursor === null) return;
+    make("line", { x1: x(cursor), x2: x(cursor), y1: TOP, y2: HEIGHT - BOTTOM, stroke: "var(--axis)" }, marks);
+    tip.replaceChildren();
+    make("div", {}, tip, `${show(cursor)} s`);
+    for (const line of lines) {
+      if (line.hidden) continue;
+      const v = line.times[0] > cursor + 1e-9 ? null : line.values[indexAt(line.times, cursor)];
+      tipRow(tip, line, v === null ? show(v) : `${show(v)}${unit.startsWith("°") ? "" : " "}${unit}`);
+      if (v !== null) make("circle", { cx: x(cursor), cy: marks.y(v), r: 4, fill: line.color, stroke: "var(--surface)", "stroke-width": 2 }, marks);
+    }
+    placeTip(tip, x(cursor), view.plot.clientWidth);
+  };
+  listeners.push(move);
+  control(svg, px => SAMPLES[indexAt(SAMPLES, START + (px - LEFT) / (view.plot.clientWidth - RIGHT - LEFT) * (END - START))]);
+  const longest = lines.reduce((a, b) => b.times.length > a.times.length ? b : a);
+  addTable(view.box, lines.map(line => line.name), longest.times,
+           t => lines.map(line => line.times[0] > t ? undefined : line.values[indexAt(line.times, t)]));
+  whenSized(view);
+}
+
+function map(lines) {
+  const view = card("Path from above", "m, north is up", lines);
+  view.box.classList.add("map");
+  const svg = make("svg", { tabindex: 0, role: "img",
+    "aria-label": "Path from above. Use the arrow keys to read positions, or the table below." }, view.plot);
+  const tip = make("div", { class: "tip", hidden: "" }, view.plot);
+  let x, y, marks;
+  view.draw = () => {
+    const width = view.plot.clientWidth, right = width - RIGHT;
+    // Beside other charts the map is as high as two of them.
+    const isAlone = document.getElementById("charts").clientWidth < 1.5 * view.box.clientWidth;
+    const height = isAlone ? NARROW_MAP_HEIGHT : MAP_HEIGHT, bottom = height - BOTTOM;
+    svg.setAttribute("height", height);
+    const shown = lines.filter(line => !line.hidden);
+    const [west, east] = padded(range(shown.map(line => line.east)));
+    const [south, north] = padded(range(shown.map(line => line.north)));
+    // The same scale in both directions, so that shapes are true.
+    const scale = Math.min((right - LEFT) / (east - west), (bottom - TOP) / (north - south));
+    const middleEast = (east + west) / 2, middleNorth = (north + south) / 2;
+    x = v => (LEFT + right) / 2 + (v - middleEast) * scale;
+    y = v => (TOP + bottom) / 2 - (v - middleNorth) * scale;
+    const halfWidth = (right - LEFT) / 2 / scale, halfHeight = (bottom - TOP) / 2 / scale;
+    svg.replaceChildren();
+    for (const v of ticks(middleNorth - halfHeight, middleNorth + halfHeight, 6)) {
+      make("line", { x1: LEFT, x2: right, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+      make("text", { x: LEFT - 8, y: y(v) + 4, "text-anchor": "end" }, svg, v.toLocaleString("en-US"));
+    }
+    for (const v of ticks(middleEast - halfWidth, middleEast + halfWidth, Math.max(2, width / 100))) {
+      make("line", { x1: x(v), x2: x(v), y1: TOP, y2: bottom, stroke: "var(--grid)" }, svg);
+      make("text", { x: x(v), y: bottom + 17, "text-anchor": "middle" }, svg, v.toLocaleString("en-US"));
+    }
+    for (const line of [...shown].sort((a, b) => b.isTarget - a.isTarget || b.slot - a.slot)) {
+      let d = "", isDown = false;
+      line.east.forEach((e, i) => {
+        if (e !== null) d += `${isDown ? "L" : "M"}${x(e).toFixed(1)} ${y(line.north[i]).toFixed(1)}`;
+        isDown = e !== null;
+      });
+      make("path", { d, ...stroke(line) }, svg);
+    }
+    const line = shown.find(l => l.name === "true") || shown[0];
+    const valid = line ? line.east.map((e, i) => i).filter(i => line.east[i] !== null) : [];
+    if (valid.length > 0) {
+      const ends = [["start", valid[0]], ["end", valid[valid.length - 1]]].map(([text, i]) => ({ text, px: x(line.east[i]), py: y(line.north[i]) }));
+      if (Math.hypot(ends[0].px - ends[1].px, ends[0].py - ends[1].py) < 24) ends.splice(0, 2, { ...ends[1], text: "start and end" });
+      for (const { text, px, py } of ends) {
+        make("circle", { cx: px, cy: py, r: 5, fill: line.color, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+        const isLeft = px > right - 90;
+        make("text", { x: px + (isLeft ? -10 : 10), y: py + 4, "text-anchor": isLeft ? "end" : "start",
+          style: "fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px" }, svg, text);
+      }
+    }
+    marks = make("g", {}, svg);
+    move();
+  };
+  const move = () => {
+    if (!marks) return;
+    marks.replaceChildren();
+    tip.hidden = cursor === null;
+    if (cursor === null) return;
+    tip.replaceChildren();
+    make("div", {}, tip, `${show(cursor)} s`);
+    let at = null;
+    for (const line of lines) {
+      if (line.hidden) continue;
+      const i = indexAt(line.times, cursor), north = line.north[i], east = line.east[i];
+      tipRow(tip, line, north === null ? show(null) : `${show(north)} north, ${show(east)} east`);
+      if (north === null) continue;
+      make("circle", { cx: x(east), cy: y(north), r: 4, fill: line.color, stroke: "var(--surface)", "stroke-width": 2 }, marks);
+      at = at === null ? x(east) : at;
+    }
+    placeTip(tip, at === null ? LEFT : at, view.plot.clientWidth);
+  };
+  listeners.push(move);
+  control(svg, (px, py) => {
+    let best = null, least = Infinity;
+    for (const line of lines) {
+      if (line.hidden) continue;
+      line.east.forEach((e, i) => {
+        if (e === null) return;
+        const distance = Math.hypot(x(e) - px, y(line.north[i]) - py);
+        if (distance < least) { least = distance; best = line.times[i]; }
+      });
+    }
+    return best;
+  });
+  addTable(view.box, lines.flatMap(line => [`${line.name} north`, `${line.name} east`]), lines[0].times,
+           t => lines.flatMap(line => { const i = indexAt(line.times, t); return [line.north[i], line.east[i]]; }));
+  whenSized(view);
+}
+
+document.title = `${DATA.title}: plots`;
+document.getElementById("title").textContent = DATA.title;
+if (DATA.skipped.length > 0) {
+  const note = document.getElementById("skipped");
+  note.hidden = false;
+  note.textContent = `Not drawn, because they hold text: ${DATA.skipped.join(", ")}`;
+}
+if (DATA.paths.length > 0) map(DATA.paths);
+DATA.charts.forEach(timeChart);
+</script>
+</body>
+</html>

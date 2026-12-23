@@ -1,4 +1,6 @@
 <logging schema-version="1.0" output-directory="log/helicopter-hold">
+  <record property="/target/height" rate-hz="10"/>
+  <record property="/target/heading" rate-hz="10"/>
   <record property="/demand/climb-rate" rate-hz="10"/>
   <record property="/demand/turn-rate" rate-hz="10"/>
   <record property="/true/north" rate-hz="10"/>
