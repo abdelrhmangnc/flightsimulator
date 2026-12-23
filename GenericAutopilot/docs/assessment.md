@@ -1,8 +1,8 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane, vector and attitude properties and their frames, the boat, the helicopter, and the
-Windows build.
+JSBSim airplane, vector and attitude properties and their frames, the boat, the helicopter, the
+Windows build, and the teaching controllers.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real
@@ -18,7 +18,7 @@ vehicle, and nothing here claims otherwise.
 | Deterministic | Yes in simulation: repeated runs are byte-identical. In real-time mode, timing depends on the desktop system |
 | Failures are not hidden | Yes for the failures listed in [verification.md](verification.md), which also names four that nothing detects |
 | JSF++ and MISRA ideas | Applied and audited against JSF++, with 17 documented deviations. No formal compliance |
-| No operational control | Yes. Controllers are open-loop mocks, and actuators have no command interface |
+| No operational control | Yes. Controllers are open-loop mocks, except two teaching controllers for the mock vehicles (D19). Actuators have no command interface |
 
 [requirements.md](requirements.md) gives the evidence for each requirement.
 

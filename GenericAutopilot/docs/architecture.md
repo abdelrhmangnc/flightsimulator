@@ -2,7 +2,7 @@
 
 Status: **accepted 2026-12-22**. All phases are
 implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D18), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D19), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 
@@ -278,7 +278,7 @@ the execution order, and hashes of the input files.
 they can be developed and tested alone. Host components connect channels to properties. Adding a
 new vehicle or controller therefore means implementing one interface and registering it.
 
-Controllers produce abstract demands. Actuator interfaces expose metadata only and have no command
+Controllers produce abstract demands. Only two teaching controllers for the mock vehicles close a loop (D19). Actuator interfaces expose metadata only and have no command
 method, which keeps physical actuation out of scope by construction. An external simulator is
 another `Vehicle_adapter`, as [jsbsim.md](jsbsim.md) shows, so there is no separate simulator interface to keep in step with it.
 

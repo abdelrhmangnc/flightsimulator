@@ -1,0 +1,15 @@
+ticks completed: 6000
+end time (ns): 60000000000
+log records dropped: 0
+events dropped: 0
+
+events (timing events are in timing.csv):
+  state changed: 4
+  input became invalid: 10
+  input recovered: 10
+
+components:
+  height-hold: executed 1200 times, last health healthy, detail 0
+  heading-hold: executed 1200 times, last health healthy, detail 0
+  vehicle: executed 6000 times, last health healthy, detail 0
+  sensor: executed 3000 times, last health healthy, detail 0

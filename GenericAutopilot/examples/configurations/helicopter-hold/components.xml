@@ -1,0 +1,53 @@
+<components schema-version="1.0">
+  <!-- Closed loop. Reading the measurement delayed breaks the cycle through vehicle and sensor. -->
+  <component id="height-hold" type="simulation.height-hold" rate-hz="20">
+    <parameter name="time-constant" value="4" unit="s"/>
+    <input port="height" property="/measured/height" max-age-ms="200" delayed="true"/>
+    <input port="target" property="/target/height"/>
+    <output port="climb-rate" property="/demand/climb-rate"/>
+  </component>
+  <component id="heading-hold" type="simulation.heading-hold" rate-hz="20">
+    <parameter name="time-constant" value="4" unit="s"/>
+    <input port="heading" property="/measured/heading" max-age-ms="200" delayed="true"/>
+    <input port="target" property="/target/heading"/>
+    <output port="turn-rate" property="/demand/turn-rate"/>
+  </component>
+  <component id="vehicle" type="mock.helicopter" rate-hz="100">
+    <parameter name="response-time" value="1" unit="s"/>
+    <!-- Until then it stays on the ground, whatever the demands. -->
+    <parameter name="spin-up-time" value="10" unit="s"/>
+    <input port="speed-forward" property="/demand/speed-forward" max-age-ms="500"/>
+    <input port="speed-right" property="/demand/speed-right" max-age-ms="500"/>
+    <input port="climb-rate" property="/demand/climb-rate" max-age-ms="500"/>
+    <input port="turn-rate" property="/demand/turn-rate" max-age-ms="500"/>
+    <output port="north" property="/true/north"/>
+    <output port="east" property="/true/east"/>
+    <output port="height" property="/true/height"/>
+    <output port="heading" property="/true/heading"/>
+    <output port="velocity-north" property="/true/velocity-north"/>
+    <output port="velocity-east" property="/true/velocity-east"/>
+    <output port="climb-rate" property="/true/climb-rate"/>
+    <output port="rotor-speed" property="/true/rotor-speed"/>
+  </component>
+  <component id="sensor" type="mock.helicopter-sensor" rate-hz="50">
+    <parameter name="noise" value="0.0001"/>
+    <parameter name="seed" value="7"/>
+    <parameter name="dropout-interval" value="500"/>
+    <input port="north" property="/true/north"/>
+    <input port="east" property="/true/east"/>
+    <input port="height" property="/true/height"/>
+    <input port="heading" property="/true/heading"/>
+    <input port="velocity-north" property="/true/velocity-north"/>
+    <input port="velocity-east" property="/true/velocity-east"/>
+    <input port="climb-rate" property="/true/climb-rate"/>
+    <input port="rotor-speed" property="/true/rotor-speed"/>
+    <output port="north" property="/measured/north"/>
+    <output port="east" property="/measured/east"/>
+    <output port="height" property="/measured/height"/>
+    <output port="heading" property="/measured/heading"/>
+    <output port="velocity-north" property="/measured/velocity-north"/>
+    <output port="velocity-east" property="/measured/velocity-east"/>
+    <output port="climb-rate" property="/measured/climb-rate"/>
+    <output port="rotor-speed" property="/measured/rotor-speed"/>
+  </component>
+</components>

@@ -1,0 +1,24 @@
+<properties schema-version="1.0">
+  <property path="/target/height" type="float64" unit="m" default="30" access="constant"/>
+  <property path="/target/heading" type="float64" unit="rad" default="-1.5" access="constant" description="almost west"/>
+  <property path="/demand/speed-forward" type="float64" unit="m/s" default="5" access="constant"/>
+  <property path="/demand/speed-right" type="float64" unit="m/s" default="0" access="constant"/>
+  <property path="/demand/climb-rate" type="float64" unit="m/s" default="0"/>
+  <property path="/demand/turn-rate" type="float64" unit="rad/s" default="0"/>
+  <property path="/true/north" type="float64" unit="m" default="0"/>
+  <property path="/true/east" type="float64" unit="m" default="0"/>
+  <property path="/true/height" type="float64" unit="m" default="0"/>
+  <property path="/true/heading" type="float64" unit="rad" default="0"/>
+  <property path="/true/velocity-north" type="float64" unit="m/s" default="0"/>
+  <property path="/true/velocity-east" type="float64" unit="m/s" default="0"/>
+  <property path="/true/climb-rate" type="float64" unit="m/s" default="0"/>
+  <property path="/true/rotor-speed" type="float64" unit="1" default="0"/>
+  <property path="/measured/north" type="float64" unit="m" default="0"/>
+  <property path="/measured/east" type="float64" unit="m" default="0"/>
+  <property path="/measured/height" type="float64" unit="m" default="0"/>
+  <property path="/measured/heading" type="float64" unit="rad" default="0"/>
+  <property path="/measured/velocity-north" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/velocity-east" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/climb-rate" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/rotor-speed" type="float64" unit="1" default="0"/>
+</properties>

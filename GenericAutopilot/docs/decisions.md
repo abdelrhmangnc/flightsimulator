@@ -1,6 +1,6 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D18 on 2026-12-23. Later
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23. Later
 changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -166,3 +166,18 @@ core does not depend on it.
 - **Alternatives:** Visual Studio would need its own set of warnings and options and a way to get the libraries.
   WSL runs the Linux build unchanged, but is not a Windows program.
 - **Cost:** MSYS2 always provides the newest compiler and libraries, so its CI job can fail without a change here.
+
+## D19. Teaching controllers that close the loop in simulation
+
+- **Decision (2026-12-23):** two controllers, `simulation.height-hold` and `simulation.heading-hold`, close a loop
+  around the mock vehicles. The owner asked for a simulation-only controller. This widens the scope of the
+  brief, whose section 8 asked for mock controllers only. The owner approved the details below on the same day.
+- **Still excluded:** operational control laws, flight-ready control loops, and commands to physical actuators.
+  Actuators keep having no command interface.
+- **Proportional only:** the demand is the error divided by a time constant. The mock vehicles follow a demanded
+  rate by themselves, so nothing more is needed to reach the target, and there is no stored state that could
+  build up while the helicopter waits on the ground.
+- **One controller per quantity,** so that heading can be held by a boat too, and each is a short example.
+- **In `simulation`, not in the framework core,** beside the mock vehicles they are meant for.
+- **Cost:** nothing can technically stop somebody from connecting them to something else. The header, README, and
+  this entry say that they are unfit for it: they do not notice a plausible but wrong measurement.

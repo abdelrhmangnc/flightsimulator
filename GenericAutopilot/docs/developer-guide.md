@@ -171,7 +171,9 @@ state outside its range is a fault, so keep states within the limits you declare
 A sensor gives each sample the time at which it was **measured**, not the time of the call. Otherwise a
 frozen sensor cannot be noticed.
 
-Keep to the project's scope: controllers here are mocks, and nothing may command a real actuator.
+Keep to the project's scope: controllers here are mocks or teaching examples for simulated vehicles
+(D19), and nothing may command a real actuator. [`Hold_controllers.cpp`](../src/simulation/Hold_controllers.cpp) is
+a short example of a controller.
 
 ## Where new code goes
 

@@ -50,7 +50,8 @@ gaf_add_library(runtime
     DEPENDS GAF::scheduler GAF::logging)
 
 gaf_add_library(simulation
-    SOURCES simulation/Mock_services.cpp simulation/Mock_vehicles.cpp simulation/Replay.cpp
+    SOURCES simulation/Hold_controllers.cpp simulation/Mock_services.cpp simulation/Mock_vehicles.cpp
+        simulation/Replay.cpp
     DEPENDS GAF::components)
 
 gaf_add_library(demo SOURCES demo/Demo_components.cpp DEPENDS GAF::components PRIVATE_DEPENDS GAF::math)
