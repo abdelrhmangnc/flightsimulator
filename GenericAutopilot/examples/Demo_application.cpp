@@ -1,5 +1,7 @@
 // Application assembly.
+#include <Cart.h>
 #include <Demo_application.h>
+#include <Position_switch.h>
 
 #include <GAF/configuration_xml/Configuration_loader.h>
 #include <GAF/demo/Demo_components.h>
@@ -15,6 +17,34 @@ namespace GAF::Examples
 {
 namespace
 {
+
+// This is where to add your own component types.
+Status register_components(Component_registry& registry, HAL::Byte_channels& channels)
+{
+    Status result{};
+    for (const Status status :
+         {Demo::register_demo_components(registry, channels), Simulation::register_mock_vehicles(registry),
+          Tutorial::register_position_switch(registry), Tutorial::register_cart(registry)})
+    {
+        result = result.is_ok() ? status : result;
+    }
+    return result;
+}
+
+std::string text_of(const std::optional<float64>& bound)
+{
+    Value_buffer buffer{};
+    return bound.has_value() ? std::string{to_text(Property_value{*bound}, buffer)} : "";
+}
+
+void list_ports(const Span<const Port_descriptor> ports, const std::string_view direction, std::ostream& output)
+{
+    for (const Port_descriptor& port : ports)
+    {
+        output << "| " << direction << " | `" << port.name << "` | " << to_text(port.type) << " | " << port.unit.symbol
+               << " | " << (port.required ? "required" : "optional") << " | | |\n";
+    }
+}
 
 Exit_code refuse(const Configuration_report& report, std::ostream& output)
 {
@@ -59,9 +89,7 @@ Exit_code run(const Options& options, std::ostream& output)
     const std::string directory{
         (separator == std::string::npos) ? "" : options.configuration_file.substr(0U, separator + 1U)};
     const Status replays{Simulation::register_replays(registry, files, directory, description, report)};
-    const Status demos{Demo::register_demo_components(registry, channels)};
-    const Status mocks{Simulation::register_mock_vehicles(registry)};
-    if (!demos.is_ok() || !mocks.is_ok())
+    if (!register_components(registry, channels).is_ok())
     {
         output << "Component registration failed.\n";
         return Exit_code::run_failed;
@@ -125,6 +153,34 @@ Exit_code run(const Options& options, std::ostream& output)
         output << "The logs are incomplete (" << to_text(system.log_status().code()) << ").\n";
     }
     return (status.is_ok() && system.log_status().is_ok()) ? Exit_code::success : Exit_code::run_failed;
+}
+
+Exit_code list_components(std::ostream& output)
+{
+    HAL::Byte_channels channels{};
+    Component_registry registry{};
+    if (!register_components(registry, channels).is_ok())
+    {
+        output << "Component registration failed.\n";
+        return Exit_code::run_failed;
+    }
+    for (const std::string& name : registry.catalog().type_names())
+    {
+        const Component_descriptor& type{*registry.catalog().find(name)};
+        output << "\n## " << name
+               << "\n\n| | Name | Type | Unit | Default | Minimum | Maximum |\n|---|---|---|---|---|---|---|\n";
+        list_ports(type.inputs, "Input", output);
+        list_ports(type.outputs, "Output", output);
+        for (const Parameter_descriptor& parameter : type.parameters)
+        {
+            Value_buffer buffer{};
+            output << "| Parameter | `" << parameter.name << "` | " << to_text(parameter.type) << " | "
+                   << parameter.unit.symbol << " | "
+                   << (parameter.default_value.has_value() ? to_text(*parameter.default_value, buffer) : "required")
+                   << " | " << text_of(parameter.minimum) << " | " << text_of(parameter.maximum) << " |\n";
+        }
+    }
+    return Exit_code::success;
 }
 
 } // namespace GAF::Examples

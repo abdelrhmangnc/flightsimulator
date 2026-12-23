@@ -11,6 +11,11 @@ TEST(ComponentCatalog, FindsWhatWasAdded)
     EXPECT_EQ(catalog.find("test.none"), nullptr);
 }
 
+TEST(ComponentCatalog, ListsTypesInOrder)
+{
+    EXPECT_EQ(Testing::make_catalog().type_names(), (std::vector<std::string>{"test.filter", "test.source"}));
+}
+
 TEST(ComponentCatalog, RejectsInconsistentContracts)
 {
     Component_catalog catalog{Testing::make_catalog()};

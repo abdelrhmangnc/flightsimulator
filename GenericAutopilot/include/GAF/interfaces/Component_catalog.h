@@ -28,6 +28,8 @@ public:
     Status add(const Component_descriptor& descriptor);
     // Null if the type is unknown. The pointer stays valid while the catalog exists.
     const Component_descriptor* find(std::string_view type_name) const noexcept;
+    // Every type in alphabetical order.
+    std::vector<std::string> type_names() const;
 
 private:
     struct Entry

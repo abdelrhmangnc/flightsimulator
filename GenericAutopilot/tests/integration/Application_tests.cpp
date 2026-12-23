@@ -95,7 +95,7 @@ std::string last_value(const std::string& csv, const std::string& property)
 
 TEST_F(Application_test, SimulatedRunsAreByteIdentical)
 {
-    for (const std::string name : {"signals", "rover", "multirotor", "replay"})
+    for (const std::string name : {"signals", "rover", "multirotor", "replay", "tutorial"})
     {
         const std::string file{configurations + "/" + name + ".xml"};
         ASSERT_EQ(run(file, name + "-1"), Exit_code::success) << output.str();

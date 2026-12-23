@@ -5,7 +5,7 @@ Status: **accepted 2026-12-22**. "§" refers to sections of the original project
 Verification methods: **U** unit test, **I** integration test, **F** fault injection, **G** regression
 baseline, **A** automated build or analysis check, **R** review.
 
-## Status after Phase 5
+## Final status
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -37,7 +37,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | LOG-1, LOG-2, LOG-3 | Done | `Run_log_test.*`, `Application_test.*` |
 | LOG-4 | Done | `Run_log_test.DoesNotAllocateWhileRunning`. File writes happen after the components, and may block ([logging.md](logging.md)) |
 | BLD-1, BLD-2, BLD-3 | Done | CMake presets, CI workflow |
-| DOC-1 | Partial | Developer guide in Phase 6 |
+| DOC-1 | Done | [Developer guide](developer-guide.md), references, and [assessment](assessment.md), checked by `document_check` |
 
 ## Architecture (§3, §8)
 

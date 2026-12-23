@@ -9,8 +9,9 @@ research tool. It is not a safety assessment, and no compliance is claimed.
 |---|---|
 | Four builds: GCC and Clang, release and with address and undefined-behavior sanitizers | Compiler warnings as errors, memory errors, undefined behavior |
 | All tests in each build | See [requirements.md](requirements.md) for what each test shows |
-| `regression_baselines` | Results of four example systems against stored files |
+| `regression_baselines` | Results of five example systems against stored files |
 | `convention_check` | Layer dependencies and several JSF++ rules |
+| `document_check` | Links, quoted code, test names, and the component reference in the documents |
 | clang-format, clang-tidy, cppcheck | Style, common mistakes, a second opinion on defects |
 | `tools/coverage.sh` | Prints the coverage report. No threshold is enforced |
 
@@ -75,7 +76,7 @@ writes a property that has no bounds. One was wrong and is listed below.
 
 ## Coverage
 
-Measured on 2026-12-23 with `tools/coverage.sh`: **97.7% of lines and 89.6% of branches** in `src`, `include`, and
+Measured on 2026-12-23 with `tools/coverage.sh`: **97.6% of lines and 89.6% of branches** in `src`, `include`, and
 `examples`. The uncovered lines were read one by one. They are:
 
 - failures of libxml2, ERFA, and file reads that could not be provoked;

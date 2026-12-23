@@ -12,7 +12,7 @@ import pathlib
 import subprocess
 import sys
 
-NAMES = ("signals", "rover", "multirotor", "replay")
+NAMES = ("signals", "rover", "multirotor", "replay", "tutorial")
 FILES = ("properties.csv", "events.csv", "report.txt")
 # Keeps the stored files small: only rows at whole multiples of this time are compared.
 PROPERTY_INTERVAL_NS = 500_000_000

@@ -1,0 +1,5 @@
+<properties schema-version="1.0">
+  <property path="/cart/throttle" type="float64" default="0" min="-1" max="1"/>
+  <property path="/cart/position" type="float64" unit="m" default="0"/>
+  <property path="/switch/is-on" type="bool" default="false"/>
+</properties>

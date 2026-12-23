@@ -11,7 +11,8 @@ education only.
 ## Where things are
 - `docs/decisions.md`: accepted decisions. To change one, add a new entry that supersedes it.
 - `docs/requirements.md`: update the status and tests when a requirement is implemented.
-- `docs/implementation-plan.md`: current phase. Stop for the owner's review between phases.
+- `docs/developer-guide.md`: how to add a component. Its code blocks are checked against the files.
+- `docs/assessment.md`: known limits and possible next steps. All planned phases are complete.
 - `docs/coding-standard.md`: rules and approved deviations. A new deviation needs approval.
 
 ## Architecture rules
@@ -38,4 +39,6 @@ Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All f
     cppcheck --std=c++17 --enable=warning,performance,portability --inline-suppr --error-exitcode=1 -I include -I examples src examples --quiet
 `tools/coverage.sh` prints coverage. If `regression_baselines` fails, find out why before updating the
 baselines (`docs/verification.md`).
+After changing a component contract, run
+`python3 tools/check_documents.py . build/gcc-release/examples/gaf_run --update`.
 Packages (Ubuntu 24.04): ninja-build cppcheck llvm clang libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev

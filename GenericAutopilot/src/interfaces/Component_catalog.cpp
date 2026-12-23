@@ -118,4 +118,15 @@ const Component_descriptor* Component_catalog::find(const std::string_view type_
     return (found != entries_.end()) ? &found->second.descriptor : nullptr;
 }
 
+std::vector<std::string> Component_catalog::type_names() const
+{
+    std::vector<std::string> names{};
+    names.reserve(entries_.size());
+    for (const auto& entry : entries_)
+    {
+        names.push_back(entry.first);
+    }
+    return names;
+}
+
 } // namespace GAF

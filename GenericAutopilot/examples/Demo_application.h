@@ -26,6 +26,9 @@ enum class Exit_code
 // This is the only code that names concrete components, vehicles, and platform services.
 Exit_code run(const Options& options, std::ostream& output);
 
+// Writes the contract of every component type as Markdown. docs/component-reference.md is this text.
+Exit_code list_components(std::ostream& output);
+
 } // namespace GAF::Examples
 
 #endif

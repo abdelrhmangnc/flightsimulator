@@ -41,8 +41,9 @@ Every file has `schema-version="1.0"`. A DTD is not allowed.
 
 ## Component types in the demo program
 
-`configuration.txt` in the log directory lists every parameter of the components in a run, defaults
-included. Another application may register other types.
+[component-reference.md](component-reference.md) lists every port and parameter with its unit, default, and
+limits. `configuration.txt` in the log directory shows the values used in a run. Another application may
+register other types.
 
 | Type | Inputs → outputs | Parameters |
 |---|---|---|
@@ -55,6 +56,7 @@ included. Another application may register other types.
 | `mock.<vehicle>-sensor` | states → states, measured | `noise`, `bias` (fractions of each range), `seed`, `dropout-interval` |
 | `mock.<vehicle>-controller` | states → demands | `period`, `amplitude` (fraction of each range) |
 | `replay.<id>` | → one per recorded property | |
+| `tutorial.cart`, `tutorial.position-switch` | See the [developer guide](developer-guide.md) | |
 
 Channel names, units, and ranges of the mock vehicles are at the top of each vehicle in
 [`Mock_vehicles.cpp`](../src/simulation/Mock_vehicles.cpp). Inputs of vehicles, sensors, and controllers
@@ -64,6 +66,31 @@ an output outside its range is a component fault.
 The only communication channel type is `loopback`, which returns what was sent.
 In a vehicle file, sensors and actuators are descriptive only: they appear in the snapshot, and nothing
 connects them to components.
+
+## Properties
+
+| Attribute | Meaning |
+|---|---|
+| `path` | Lowercase words separated by `/`, for example `/sensors/imu/status` |
+| `type` | `bool`, `int32`, `uint32`, `int64`, `float64`, or `text` (up to 63 characters) |
+| `unit` | An SI unit from the list below. If absent, `1` (no unit) |
+| `default` | Value at the start and after a reset |
+| `min`, `max` | A write outside them is rejected, and the property becomes invalid |
+| `access` | `output` (the default: one component writes it), `constant`, or `external` (the application writes it) |
+
+A reader gets the value with a quality: `never-written`, `valid`, `stale` (older than the reader's
+`max-age-ms`), or `invalid`. An invalid property keeps its last good value. A value whose time lies in the
+future is invalid, because its source has a wrong clock.
+
+Properties that the framework provides:
+
+| Path | Type | Content |
+|---|---|---|
+| `/simulation/time` | float64, s | Time since the start |
+| `/simulation/tick` | int64 | Number of the current tick |
+| `/simulation/status` | uint32 | `System_state`, numbered as in [logging.md](logging.md) |
+| `/diagnostics/error-count` | int64 | Events of severity error or fatal so far |
+| `/components/<id>/status` | uint32 | 0 created, 1 configured, 2 initialized, 3 enabled, 4 faulted, 5 shut down |
 
 ## Units
 

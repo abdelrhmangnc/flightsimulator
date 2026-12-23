@@ -1,0 +1,18 @@
+<components schema-version="1.0">
+  <component id="driver" type="demo.signal-generator" rate-hz="100">
+    <parameter name="shape" value="square"/>
+    <parameter name="period" value="8" unit="s"/>
+    <output port="signal" property="/cart/throttle"/>
+  </component>
+  <component id="cart" type="tutorial.cart" rate-hz="100">
+    <parameter name="top-speed" value="3.6" unit="km/h"/>
+    <input port="throttle" property="/cart/throttle" max-age-ms="100"/>
+    <output port="position" property="/cart/position"/>
+  </component>
+  <component id="switch" type="tutorial.position-switch" rate-hz="50">
+    <parameter name="on-above" value="2" unit="m"/>
+    <parameter name="margin" value="0.5" unit="m"/>
+    <input port="position" property="/cart/position" max-age-ms="100"/>
+    <output port="is-on" property="/switch/is-on"/>
+  </component>
+</components>

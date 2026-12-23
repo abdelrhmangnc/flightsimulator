@@ -1,6 +1,7 @@
 # Architecture
 
-Status: **accepted 2026-12-22**. Phases 2 to 5 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. All phases are
+implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary

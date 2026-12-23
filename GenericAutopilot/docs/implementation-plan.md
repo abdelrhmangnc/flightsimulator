@@ -4,7 +4,7 @@ Each phase ends with a working build on GCC and Clang, passing tests, an updated
 table, and a list of anything unfinished. Work stopped for review
 between phases up to Phase 4. On 2026-12-23 the owner asked for the rest to be done without waiting.
 
-**Phases 2 to 5 are complete.**
+**All phases are complete.** [assessment.md](assessment.md) gives the result.
 
 | Step | Delivers | Exit criteria |
 |---|---|---|

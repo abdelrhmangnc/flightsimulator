@@ -33,6 +33,10 @@ gaf_add_test(logging_tests SOURCES unit/Logging_tests.cpp DEPENDS GAF::runtime)
 gaf_add_test(simulation_tests SOURCES unit/Simulation_tests.cpp DEPENDS GAF::simulation GAF::desktop)
 if(GAF_BUILD_EXAMPLES)
     gaf_add_test(application_tests SOURCES integration/Application_tests.cpp DEPENDS gaf_demo_application)
+    gaf_add_test(tutorial_tests SOURCES integration/Tutorial_tests.cpp DEPENDS gaf_tutorial GAF::runtime)
+    add_test(NAME document_check
+        COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_documents.py ${PROJECT_SOURCE_DIR}
+            $<TARGET_FILE:gaf_run>)
     add_test(NAME regression_baselines
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_baselines.py $<TARGET_FILE:gaf_run>
             ${PROJECT_SOURCE_DIR}/examples/configurations ${CMAKE_CURRENT_SOURCE_DIR}/baselines
