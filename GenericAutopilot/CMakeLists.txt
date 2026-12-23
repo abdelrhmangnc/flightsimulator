@@ -13,7 +13,11 @@ set(GAF_SANITIZERS "" CACHE STRING "Value for -fsanitize=, for example address,u
 include(cmake/Gaf_target.cmake)
 
 find_package(LibXml2 2.9.14 REQUIRED)
-find_package(Eigen3 3.4 REQUIRED NO_MODULE)
+# Eigen 5 follows 3.4. Its package refuses a request for 3.4, so the version is checked here.
+find_package(Eigen3 REQUIRED NO_MODULE)
+if(Eigen3_VERSION VERSION_LESS 3.4)
+    message(FATAL_ERROR "Eigen 3.4 or later is needed, but ${Eigen3_VERSION} was found")
+endif()
 include(cmake/Erfa.cmake)
 
 if(GAF_JSBSIM)

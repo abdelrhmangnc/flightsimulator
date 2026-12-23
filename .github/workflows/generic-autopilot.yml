@@ -39,7 +39,7 @@ jobs:
             mingw-w64-ucrt-x86_64-libxml2 mingw-w64-ucrt-x86_64-eigen3 mingw-w64-ucrt-x86_64-gtest
             mingw-w64-ucrt-x86_64-python
       - run: cmake --preset gcc-release
-      - run: cmake --build --preset gcc-release
+      - run: cmake --build --preset gcc-release -- -k 0
       - run: ctest --preset gcc-release
   lint:
     runs-on: ubuntu-24.04
