@@ -346,6 +346,8 @@ const Mistake mistakes[]{
     {"DefaultOutOfBounds", prop, "default=\"0\" min", "default=\"9\" min", 2, Status_code::out_of_range, "bounds"},
     {"VectorTooShort", prop, "type=\"bool\" default=\"false\"", "type=\"vector3\" default=\"1 2\"", 4, Status_code::invalid_argument, "not a valid vector3"},
     {"NotAUnitQuaternion", prop, "type=\"bool\" default=\"false\"", "type=\"attitude\" default=\"1 1 0 0\"", 4, Status_code::out_of_range, "not a valid attitude"},
+    {"MalformedFrame", prop, "type=\"bool\" default=\"false\"", "type=\"vector3\" frame=\"NED\" default=\"0 0 0\"", 4, invalid, "NED"},
+    {"FrameOnNumber", prop, "unit=\"rad\"", "unit=\"rad\" frame=\"ned\"", 5, Status_code::frame_mismatch, "other than vector3"},
     {"BoundsOnAttitude", prop, "type=\"bool\" default=\"false\"", "type=\"attitude\" min=\"0\" default=\"1 0 0 0\"", 4, Status_code::invalid_argument, "not allowed for this type"},
     // Components
     {"UnknownType", comp, "test.source", "test.nothing", 6, Status_code::not_found, "test.nothing"},

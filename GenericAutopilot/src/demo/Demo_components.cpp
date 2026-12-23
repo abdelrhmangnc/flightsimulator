@@ -1,4 +1,5 @@
 // Demonstration components.
+#include <GAF/core/Frames.h>
 #include <GAF/core/Unit_constants.h>
 #include <GAF/demo/Demo_components.h>
 #include <GAF/math/Rotation.h>
@@ -405,7 +406,7 @@ const std::array<Parameter_descriptor, 2> turntable_parameters{{
 }};
 const std::array<Port_descriptor, 2> turntable_outputs{{
     {"attitude", Property_type::attitude, Units::one, true},
-    {"angular-rate", Property_type::vector3, Units::radian_per_second, false},
+    {"angular-rate", Property_type::vector3, Units::radian_per_second, false, Frames::body},
 }};
 
 class Turntable final : public Simple_component
@@ -452,9 +453,10 @@ private:
 
 const std::array<Port_descriptor, 2> body_to_ned_inputs{{
     {"attitude", Property_type::attitude, Units::one, true},
-    {"body", Property_type::vector3, Units::meter, true},
+    {"body", Property_type::vector3, Units::meter, true, Frames::body},
 }};
-const std::array<Port_descriptor, 1> body_to_ned_output{{{"ned", Property_type::vector3, Units::meter, true}}};
+const std::array<Port_descriptor, 1> body_to_ned_output{
+    {{"ned", Property_type::vector3, Units::meter, true, Frames::ned}}};
 
 class Body_to_ned final : public Simple_component
 {

@@ -19,7 +19,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | CFG-8 | Done | `ExecutionOrder.*` |
 | CFG-10 | Done | `Loader.OwnParametersOverrideParameterSets` |
 | CFG-11 | Done | libxml2 confined to one library by `convention_check` |
-| PRP-1 to PRP-4 | Done | `Property*` tests, `Spatial_test.*` |
+| PRP-1 to PRP-4 | Done | `Property*` tests, `Spatial_test.*`, `Validate.FramesOfConnectedVectorsMustAgree` |
 | CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
 | CMP-4 | Done | `Library_test.*`, `Application_test.SignalsDemoShowsTheFaultAndTheMessage` |
 | EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |

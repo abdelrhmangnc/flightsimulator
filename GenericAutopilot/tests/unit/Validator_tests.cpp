@@ -133,3 +133,48 @@ TEST(ResolveParameters, IntegersAreNeverScaled)
     ASSERT_EQ(report.size(), 1U);
     EXPECT_EQ(report[0].code, Status_code::unit_mismatch);
 }
+
+TEST(Validate, FramesOfConnectedVectorsMustAgree)
+{
+    const Port_descriptor outputs[]{{"out", Property_type::vector3, {}, true, "ned"}};
+    const Port_descriptor inputs[]{{"in", Property_type::vector3, {}, false, "ned"},
+                                   {"any", Property_type::vector3, {}, false}};
+    Component_catalog catalog{};
+    ASSERT_TRUE(catalog.add({"writer", {}, {}, Span<const Port_descriptor>{outputs}}).is_ok());
+    ASSERT_TRUE(catalog.add({"reader", {}, Span<const Port_descriptor>{inputs}, {}}).is_ok());
+    // Problems found when one property with this frame connects the writer to one input of the reader.
+    const auto problems = [&catalog](const std::string& frame, const std::string& input)
+    {
+        System_description system{};
+        Property_declaration vector{};
+        vector.definition.path = "/vector";
+        vector.definition.type = Property_type::vector3;
+        vector.definition.default_value = Vector3_value{};
+        vector.definition.frame = frame;
+        system.properties = {vector};
+        Component_description writer{};
+        writer.id = "writer";
+        writer.type = "writer";
+        writer.rate_hz = system.base_rate_hz;
+        writer.outputs = {{"out", "/vector", {}, false, {}}};
+        Component_description reader{};
+        reader.id = "reader";
+        reader.type = "reader";
+        reader.rate_hz = system.base_rate_hz;
+        reader.inputs = {{input, "/vector", {}, false, {}}};
+        system.components = {writer, reader};
+        Configuration_report report{};
+        const bool is_valid{validate(system, catalog, report).is_ok()};
+        EXPECT_EQ(is_valid, report.empty());
+        for (const Configuration_issue& issue : report)
+        {
+            EXPECT_EQ(issue.code, Status_code::frame_mismatch) << issue.message;
+        }
+        return report.size();
+    };
+    EXPECT_EQ(problems("ned", "in"), 0U);
+    EXPECT_EQ(problems("ned", "any"), 0U);
+    EXPECT_EQ(problems("body", "in"), 2U); // the writer and the reader both disagree
+    EXPECT_EQ(problems("body", "any"), 1U);
+    EXPECT_EQ(problems("", "in"), 2U); // not stated
+}

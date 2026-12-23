@@ -57,6 +57,9 @@ std::string_view to_text(const Status_code code) noexcept
     case Status_code::component_fault:
         text = "component fault";
         break;
+    case Status_code::frame_mismatch:
+        text = "frame mismatch";
+        break;
     }
     return text;
 }

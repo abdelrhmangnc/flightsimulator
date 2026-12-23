@@ -3,6 +3,7 @@
 // 206), JSBSim allocates memory in every step.
 #include <GAF/components/Hosts.h>
 #include <GAF/core/Assertion.h>
+#include <GAF/core/Frames.h>
 #include <GAF/core/Unit_constants.h>
 #include <GAF/jsbsim/Jsbsim_vehicle.h>
 #include <GAF/math/Geodesy.h>
@@ -65,10 +66,10 @@ constexpr std::array<HAL::Channel_descriptor, 17> airplane_states{{
     {"climb-rate", Units::meter_per_second, -1000.0, 1000.0},
     // The same data as vectors. Position is in north-east-down coordinates at the start, the velocity over
     // ground in those at the airplane, and the angular rate about the body axes.
-    {"position", Units::meter, -distance_limit_m, distance_limit_m, Property_type::vector3},
-    {"velocity", Units::meter_per_second, -1000.0, 1000.0, Property_type::vector3},
+    {"position", Units::meter, -distance_limit_m, distance_limit_m, Property_type::vector3, Frames::ned},
+    {"velocity", Units::meter_per_second, -1000.0, 1000.0, Property_type::vector3, Frames::ned},
     {"attitude", Units::one, 0.0, 0.0, Property_type::attitude},
-    {"angular-rate", Units::radian_per_second, -100.0, 100.0, Property_type::vector3},
+    {"angular-rate", Units::radian_per_second, -100.0, 100.0, Property_type::vector3, Frames::body},
 }};
 constexpr std::size_t state_count{26U}; // numbers in all states together
 

@@ -18,6 +18,7 @@ struct Channel_descriptor
     float64 minimum{0.0};    // for a vector, of each element; not used for an attitude
     float64 maximum{0.0};
     Property_type type{Property_type::real64}; // or vector3, or attitude
+    std::string_view frame{};                  // of a vector3, as in Port_descriptor
 };
 
 // Channel values are passed as one list of numbers: a vector takes three places (x y z) and an attitude four

@@ -132,7 +132,7 @@ std::vector<Port_descriptor> ports_for(const Span<const HAL::Channel_descriptor>
     std::vector<Port_descriptor> ports{};
     for (const HAL::Channel_descriptor& channel : channels)
     {
-        ports.push_back({channel.name, channel.type, channel.unit, required});
+        ports.push_back({channel.name, channel.type, channel.unit, required, channel.frame});
     }
     return ports;
 }

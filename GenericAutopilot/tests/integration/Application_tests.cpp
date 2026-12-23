@@ -188,6 +188,22 @@ TEST_F(Application_test, InvalidConfigurationWritesNoLogs)
     EXPECT_EQ(run(copy + "/signals.xml", "r"), Exit_code::invalid_configuration);
 }
 
+TEST_F(Application_test, MixedUpFramesAreReportedWithTheirLine)
+{
+    const std::string copy{copy_of_configurations()};
+    // The arm is given in north-east-down coordinates, but the component expects body coordinates.
+    replace(copy + "/attitude/properties.xml", "access=\"constant\" frame=\"body\"",
+            "access=\"constant\" frame=\"ned\"");
+    EXPECT_EQ(run(copy + "/attitude.xml", "a"), Exit_code::invalid_configuration);
+    EXPECT_NE(output.str().find("attitude/components.xml:11: component 'arm': input 'body' has coordinate frame "
+                                "'body' but property '/arm/body' has frame 'ned'"),
+              std::string::npos)
+        << output.str();
+    replace(copy + "/attitude/properties.xml", " access=\"constant\" frame=\"ned\"", " access=\"constant\"");
+    EXPECT_EQ(run(copy + "/attitude.xml", "a"), Exit_code::invalid_configuration);
+    EXPECT_NE(output.str().find("does not state its frame"), std::string::npos) << output.str();
+}
+
 TEST_F(Application_test, EndlessRunIsRefused)
 {
     const std::string copy{copy_of_configurations()};

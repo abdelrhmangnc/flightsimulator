@@ -11,7 +11,7 @@
   <property path="/airplane/heading" type="float64" unit="rad" default="0"/>
   <property path="/airplane/airspeed" type="float64" unit="m/s" default="0"/>
   <property path="/airplane/climb-rate" type="float64" unit="m/s" default="0"/>
-  <property path="/airplane/position" type="vector3" unit="m" default="0 0 0" description="north-east-down, from the start"/>
-  <property path="/airplane/velocity" type="vector3" unit="m/s" default="0 0 0" description="north-east-down"/>
+  <property path="/airplane/position" type="vector3" unit="m" default="0 0 0" frame="ned" description="from the start"/>
+  <property path="/airplane/velocity" type="vector3" unit="m/s" default="0 0 0" frame="ned"/>
   <property path="/airplane/attitude" type="attitude" default="1 0 0 0"/>
 </properties>

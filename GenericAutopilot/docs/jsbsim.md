@@ -41,10 +41,10 @@ then not checked. Other presets do not contain the airplane, and refuse these co
 | Output | `yaw-rate` | float64 | rad/s | optional | | |
 | Output | `airspeed` | float64 | m/s | optional | | |
 | Output | `climb-rate` | float64 | m/s | optional | | |
-| Output | `position` | vector3 | m | optional | | |
-| Output | `velocity` | vector3 | m/s | optional | | |
+| Output | `position` | vector3, ned | m | optional | | |
+| Output | `velocity` | vector3, ned | m/s | optional | | |
 | Output | `attitude` | attitude | 1 | optional | | |
-| Output | `angular-rate` | vector3 | rad/s | optional | | |
+| Output | `angular-rate` | vector3, body | rad/s | optional | | |
 | Parameter | `aircraft` | text | 1 | required |  |  |
 | Parameter | `physics-rate` | int32 | 1 | 100 | 50 | 10000 |
 | Parameter | `height` | float64 | m | 1000 | 0 | 20000 |

@@ -26,6 +26,13 @@ TEST(ComponentCatalog, RejectsInconsistentContracts)
     EXPECT_EQ(catalog.add({"x", {}, Span<const Port_descriptor>{repeated}, {}}).code(), Status_code::already_exists);
     const Port_descriptor not_si[]{{"a", Property_type::real64, find_unit("deg").value(), true}};
     EXPECT_EQ(catalog.add({"x", {}, {}, Span<const Port_descriptor>{not_si}}).code(), Status_code::unit_mismatch);
+    for (const Port_descriptor& bad_frame : {Port_descriptor{"a", Property_type::real64, {}, true, "ned"},
+                                             Port_descriptor{"a", Property_type::attitude, {}, true, "ned"},
+                                             Port_descriptor{"a", Property_type::vector3, {}, true, "North East"}})
+    {
+        EXPECT_EQ(catalog.add({"x", {}, Span<const Port_descriptor>{&bad_frame, 1U}, {}}).code(),
+                  Status_code::frame_mismatch);
+    }
     const Parameter_descriptor bad_default[]{{"p", Property_type::real64, {}, Property_value{2.0}, 0.0, 1.0}};
     EXPECT_EQ(catalog.add({"x", Span<const Parameter_descriptor>{bad_default}, {}, {}}).code(),
               Status_code::out_of_range);

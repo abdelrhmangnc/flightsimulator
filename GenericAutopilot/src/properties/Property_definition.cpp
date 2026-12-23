@@ -311,6 +311,14 @@ Status check_value(const Property_value& value,
         value);
 }
 
+Status check_frame(const Property_type type, const std::string_view frame) noexcept
+{
+    const bool is_well_formed{!frame.empty() && is_lower(frame.front()) &&
+                              std::all_of(frame.begin(), frame.end(), is_segment_character)};
+    const bool is_usable{frame.empty() || (is_well_formed && (type == Property_type::vector3))};
+    return is_usable ? Status{} : Status{Status_code::frame_mismatch};
+}
+
 Status check_definition(const Property_definition& definition) noexcept
 {
     if (!is_valid_path(definition.path))
@@ -324,6 +332,11 @@ Status check_definition(const Property_definition& definition) noexcept
     if (!is_si(definition.unit))
     {
         return Status{Status_code::unit_mismatch};
+    }
+    const Status frame{check_frame(definition.type, definition.frame)};
+    if (!frame.is_ok())
+    {
+        return frame;
     }
     const Status bounds{check_bounds(definition)};
     if (!bounds.is_ok())

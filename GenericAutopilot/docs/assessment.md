@@ -1,7 +1,7 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane and for vector and attitude properties.
+JSBSim airplane and for vector and attitude properties and their frames.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real
@@ -25,8 +25,8 @@ vehicle, and nothing here claims otherwise.
 
 - **One thread, one process.** A component that hangs or corrupts memory takes everything with it.
 - **No watchdog and no safe state.** Shutdown stops the software. It does not make a vehicle safe.
-- **Coordinate frames of vectors are not checked.** Only an `attitude` has a fixed meaning (D16). Covariances and
-  other matrices have no property type.
+- **Frames of vectors are checked by name only** (D17): not the origin, not the moment, and not for parameters
+  or replayed data. Covariances and other matrices have no property type.
 - **Simple mock vehicles.** They move, but have no forces, wind, or ground contact. Only the optional
   [JSBSim airplane](jsbsim.md) has realistic motion, and it allocates memory while running.
 - **Vehicle files describe sensors and actuators, but nothing links them to components.**
@@ -40,8 +40,7 @@ In order of value for research use:
 
 1. A helicopter, VTOL, or marine vehicle, the kinds not tried yet.
 2. Wind and turbulence for the JSBSim airplane.
-3. Coordinate frames as part of a vector's contract, checked at startup like units.
-4. A log writer on its own thread.
+3. A log writer on its own thread.
 
 Before anything like hardware use, a hazard analysis, process isolation, a watchdog, a qualified toolchain,
 and independent review would be needed. That would be a different project.
@@ -49,6 +48,7 @@ and independent review would be needed. That would be a different project.
 ## Open for the owner
 
 - **DEV-16, DEV-17, and D15** came with JSBSim: exceptions and memory allocation inside the optional adapter,
-  and a library under LGPL-2.1. They have not been individually reviewed. Neither has D16, on vectors and attitude.
+  and a library under LGPL-2.1. They have not been individually reviewed. Neither have D16 and D17, on vectors,
+  attitude, and frames.
 - **DEV-13 to DEV-15** were accepted without individual comment. They concern naming, line layout, and file
   headers, and can be revisited in [coding-standard.md](coding-standard.md).

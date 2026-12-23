@@ -11,6 +11,7 @@
 namespace GAF::Math
 {
 
+// The same frames as Frames::body, Frames::ned, and Frames::ecef.
 struct Body_frame; // x forward, y right, z down
 struct NED_frame;  // north, east, down at a reference point
 struct ECEF_frame; // Earth-centered, Earth-fixed

@@ -48,7 +48,7 @@ Status check_port(const Port_descriptor& port) noexcept
     {
         return Status{Status_code::invalid_argument};
     }
-    return is_si(port.unit) ? Status{} : Status{Status_code::unit_mismatch};
+    return is_si(port.unit) ? check_frame(port.type, port.frame) : Status{Status_code::unit_mismatch};
 }
 
 Status check_descriptor(const Component_descriptor& descriptor) noexcept

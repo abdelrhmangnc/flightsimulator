@@ -159,7 +159,8 @@ describe(const System_description& system, const Component_catalog& catalog, con
                  {"property", definition.path, to_text(definition.type), definition.unit.symbol, "written-by",
                   access_text(definition.access), "default", value_text(definition.default_value), "min",
                   definition.minimum.has_value() ? value_text(Property_value{*definition.minimum}) : "none", "max",
-                  definition.maximum.has_value() ? value_text(Property_value{*definition.maximum}) : "none"});
+                  definition.maximum.has_value() ? value_text(Property_value{*definition.maximum}) : "none", "frame",
+                  definition.frame.empty() ? std::string_view{"none"} : std::string_view{definition.frame}});
     }
     add_line(text, {"components in execution order:"});
     for (const std::size_t index : sequence)

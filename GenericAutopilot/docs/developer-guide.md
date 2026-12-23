@@ -132,8 +132,8 @@ Also test bad input, and that a second run after `reset` equals the first.
 ## Vehicles, controllers, and sensors
 
 These need no ports or descriptors of their own. They work on lists of named numeric **channels**, and a
-host component connects the channels to properties. A channel can also be a vector or an attitude: set the last
-field of its descriptor, and use three or four places in the list, as
+host component connects the channels to properties. A channel can also be a vector or an attitude: set the type
+in its descriptor, and for a vector the coordinate frame, and use three or four places in the list, as
 [`Jsbsim_vehicle.cpp`](../src/jsbsim/Jsbsim_vehicle.cpp) does.
 
 | To add | Implement | Register with |
