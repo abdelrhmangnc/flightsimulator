@@ -1,7 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D17 on 2026-12-23. D18 awaits
-review. Later changes add a new entry that supersedes the old one, rather than rewriting it.
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D18 on 2026-12-23. Later
+changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
 The framework lives in `GenericAutopilot/`. `Eureka` is not reused or modified.
@@ -158,7 +158,7 @@ core does not depend on it.
 ## D18. Windows through MSYS2, with ERFA built from source
 
 - **Decision (2026-12-23):** Windows is supported with GCC from MSYS2 (UCRT64), and tested on every push. The owner
-  asked for a Windows build; the details below have not been individually reviewed.
+  asked for a Windows build and approved the details below on the same day.
 - **Why MSYS2:** it has the same compiler and nearly all dependencies as packages, so the build files, warnings,
   and presets stay the same. The programs are native.
 - **Exception to D13:** ERFA is not installed there. With `GAF_DOWNLOAD_ERFA`, the default on Windows, CMake builds

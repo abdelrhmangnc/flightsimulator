@@ -42,7 +42,7 @@ approved on 2026-12-22. DEV-12 was withdrawn: the code now meets Rule 168. DEV-1
 found in the audit below and describe existing code. They were accepted on 2026-12-23, when the owner
 asked for the work to be completed without waiting for approvals; the owner did not comment on them
 individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and were
-approved on 2026-12-23. DEV-18 came with the Windows build and has not been reviewed yet.
+approved on 2026-12-23. DEV-18 came with the Windows build and was approved on the same day.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|
