@@ -47,6 +47,5 @@ and independent review would be needed. That would be a different project.
 
 ## Open for the owner
 
-- **License.** The repository has none for this framework, so others have no permission to use it.
 - **DEV-13 to DEV-15** were accepted without individual comment. They concern naming, line layout, and file
   headers, and can be revisited in [coding-standard.md](coding-standard.md).

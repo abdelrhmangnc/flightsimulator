@@ -58,7 +58,7 @@ individually.
 | DEV-11 | 97 | shall | C arrays passed to ERFA in the math wrapper | ERFA's C interface requires them |
 | DEV-13 | 48 | will | A type and a variable, or a member and its accessor, may differ only by case or a trailing `_` (`Status status`, `slip_` and `slip()`) | Follows from the capitalized type names of Rule 50; the compiler rejects any mix-up |
 | DEV-14 | 58 | will | More than two parameters may share a line if they fit; otherwise each gets its own line | clang-format 18 cannot enforce the stricter form |
-| DEV-15 | 133 | will | The introductory comment omits the file name and legal statement | The file name repeats what is visible. The legal statement waits for the choice of license |
+| DEV-15 | 133 | will | The introductory comment omits the file name and legal statement | The file name repeats what is visible. The MIT license in `LICENSE` covers every file |
 
 AV Rule 16 restricts the libraries usable in safety-critical code. None of libxml2, Eigen, ERFA, or the desktop
 standard library is claimed to meet it, which is one reason this framework is not suitable for such use.

@@ -51,3 +51,7 @@ This runs one simulated minute in a fraction of a second and writes CSV files to
 | `replay.xml` | Recorded data in place of a vehicle, and what happens when it ends |
 
 The vehicles and controllers are mocks. The motion is simplified and the controllers are open loop.
+
+## License
+
+[MIT](LICENSE). It covers this directory only, not `../Eureka`.
