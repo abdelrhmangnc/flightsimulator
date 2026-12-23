@@ -9,7 +9,7 @@ baseline, **A** automated build or analysis check, **R** review.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| ARC-1, ARC-5 | Done | `Application_test.VehiclesMove`: two unlike mock vehicles, no code change between them. Other vehicle kinds are by design only |
+| ARC-1, ARC-5 | Done | `Application_test.VehiclesMove`: three unlike mock vehicles, no framework change between them. Other vehicle kinds are by design only |
 | ARC-2, ARC-4 | Done | `convention_check` |
 | ARC-3 | Done | Demo, mock, and test components are registered without framework changes |
 | COD-1, COD-3, COD-4, COD-5 | Done | Build flags, clang-tidy, `convention_check`, JSF++ audit in `coding-standard.md` |
@@ -47,7 +47,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | ARC-2 | Layered targets with enforced dependency direction | 2 | A |
 | ARC-3 | New components need no change to the core | 3 | I |
 | ARC-4 | No dependency on OS, hardware, protocol, or simulator in framework targets | 2 | A |
-| ARC-5 | Works with fixed-wing, multirotor, helicopter, VTOL, ground, marine, and future vehicles | 4 | I (two mocks), R |
+| ARC-5 | Works with fixed-wing, multirotor, helicopter, VTOL, ground, marine, and future vehicles | 4 | I (three mocks), R |
 
 ## Coding (§2)
 
@@ -160,7 +160,7 @@ baseline, **A** automated build or analysis check, **R** review.
 
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
-| BLD-1 | Target-based CMake; GCC and Clang on Linux | 2 | A |
+| BLD-1 | Target-based CMake; GCC and Clang on Linux, GCC on Windows | 2 | A |
 | BLD-2 | Static analysis, sanitizers, formatting, automated tests | 2 | A |
 | BLD-3 | Few dependencies, each justified | 1 | R |
 | DOC-1 | Documentation set, diagrams, decision record, and `CLAUDE.md` | 1 to 6 | R |

@@ -150,8 +150,9 @@ TEST(MockVehicles, RegisterDissimilarContracts)
     ASSERT_TRUE(register_mock_vehicles(registry).is_ok());
     EXPECT_EQ(registry.catalog().find("mock.rover")->inputs.size(), 2U);
     EXPECT_EQ(registry.catalog().find("mock.multirotor")->inputs.size(), 3U);
+    EXPECT_EQ(registry.catalog().find("mock.boat")->parameters.size(), 4U);
     // The controller of each vehicle reads its states and writes its demands.
-    for (const std::string name : {"mock.rover", "mock.multirotor"})
+    for (const std::string name : {"mock.rover", "mock.multirotor", "mock.boat"})
     {
         const Component_descriptor& vehicle{*registry.catalog().find(name)};
         const Component_descriptor& controller{*registry.catalog().find(name + "-controller")};

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- The same loop as rover.xml with a boat in a current. Only configuration differs. -->
+<system schema-version="1.0" name="boat" base-rate-hz="100">
+  <include category="properties" file="boat/properties.xml"/>
+  <include category="components" file="boat/components.xml"/>
+  <include category="vehicle" file="boat/vehicle.xml"/>
+  <include category="logging" file="boat/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

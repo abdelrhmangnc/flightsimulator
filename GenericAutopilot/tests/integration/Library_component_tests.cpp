@@ -12,6 +12,8 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
+#include <map>
 
 using namespace GAF;
 
@@ -122,6 +124,48 @@ protected:
         ASSERT_TRUE(system.start().is_ok());
         EXPECT_EQ(record(ticks), first);
     }
+    // The boat alone, with fixed demands. A demand that is left out is never valid.
+    void start_boat(const std::map<std::string, float64>& demands)
+    {
+        load("boat.xml");
+        description.components = {Component_description{component("vehicle")}};
+        for (Property_declaration& property : description.properties)
+        {
+            const auto demand = demands.find(property.definition.path);
+            if (demand != demands.end())
+            {
+                property.definition.access = Access::constant;
+                property.definition.default_value = demand->second;
+            }
+            else if (property.definition.path.rfind("/demand/", 0U) == 0U)
+            {
+                property.definition.access = Access::external_write; // which nobody does
+            }
+            else
+            {
+                // A state, which the boat writes.
+            }
+        }
+        start();
+    }
+    float64 number(const std::string& path)
+    {
+        return std::get<float64>(read(path).value);
+    }
+    void expect_tightest_turn(const float64 speed)
+    {
+        start_boat({{"/demand/speed", speed}, {"/demand/turn-rate", 0.5}});
+        ASSERT_TRUE(system.run(6000).is_ok()); // a minute, 20 response times
+        EXPECT_NEAR(number("/true/speed"), speed, 1.0e-6);
+        const float64 heading{number("/true/heading")};
+        ASSERT_TRUE(system.run(100).is_ok());
+        // In one second it turns by speed over radius, which is less than the demand.
+        const float64 turned{std::remainder(number("/true/heading") - heading, 6.283185307179586)};
+        EXPECT_NEAR(turned, std::abs(speed) / 8.0, 1.0e-6);
+        // Over ground it moves with its speed through the water plus the current.
+        EXPECT_NEAR(number("/true/velocity-north"), (speed * std::cos(number("/true/heading"))) - 0.3, 1.0e-6);
+        EXPECT_NEAR(number("/true/velocity-east"), (speed * std::sin(number("/true/heading"))) + 0.4, 1.0e-6);
+    }
     Component_description& component(const std::string& id)
     {
         return *std::find_if(description.components.begin(), description.components.end(),
@@ -180,6 +224,41 @@ TEST_F(Library_test, UnreadableMessagesAreFaults)
         EXPECT_EQ(damaged.events()->count(Event_code::component_fault), 1) << message;
         registry = Testing::make_probe_registry(script);
     }
+}
+
+TEST_F(Library_test, BoatDriftsButCannotTurnWithoutSpeed)
+{
+    start_boat({{"/demand/speed", 0.0}, {"/demand/turn-rate", 0.5}});
+    ASSERT_TRUE(system.run(1000).is_ok()); // 10 s
+    EXPECT_DOUBLE_EQ(number("/true/heading"), 0.0);
+    EXPECT_DOUBLE_EQ(number("/true/speed"), 0.0);
+    EXPECT_NEAR(number("/true/north"), -3.0, 1.0e-9); // only the current
+    EXPECT_NEAR(number("/true/east"), 4.0, 1.0e-9);
+}
+
+TEST_F(Library_test, BoatWithoutDemandsDrifts)
+{
+    start_boat({});
+    ASSERT_TRUE(system.run(1000).is_ok());
+    EXPECT_NEAR(number("/true/north"), -3.0, 1.0e-9);
+    EXPECT_NEAR(number("/true/east"), 4.0, 1.0e-9);
+}
+
+TEST_F(Library_test, BoatTurnsNoTighterThanItsRadius)
+{
+    expect_tightest_turn(2.0);
+}
+
+TEST_F(Library_test, BoatTurnsInReverseToo)
+{
+    expect_tightest_turn(-1.0);
+}
+
+TEST_F(Library_test, BoatRepeatsAfterReset)
+{
+    // A slow turn, which the turning radius does not limit even in the first step.
+    start_boat({{"/demand/speed", 2.0}, {"/demand/turn-rate", 0.05}});
+    expect_same_after_reset(500);
 }
 
 TEST_F(Library_test, VehicleLoopRepeatsAfterReset)

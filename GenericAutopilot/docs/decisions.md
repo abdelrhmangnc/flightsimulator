@@ -1,7 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 to D17 followed on 2026-12-23. Later changes add a
-new entry that supersedes the old one, rather than rewriting it.
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D18 on 2026-12-23. Later
+changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
 The framework lives in `GenericAutopilot/`. `Eureka` is not reused or modified.
@@ -102,8 +102,8 @@ core does not depend on it.
 ## D15. JSBSim as the first external simulator
 
 - **Decision (2026-12-23):** an optional target `jsbsim` adapts JSBSim 1.3.3 to `Vehicle_adapter` (D11). It is
-  off by default. The owner asked for an open-source flight simulator; the choice of JSBSim and the details
-  below have not been individually reviewed.
+  off by default. The owner asked for an open-source flight simulator, and approved this choice and the details
+  below on the same day.
 - **Why JSBSim:** it is a library rather than a program, has no graphics, is deterministic with a fixed
   step, comes with civil airplanes and gliders, and has been in use for over 20 years.
 - **Alternatives:** FlightGear uses JSBSim itself and adds graphics, a separate process, and network timing,
@@ -119,7 +119,7 @@ core does not depend on it.
 ## D16. Vector and attitude properties are plain data
 
 - **Decision (2026-12-23):** two more property types, `vector3` (x y z) and `attitude` (unit quaternion w x y z).
-  The owner asked for them; the details below have not been individually reviewed. This replaces the first
+  The owner asked for them and approved the details below on the same day. This replaces the first
   version's rule that a vector is several properties.
 - **Why:** the numbers of a vector then share one time and one quality, so a reader can never combine the
   north of one moment with the east of another. One connection replaces three or four.
@@ -141,7 +141,7 @@ core does not depend on it.
 
 - **Decision (2026-12-23):** a `vector3` property, port, or channel can name its coordinate frame. If a port
   names one, the connected property must name the same one, or configuration fails. This removes the cost
-  stated in D16. The owner asked for the check; the details below have not been individually reviewed.
+  stated in D16. The owner asked for the check and approved the details below on the same day.
 - **Not stating a frame is an error** where a port expects one. Accepting it would leave the mistake hidden in
   exactly the configurations that were written with less care.
 - **A port may accept any frame**, for components such as filters that treat all frames alike. It is the
@@ -154,3 +154,15 @@ core does not depend on it.
   with conversions between them, as in ROS, is more than a startup check needs.
 - **Cost:** a frame says how axes point, not where the origin is or at which moment. A path through a port that
   accepts any frame is checked only on each side. Parameters and recordings do not state frames.
+
+## D18. Windows through MSYS2, with ERFA built from source
+
+- **Decision (2026-12-23):** Windows is supported with GCC from MSYS2 (UCRT64), and tested on every push. The owner
+  asked for a Windows build and approved the details below on the same day.
+- **Why MSYS2:** it has the same compiler and nearly all dependencies as packages, so the build files, warnings,
+  and presets stay the same. The programs are native.
+- **Exception to D13:** ERFA is not installed there. With `GAF_DOWNLOAD_ERFA`, the default on Windows, CMake builds
+  the same version 2.0.1 from the source in its Python package, with a pinned SHA-256, as for JSBSim (D15).
+- **Alternatives:** Visual Studio would need its own set of warnings and options and a way to get the libraries.
+  WSL runs the Linux build unchanged, but is not a Windows program.
+- **Cost:** MSYS2 always provides the newest compiler and libraries, so its CI job can fail without a change here.

@@ -43,6 +43,16 @@ const std::array<std::tuple<const char*, const char*, Property_value, const char
      {"attitude", "1", Attitude_value{}, ""},
      {"angular-rate", "rad/s", Vector3_value{}, "body"}}};
 
+// Sets an environment variable, or removes it if the value is empty.
+bool set_environment(const char* const name, const char* const value)
+{
+#ifdef _WIN32
+    return _putenv_s(name, value) == 0;
+#else
+    return ((*value == '\0') ? unsetenv(name) : setenv(name, value, 1)) == 0;
+#endif
+}
+
 struct Flight_options
 {
     std::string aircraft{"c172p"};
@@ -349,10 +359,10 @@ TEST(Jsbsim, ProblemsWithTheAircraftAreFoundAtStartup)
 
 TEST(Jsbsim, RandomDispersionIsRefused)
 {
-    ASSERT_EQ(setenv("JSBSIM_DISPERSE", "1", 1), 0);
+    ASSERT_TRUE(set_environment("JSBSIM_DISPERSE", "1"));
     Flight flight{Flight_options{}};
     const Status status{flight.configure()};
-    ASSERT_EQ(unsetenv("JSBSIM_DISPERSE"), 0);
+    ASSERT_TRUE(set_environment("JSBSIM_DISPERSE", ""));
     EXPECT_FALSE(status.is_ok());
     EXPECT_NE(flight.messages.find("JSBSIM_DISPERSE"), std::string::npos);
 }

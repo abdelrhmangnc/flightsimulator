@@ -2,7 +2,7 @@
 gaf_add_library(core SOURCES core/Assertion.cpp core/Status.cpp core/Unit.cpp)
 target_compile_definitions(gaf_core PRIVATE GAF_ASSERTIONS_ENABLED=$<BOOL:${GAF_ASSERTIONS}>)
 
-gaf_add_library(math SOURCES math/Geodesy.cpp DEPENDS GAF::core Eigen3::Eigen PRIVATE_DEPENDS PkgConfig::ERFA)
+gaf_add_library(math SOURCES math/Geodesy.cpp DEPENDS GAF::core Eigen3::Eigen PRIVATE_DEPENDS GAF::erfa)
 # Excludes Eigen's LGPL code.
 target_compile_definitions(gaf_math PUBLIC EIGEN_MPL2_ONLY)
 

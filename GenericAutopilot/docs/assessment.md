@@ -1,7 +1,7 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane and for vector and attitude properties and their frames.
+JSBSim airplane, vector and attitude properties and their frames, the boat, and the Windows build.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real
@@ -11,12 +11,12 @@ vehicle, and nothing here claims otherwise.
 
 | Goal | Assessment |
 |---|---|
-| Independent of vehicle type | Shown for a rover, a multirotor, the tutorial cart, and airplanes simulated by JSBSim, without framework changes. For helicopter, VTOL, and marine vehicles it is a design intention that nobody has tried |
+| Independent of vehicle type | Shown for a rover, a multirotor, a boat, the tutorial cart, and airplanes simulated by JSBSim, without framework changes. For helicopter and VTOL vehicles it is a design intention that nobody has tried |
 | Configured by XML | Yes, with every problem reported by file and line before anything runs |
 | Modular and replaceable parts | Yes. Layer rules are checked on every push |
 | Deterministic | Yes in simulation: repeated runs are byte-identical. In real-time mode, timing depends on the desktop system |
 | Failures are not hidden | Yes for the failures listed in [verification.md](verification.md), which also names four that nothing detects |
-| JSF++ and MISRA ideas | Applied and audited against JSF++, with 16 documented deviations. No formal compliance |
+| JSF++ and MISRA ideas | Applied and audited against JSF++, with 17 documented deviations. No formal compliance |
 | No operational control | Yes. Controllers are open-loop mocks, and actuators have no command interface |
 
 [requirements.md](requirements.md) gives the evidence for each requirement.
@@ -27,18 +27,18 @@ vehicle, and nothing here claims otherwise.
 - **No watchdog and no safe state.** Shutdown stops the software. It does not make a vehicle safe.
 - **Frames of vectors are checked by name only** (D17): not the origin, not the moment, and not for parameters
   or replayed data. Covariances and other matrices have no property type.
-- **Simple mock vehicles.** They move, but have no forces, wind, or ground contact. Only the optional
+- **Simple mock vehicles.** They move, but have no forces, wind, waves, or ground contact. Only the optional
   [JSBSim airplane](jsbsim.md) has realistic motion, and it allocates memory while running.
 - **Vehicle files describe sensors and actuators, but nothing links them to components.**
 - **Loopback is the only communication channel.** There are no serial or network channels.
 - **Log files are written by the main thread**, so a slow disk can delay a real-time run.
-- **Linux on x86-64 only** has been tried.
+- **Linux and Windows on x86-64 only** have been tried, Windows only with GCC from MSYS2.
 
 ## If the work continues
 
 In order of value for research use:
 
-1. A helicopter, VTOL, or marine vehicle, the kinds not tried yet.
+1. A helicopter or VTOL vehicle, the kinds not tried yet.
 2. Wind and turbulence for the JSBSim airplane.
 3. A log writer on its own thread.
 
@@ -47,8 +47,5 @@ and independent review would be needed. That would be a different project.
 
 ## Open for the owner
 
-- **DEV-16, DEV-17, and D15** came with JSBSim: exceptions and memory allocation inside the optional adapter,
-  and a library under LGPL-2.1. They have not been individually reviewed. Neither have D16 and D17, on vectors,
-  attitude, and frames.
 - **DEV-13 to DEV-15** were accepted without individual comment. They concern naming, line layout, and file
   headers, and can be revisited in [coding-standard.md](coding-standard.md).

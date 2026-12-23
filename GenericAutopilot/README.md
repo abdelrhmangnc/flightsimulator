@@ -34,6 +34,20 @@ On Ubuntu 24.04, with GCC 13 or Clang 18:
     cmake --build --preset gcc-release
     ctest --preset gcc-release
 
+On Windows, install [MSYS2](https://www.msys2.org). Then open **MSYS2 UCRT64** from the Start menu, not another
+MSYS2 window, and run:
+
+    pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,libxml2,eigen3,gtest,python}
+    git clone https://github.com/abdelrhmangnc/flightsimulator
+    cd flightsimulator/GenericAutopilot
+    cmake --preset gcc-release
+    cmake --build --preset gcc-release
+    ctest --preset gcc-release
+
+The first `cmake` command also downloads the source of ERFA. The result is an ordinary Windows program,
+`gaf_run.exe`. It needs DLLs of MSYS2, so start it from the same window, or add `C:\msys64\ucrt64\bin` to your
+`PATH`. Visual Studio's compiler is not supported.
+
 Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests only).
 
 ## Try it
@@ -47,7 +61,7 @@ This runs one simulated minute in a fraction of a second and writes CSV files to
 |---|---|
 | `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |
 | `signals-real-time.xml` | The same system paced by the real clock |
-| `rover.xml`, `multirotor.xml` | The same loop with two different mock vehicles. Only configuration differs |
+| `rover.xml`, `multirotor.xml`, `boat.xml` | The same loop with three different mock vehicles. Only configuration differs. The boat drifts with a current and can turn only while moving |
 | `attitude.xml` | Vector and attitude properties: an arm on a tilted turntable |
 | `tutorial.xml` | The system built in the developer guide |
 | `jsbsim-airplane.xml`, `jsbsim-glider.xml` | Realistic airplanes, in the [optional build with JSBSim](docs/jsbsim.md) |

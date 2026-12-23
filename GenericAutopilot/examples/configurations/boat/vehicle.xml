@@ -1,0 +1,7 @@
+<!-- Metadata only: nothing commands these actuators. -->
+<vehicle schema-version="1.0" id="boat-1" type="boat">
+  <sensor id="compass" type="mock.sensor"><channel name="heading" unit="deg" min="-180" max="180"/></sensor>
+  <sensor id="log" type="mock.sensor"><channel name="water-speed" unit="m/s" min="-1" max="4"/></sensor>
+  <actuator id="propeller" type="mock.actuator"><channel name="speed" unit="rpm" min="-1000" max="3000"/></actuator>
+  <actuator id="rudder" type="mock.actuator"><channel name="angle" unit="deg" min="-35" max="35"/></actuator>
+</vehicle>

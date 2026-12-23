@@ -22,6 +22,29 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }}
+  windows:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [gcc-release, jsbsim]
+    defaults:
+      run:
+        shell: msys2 {0}
+        working-directory: GenericAutopilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-libxml2 mingw-w64-ucrt-x86_64-eigen3 mingw-w64-ucrt-x86_64-gtest
+            mingw-w64-ucrt-x86_64-python
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}
+      - run: ctest --preset ${{ matrix.preset }}
   lint:
     runs-on: ubuntu-24.04
     steps:

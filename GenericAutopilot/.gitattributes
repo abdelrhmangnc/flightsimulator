@@ -1,0 +1,2 @@
+# Checked out alike everywhere: logs are compared byte by byte, and Windows would change the line ends.
+* text=auto eol=lf
