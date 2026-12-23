@@ -75,22 +75,22 @@ function make(name, attributes = {}, parent = null, text = null) {
 
 function assignColors(lines) {
   const taken = new Set();
+  const origin = line => line.path.split("/")[1];
+  for (const line of lines) line.isTarget = origin(line) === "target";
+  // One target is gray. Several in one chart need colors to be told apart, and are still dashed.
+  const isGray = line => line.isTarget && lines.filter(other => other.isTarget).length === 1;
   for (const line of lines) {
-    line.isTarget = line.name === "target";
-    const origin = line.path.split("/")[1]; // a line alone is named after its property instead
-    if (lines.length === 1 && origin in KNOWN) line.slot = KNOWN[origin];
-    if (line.name in KNOWN) { line.slot = KNOWN[line.name]; taken.add(line.slot); }
+    const name = lines.length === 1 ? origin(line) : line.name; // a line alone is named after its property
+    if (name in KNOWN) { line.slot = KNOWN[name]; taken.add(line.slot); }
   }
   for (const line of lines) {
-    if (line.isTarget || line.slot !== undefined) continue;
+    if (isGray(line) || line.slot !== undefined) continue;
     let slot = 0;
     while (taken.has(slot) && slot < COLORS) ++slot;
     taken.add(slot);
     line.slot = slot; // beyond the last color a line is gray, and told apart by the tooltip
   }
-  for (const line of lines) {
-    line.color = line.isTarget || line.slot >= COLORS ? "var(--ink-2)" : `var(--s${line.slot})`;
-  }
+  for (const line of lines) line.color = isGray(line) || line.slot >= COLORS ? "var(--ink-2)" : `var(--s${line.slot})`;
 }
 
 function stroke(line) {
