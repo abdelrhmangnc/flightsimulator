@@ -13,9 +13,10 @@ namespace GAF
 
 enum class Access : std::uint8_t
 {
-    constant,      // keeps its default value
-    owner_write,   // written by exactly one component
-    external_write // set from outside through a request, applied at the start of a tick
+    constant,       // keeps its default value
+    owner_write,    // written by exactly one component
+    external_write, // set from outside through a request, applied at the start of a tick
+    framework_write // written by the framework itself, for example the current time
 };
 
 struct Property_definition

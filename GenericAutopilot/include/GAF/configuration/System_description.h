@@ -141,6 +141,14 @@ struct Communication_channel_description
     Source_location where{};
 };
 
+// A file that the configuration or a replay came from.
+struct Input_file
+{
+    std::string path{};
+    std::int64_t bytes{0};
+    std::int64_t checksum{0};
+};
+
 struct System_description
 {
     std::string name{};
@@ -152,6 +160,7 @@ struct System_description
     Logging_description logging{};
     Diagnostics_description diagnostics{};
     std::vector<Communication_channel_description> channels{};
+    std::vector<Input_file> input_files{};
 };
 
 } // namespace GAF

@@ -1,8 +1,8 @@
 # Configuration reference
 
 The schemas in [`config/schemas`](../config/schemas) are the authority for structure, defaults, and
-allowed values, and are commented. This page covers what they cannot express. A complete example is
-`valid_files()` in [`tests/unit/Loader_tests.cpp`](../tests/unit/Loader_tests.cpp).
+allowed values, and are commented. This page covers what they cannot express. Complete examples are in
+[`examples/configurations`](../examples/configurations).
 
 ## Files
 
@@ -33,9 +33,64 @@ Every file has `schema-version="1.0"`. A DTD is not allowed.
 - **Ports:** required ports must be connected, each port once. Type must match, and so must unit.
 - **Writers:** an `output` property has exactly one writer, and at least one if anything reads it.
   `constant` and `external` properties cannot be written by components.
+- **Framework properties:** `/simulation/time`, `/simulation/tick`, `/simulation/status`,
+  `/diagnostics/error-count`, and `/components/<id>/status` can be read and recorded, but not defined.
 - **Scheduling:** each rate divides the base rate exactly. `phase-ticks` is less than the period in ticks.
   `budget-us` is at most one base tick.
 - **Order:** cycles are rejected. Mark one input in the loop `delayed="true"`.
+
+## Component types in the demo program
+
+[component-reference.md](component-reference.md) lists every port and parameter with its unit, default, and
+limits. `configuration.txt` in the log directory shows the values used in a run. Another application may
+register other types.
+
+| Type | Inputs → outputs | Parameters |
+|---|---|---|
+| `demo.signal-generator` | → `signal` | `shape` (`sine`, `square`), `amplitude`, `period` |
+| `demo.low-pass` | `signal` → `smooth` | `time-constant` |
+| `demo.counter` | → `count` | |
+| `demo.fault-injector` | `signal` → `signal` | `fault` (`error`, `not-a-number`, `silence`, `degraded`), `start`, `duration` |
+| `demo.sender`, `demo.receiver` | `count` →, → `count` | `channel` (id from the communication file) |
+| `mock.rover`, `mock.multirotor` | demands → states | `response-time` |
+| `mock.<vehicle>-sensor` | states → states, measured | `noise`, `bias` (fractions of each range), `seed`, `dropout-interval` |
+| `mock.<vehicle>-controller` | states → demands | `period`, `amplitude` (fraction of each range) |
+| `replay.<id>` | → one per recorded property | |
+| `tutorial.cart`, `tutorial.position-switch` | See the [developer guide](developer-guide.md) | |
+
+Channel names, units, and ranges of the mock vehicles are at the top of each vehicle in
+[`Mock_vehicles.cpp`](../src/simulation/Mock_vehicles.cpp). Inputs of vehicles, sensors, and controllers
+must all be connected; outputs may be left out. An input outside its range is treated as invalid, and
+an output outside its range is a component fault.
+
+The only communication channel type is `loopback`, which returns what was sent.
+In a vehicle file, sensors and actuators are descriptive only: they appear in the snapshot, and nothing
+connects them to components.
+
+## Properties
+
+| Attribute | Meaning |
+|---|---|
+| `path` | Lowercase words separated by `/`, for example `/sensors/imu/status` |
+| `type` | `bool`, `int32`, `uint32`, `int64`, `float64`, or `text` (up to 63 characters) |
+| `unit` | An SI unit from the list below. If absent, `1` (no unit) |
+| `default` | Value at the start and after a reset |
+| `min`, `max` | A write outside them is rejected, and the property becomes invalid |
+| `access` | `output` (the default: one component writes it), `constant`, or `external` (the application writes it) |
+
+A reader gets the value with a quality: `never-written`, `valid`, `stale` (older than the reader's
+`max-age-ms`), or `invalid`. An invalid property keeps its last good value. A value whose time lies in the
+future is invalid, because its source has a wrong clock.
+
+Properties that the framework provides:
+
+| Path | Type | Content |
+|---|---|---|
+| `/simulation/time` | float64, s | Time since the start |
+| `/simulation/tick` | int64 | Number of the current tick |
+| `/simulation/status` | uint32 | `System_state`, numbered as in [logging.md](logging.md) |
+| `/diagnostics/error-count` | int64 | Events of severity error or fatal so far |
+| `/components/<id>/status` | uint32 | 0 created, 1 configured, 2 initialized, 3 enabled, 4 faulted, 5 shut down |
 
 ## Units
 

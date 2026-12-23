@@ -17,6 +17,13 @@ ALLOWED = {
     "interfaces": {"core", "diagnostics", "properties", "hal"},
     "configuration": {"core", "diagnostics", "properties", "interfaces"},
     "configuration_xml": {"core", "diagnostics", "properties", "configuration", "hal"},
+    "components": {"core", "diagnostics", "properties", "interfaces", "configuration", "hal"},
+    "logging": {"core", "diagnostics", "properties", "hal"},
+    "simulation": {"core", "properties", "interfaces", "configuration", "components", "hal"},
+    "demo": {"core", "properties", "interfaces", "components", "hal"},
+    "scheduler": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "hal"},
+    "runtime": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "scheduler",
+                "hal", "logging"},
     "desktop": {"core", "diagnostics", "properties", "hal"},
 }
 # Third-party headers may appear only in these libraries.
@@ -26,6 +33,8 @@ FORBIDDEN = {
     r"\bcontinue\s*;": "'continue' is not allowed (AV Rule 190)",
     r"\bgoto\b": "'goto' is not allowed (AV Rule 189)",
     r"\bunion\b": "unions are not allowed (AV Rule 153)",
+    r",\s*\.\.\.\s*\)": "no comma folds or variadic arguments (AV Rules 108, 168)",
+    r"\b(?:int|short|long|double|unsigned)\b(?!\s*;)": "use fixed-width types (AV Rule 209)",
     r"\bdynamic_cast\b": "dynamic_cast is not allowed (AV Rule 178)",
     r"#\s*pragma\b": "#pragma is not allowed (AV Rule 26)",
     r'#\s*include\s*"': "use <...> for includes (AV Rule 33)",

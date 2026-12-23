@@ -1,0 +1,16 @@
+<components schema-version="1.0">
+  <component id="recording" type="replay.drive" rate-hz="50">
+    <output port="measured-north" property="/measured/north"/>
+    <output port="measured-east" property="/measured/east"/>
+    <output port="measured-heading" property="/measured/heading"/>
+    <output port="measured-speed" property="/measured/speed"/>
+  </component>
+  <component id="controller" type="mock.rover-controller" rate-hz="10">
+    <input port="north" property="/measured/north" max-age-ms="200"/>
+    <input port="east" property="/measured/east" max-age-ms="200"/>
+    <input port="heading" property="/measured/heading" max-age-ms="200"/>
+    <input port="speed" property="/measured/speed" max-age-ms="200"/>
+    <output port="speed" property="/demand/speed"/>
+    <output port="turn-rate" property="/demand/turn-rate"/>
+  </component>
+</components>

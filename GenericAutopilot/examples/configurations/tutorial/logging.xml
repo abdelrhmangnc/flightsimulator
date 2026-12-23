@@ -1,0 +1,5 @@
+<logging schema-version="1.0" output-directory="log/tutorial">
+  <record property="/cart/throttle" rate-hz="10"/>
+  <record property="/cart/position" rate-hz="10"/>
+  <record property="/switch/is-on" rate-hz="50"/>
+</logging>

@@ -1,6 +1,8 @@
 // Table of supported units. To support another unit, add a row.
 #include <GAF/core/Unit.h>
 
+#include <algorithm>
+
 namespace GAF
 {
 namespace
@@ -73,6 +75,14 @@ bool is_si(const Unit& unit) noexcept
     const bool unit_scale{!(unit.scale < 1.0) && !(unit.scale > 1.0)};
     const bool zero_offset{!(unit.offset < 0.0) && !(unit.offset > 0.0)};
     return unit_scale && zero_offset;
+}
+
+Unit si_unit_for(const Unit& unit) noexcept
+{
+    // The table has an SI entry for every dimension in it.
+    const auto found = std::find_if(unit_table.begin(), unit_table.end(), [&unit](const Unit& entry)
+                                    { return is_si(entry) && is_same_dimension(entry, unit); });
+    return (found != unit_table.end()) ? *found : unit;
 }
 
 float64 to_si(const Unit& unit, const float64 value) noexcept

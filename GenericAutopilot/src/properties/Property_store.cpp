@@ -1,5 +1,4 @@
 // Property storage and ports.
-// Deviation DEV-12 (AV Rule 168): a fold expression over the comma operator visits each slot vector.
 #include <GAF/core/Assertion.h>
 #include <GAF/diagnostics/Event_recorder.h>
 #include <GAF/properties/Property_store.h>
@@ -17,7 +16,75 @@ float64 as_event_value(const Property_value& value) noexcept
     return (number != nullptr) ? *number : 0.0;
 }
 
+// Constants, external settings, and their readers have a usable value from the start. Outputs do not
+// exist until they are written.
+Quality initial_quality(const Access access) noexcept
+{
+    const bool has_value{(access == Access::constant) || (access == Access::external_write)};
+    return has_value ? Quality::valid : Quality::never_written;
+}
+
+// Calls the action with the slot vector of every property type.
+template <typename Slot_vectors, typename Action>
+void for_each_type(Slot_vectors& slots, const Action& action) noexcept
+{
+    static_assert(std::tuple_size_v<Slot_vectors> == 6U, "add a call below for each new property type");
+    action(std::get<std::vector<Property_slot<bool>>>(slots));
+    action(std::get<std::vector<Property_slot<std::int32_t>>>(slots));
+    action(std::get<std::vector<Property_slot<std::uint32_t>>>(slots));
+    action(std::get<std::vector<Property_slot<std::int64_t>>>(slots));
+    action(std::get<std::vector<Property_slot<float64>>>(slots));
+    action(std::get<std::vector<Property_slot<Text>>>(slots));
+}
+
 } // namespace
+
+std::string_view to_text(const Quality quality) noexcept
+{
+    std::string_view text{"unknown"};
+    switch (quality)
+    {
+    case Quality::never_written:
+        text = "never-written";
+        break;
+    case Quality::valid:
+        text = "valid";
+        break;
+    case Quality::stale:
+        text = "stale";
+        break;
+    case Quality::invalid:
+        text = "invalid";
+        break;
+    }
+    return text;
+}
+
+Quality quality_for_reader(const Quality quality,
+                           const Time_point time,
+                           const Access access,
+                           const Duration max_age,
+                           const Time_point now) noexcept
+{
+    Quality result{quality};
+    if ((access != Access::constant) && (quality == Quality::valid))
+    {
+        const Duration age{now - time};
+        if (age.ns() < 0)
+        {
+            result = Quality::invalid;
+        }
+        else if ((max_age.ns() > 0) && (age.ns() > max_age.ns()))
+        {
+            result = Quality::stale;
+        }
+        else
+        {
+            // Recent enough for this reader.
+        }
+    }
+    return result;
+}
 
 template <typename T>
 Sample<T> Input_port<T>::read(const Time_point now) const noexcept
@@ -27,11 +94,7 @@ Sample<T> Input_port<T>::read(const Time_point now) const noexcept
     if (slot_ != nullptr)
     {
         sample = delayed_ ? slot_->latched : slot_->current;
-        const bool can_age{(slot_->access != Access::constant) && (max_age_.ns() > 0)};
-        if (can_age && (sample.quality == Quality::valid) && ((now - sample.time).ns() > max_age_.ns()))
-        {
-            sample.quality = Quality::stale;
-        }
+        sample.quality = quality_for_reader(sample.quality, sample.time, slot_->access, max_age_, now);
     }
     return sample;
 }
@@ -84,8 +147,7 @@ void Property_store::add_slot(const Property_definition& definition, const Prope
 {
     Property_slot<T> slot{};
     slot.current.value = std::get<T>(definition.default_value);
-    // Constants and external settings start with a usable value; outputs do not exist until written.
-    slot.current.quality = (definition.access == Access::owner_write) ? Quality::never_written : Quality::valid;
+    slot.current.quality = initial_quality(definition.access);
     slot.latched = slot.current;
     slot.minimum = definition.minimum;
     slot.maximum = definition.maximum;
@@ -182,7 +244,8 @@ Property_store::claim_output(const std::string_view path, const Unit& unit, cons
     {
         return Result<Output_port<T>>{slot.status().code()};
     }
-    if (slot.value()->access != Access::owner_write)
+    const Access required{(owner == framework_id) ? Access::framework_write : Access::owner_write};
+    if (slot.value()->access != required)
     {
         return Result<Output_port<T>>{Status_code::permission_denied};
     }
@@ -223,7 +286,39 @@ void Property_store::begin_tick(const Time_point now) noexcept
             }
         }
     };
-    std::apply([&latch](auto&... slots) { (latch(slots), ...); }, slots_);
+    for_each_type(slots_, latch);
+}
+
+void Property_store::invalidate_outputs(const Component_id owner) noexcept
+{
+    const auto invalidate = [owner](auto& slots)
+    {
+        for (auto& slot : slots)
+        {
+            if (slot.is_claimed && (slot.owner == owner))
+            {
+                slot.current.quality = Quality::invalid;
+            }
+        }
+    };
+    for_each_type(slots_, invalidate);
+}
+
+void Property_store::reset_values() noexcept
+{
+    external_write_count_ = 0U;
+    for (const Entry& target : entries_)
+    {
+        std::visit(
+            [this, &target](const auto& value)
+            {
+                using T = std::decay_t<decltype(value)>;
+                Property_slot<T>& slot{std::get<Slots<T>>(slots_)[target.slot]};
+                slot.current = Sample<T>{value, Time_point{}, initial_quality(target.definition.access)};
+                slot.latched = slot.current;
+            },
+            target.definition.default_value);
+    }
 }
 
 Status
@@ -306,6 +401,27 @@ Component_id Property_store::owner(const Property_id id) const noexcept
         std::visit([this, target, &result](const auto& value)
                    { result = std::get<Slots<std::decay_t<decltype(value)>>>(slots_)[target->slot].owner; },
                    target->definition.default_value);
+    }
+    return result;
+}
+
+Quality Property_store::input_quality(const Property_id id,
+                                      const Duration max_age,
+                                      const bool delayed,
+                                      const Time_point now) const noexcept
+{
+    Quality result{Quality::invalid};
+    const Entry* const target{entry(id)};
+    if (target != nullptr)
+    {
+        std::visit(
+            [this, target, max_age, delayed, now, &result](const auto& value)
+            {
+                const auto& slot = std::get<Slots<std::decay_t<decltype(value)>>>(slots_)[target->slot];
+                const auto& read = delayed ? slot.latched : slot.current;
+                result = quality_for_reader(read.quality, read.time, slot.access, max_age, now);
+            },
+            target->definition.default_value);
     }
     return result;
 }

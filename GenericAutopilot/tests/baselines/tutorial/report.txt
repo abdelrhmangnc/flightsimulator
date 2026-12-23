@@ -1,0 +1,12 @@
+ticks completed: 800
+end time (ns): 8000000000
+log records dropped: 0
+events dropped: 0
+
+events (timing events are in timing.csv):
+  state changed: 4
+
+components:
+  driver: executed 800 times, last health healthy, detail 0
+  cart: executed 800 times, last health healthy, detail 0
+  switch: executed 400 times, last health healthy, detail 0

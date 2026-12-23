@@ -3,8 +3,8 @@
 A vehicle-independent C++17 framework for building, configuring, and testing autopilot
 software components in simulation. For civilian robotics research and education.
 
-**Status: Phase 2 of 6.** The property system, configuration loading and validation, diagnostics, and
-math wrapper work and are tested. Components cannot run yet: the execution engine is Phase 3.
+**Status: all six planned phases are complete.** Simulated systems can be configured in XML, run, logged,
+and replayed. [The assessment](docs/assessment.md) says what works, what does not, and what was not tried.
 
 This is not flight-ready software. It contains no operational control algorithms and issues no
 physical actuator commands, and it makes no claim of compliance with, or certification to, any
@@ -12,10 +12,14 @@ standard.
 
 | Document | Read it for |
 |---|---|
+| [Developer guide](docs/developer-guide.md) | Adding a component, vehicle, controller, or sensor |
 | [Architecture](docs/architecture.md) | Structure, execution model, lifecycle, error handling, risks |
 | [Decisions](docs/decisions.md) | Each major choice, its alternatives, and its cost |
-| [Interfaces](docs/interfaces.md) | Public C++ API, implemented and proposed |
+| [Interfaces](docs/interfaces.md) | Public C++ API |
 | [Configuration reference](docs/configuration-reference.md) | XML files and rules |
+| [Component reference](docs/component-reference.md) | Ports and parameters of every component type |
+| [Logs and reports](docs/logging.md) | Files that a run writes, and replay |
+| [Verification](docs/verification.md) | What was checked, failure modes, and known gaps |
 | [Requirements](docs/requirements.md) | Requirements, assumptions, and traceability |
 | [Coding standard](docs/coding-standard.md) | Rules, enforcement, and JSF++ deviations |
 | [Implementation plan](docs/implementation-plan.md) | Phases 2 to 6 and their exit criteria |
@@ -30,3 +34,24 @@ On Ubuntu 24.04, with GCC 13 or Clang 18:
     ctest --preset gcc-release
 
 Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests only).
+
+## Try it
+
+    ./build/gcc-release/examples/gaf_run examples/configurations/rover.xml
+
+This runs one simulated minute in a fraction of a second and writes CSV files to `log/rover`.
+`--output <directory>` chooses another place.
+
+| Configuration | Shows |
+|---|---|
+| `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |
+| `signals-real-time.xml` | The same system paced by the real clock |
+| `rover.xml`, `multirotor.xml` | The same loop with two different mock vehicles. Only configuration differs |
+| `tutorial.xml` | The system built in the developer guide |
+| `replay.xml` | Recorded data in place of a vehicle, and what happens when it ends |
+
+The vehicles and controllers are mocks. The motion is simplified and the controllers are open loop.
+
+## License
+
+[MIT](LICENSE). It covers this directory only, not `../Eureka`.

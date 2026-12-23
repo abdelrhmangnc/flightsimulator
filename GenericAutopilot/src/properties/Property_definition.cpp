@@ -5,6 +5,7 @@
 #include <charconv>
 #include <cmath>
 #include <system_error>
+#include <type_traits>
 
 namespace GAF
 {
@@ -100,6 +101,31 @@ std::string_view view(const Text& text) noexcept
 {
     const auto end = std::find(text.begin(), text.end(), '\0');
     return std::string_view{text.data(), static_cast<std::size_t>(end - text.begin())};
+}
+
+std::string_view to_text(const Property_value& value, Value_buffer& buffer) noexcept
+{
+    return std::visit(
+        [&buffer](const auto& alternative) noexcept -> std::string_view
+        {
+            using T = std::decay_t<decltype(alternative)>;
+            if constexpr (std::is_same_v<T, bool>)
+            {
+                return alternative ? "true" : "false";
+            }
+            else if constexpr (std::is_same_v<T, Text>)
+            {
+                return view(alternative);
+            }
+            else
+            {
+                // Always fits: the longest float64 needs 24 characters.
+                const std::to_chars_result end{
+                    std::to_chars(buffer.data(), buffer.data() + buffer.size(), alternative)};
+                return std::string_view{buffer.data(), static_cast<std::size_t>(end.ptr - buffer.data())};
+            }
+        },
+        value);
 }
 
 Result<Property_value> parse_value(const Property_type type, const std::string_view text) noexcept

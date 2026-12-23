@@ -1,6 +1,7 @@
 // Semantic validation of a system description.
 #include <GAF/configuration/Configuration_validator.h>
 
+#include <limits>
 #include <map>
 #include <set>
 
@@ -41,12 +42,17 @@ class Validator
 {
 public:
     Validator(const System_description& system, const Component_catalog& catalog, Configuration_report& report)
-        : system_{system}, catalog_{catalog}, report_{report}
+        : system_{system}, catalog_{catalog}, report_{report}, framework_properties_{framework_properties(system)}
     {
+        for (const Property_definition& property : framework_properties_)
+        {
+            properties_.emplace(property.path, &property);
+        }
     }
 
     void run()
     {
+        check_settings();
         check_properties();
         collect_components();
         for (const Component_description& component : system_.components)
@@ -61,6 +67,36 @@ public:
     }
 
 private:
+    // The schemas check these limits too, but a description built in code has not passed a schema.
+    void check_settings()
+    {
+        constexpr std::int32_t largest_rate{1'000'000};
+        constexpr std::int32_t largest_capacity{16'777'216};
+        check_range("base rate", system_.base_rate_hz, 1, largest_rate);
+        check_range("event queue capacity", system_.diagnostics.event_queue_capacity, 1, largest_capacity);
+        check_range("external write capacity", system_.diagnostics.external_write_capacity, 1, largest_capacity);
+        check_range("log queue capacity", system_.logging.queue_capacity, 1, largest_capacity);
+        check_range("overrun limit", system_.diagnostics.max_deadline_overruns, 0,
+                    std::numeric_limits<std::int32_t>::max());
+        if (system_.simulation.duration.ns() < 0)
+        {
+            add(report_, Status_code::out_of_range, {}, "duration is negative");
+        }
+    }
+
+    void check_range(const std::string& name,
+                     const std::int32_t value,
+                     const std::int32_t minimum,
+                     const std::int32_t maximum)
+    {
+        if ((value < minimum) || (value > maximum))
+        {
+            add(report_, Status_code::out_of_range, {},
+                name + " of " + std::to_string(value) + " is not between " + std::to_string(minimum) + " and " +
+                    std::to_string(maximum));
+        }
+    }
+
     void check_properties()
     {
         for (const Property_declaration& property : system_.properties)
@@ -110,10 +146,10 @@ private:
                 add(report_, Status_code::out_of_range, component.where,
                     subject + " phase must be less than its period of " + std::to_string(divider) + " ticks");
             }
-            if (component.budget.ns() > tick_time(1, system_.base_rate_hz).ns())
+            if ((component.budget.ns() < 0) || (component.budget.ns() > tick_time(1, system_.base_rate_hz).ns()))
             {
                 add(report_, Status_code::out_of_range, component.where,
-                    subject + " time budget is longer than one base tick");
+                    subject + " time budget is negative or longer than one base tick");
             }
         }
         for (const Order_constraint& constraint : component.order)
@@ -159,6 +195,11 @@ private:
             {
                 add(report_, Status_code::already_exists, connection.where,
                     subject + quoted(connection.port) + " is connected twice");
+            }
+            if (connection.max_age.ns() < 0)
+            {
+                add(report_, Status_code::out_of_range, connection.where,
+                    subject + quoted(connection.port) + " has a negative maximum age");
             }
             const Port_descriptor* const port{find_by_name(ports, connection.port)};
             if (port == nullptr)
@@ -219,7 +260,7 @@ private:
         {
             add(report_, Status_code::permission_denied, output.where,
                 "component " + quoted(component.id) + " cannot write property " + quoted(output.property) +
-                    ", which is constant or set from outside");
+                    ", which is constant, set from outside, or written by the framework");
         }
     }
 
@@ -286,6 +327,7 @@ private:
     const System_description& system_;
     const Component_catalog& catalog_;
     Configuration_report& report_;
+    std::vector<Property_definition> framework_properties_;
     std::map<std::string, const Property_definition*, std::less<>> properties_{};
     std::set<std::string> component_ids_{};
     std::map<std::string, std::string> writers_{}; // property path to component id
@@ -394,6 +436,43 @@ Result<Parameter_set> resolve_parameters(const Component_description& component,
     }
     return (report.size() == issues_before) ? Result<Parameter_set>{std::move(parameters)}
                                             : Result<Parameter_set>{Status_code::invalid_configuration};
+}
+
+std::string component_status_path(const std::string& component_id)
+{
+    return "/components/" + component_id + "/status";
+}
+
+std::vector<Property_definition> framework_properties(const System_description& system)
+{
+    const auto define =
+        [](std::string path, const std::string_view unit, const Property_value& value, std::string description)
+    {
+        Property_definition definition{};
+        definition.path = std::move(path);
+        definition.type = type_of(value);
+        definition.unit = find_unit(unit).value();
+        definition.default_value = value;
+        definition.access = Access::framework_write;
+        definition.description = std::move(description);
+        return definition;
+    };
+    std::vector<Property_definition> properties{
+        define("/simulation/time", "s", 0.0, "time since the start of the run"),
+        define("/simulation/tick", "1", std::int64_t{0}, "base tick number"),
+        define("/simulation/status", "1", std::uint32_t{0U}, "System_state"),
+        define("/diagnostics/error-count", "1", std::int64_t{0}, "events of severity error or fatal"),
+    };
+    std::set<std::string> ids{};
+    for (const Component_description& component : system.components)
+    {
+        if (ids.insert(component.id).second)
+        {
+            properties.push_back(
+                define(component_status_path(component.id), "1", std::uint32_t{0U}, "Component_state"));
+        }
+    }
+    return properties;
 }
 
 Status validate(const System_description& system, const Component_catalog& catalog, Configuration_report& report)

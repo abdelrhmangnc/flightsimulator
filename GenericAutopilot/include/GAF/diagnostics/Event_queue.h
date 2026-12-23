@@ -27,6 +27,7 @@ public:
     std::size_t size() const noexcept;
     // Number of events recorded with this code, including dropped ones.
     std::int64_t count(Event_code code) const noexcept;
+    std::int64_t count(Severity severity) const noexcept;
     std::int64_t dropped() const noexcept;
 
 private:
@@ -36,6 +37,7 @@ private:
     std::int64_t next_sequence_{0};
     std::int64_t dropped_{0};
     std::array<std::int64_t, event_code_count> counts_{};
+    std::array<std::int64_t, severity_count> severity_counts_{};
 };
 
 } // namespace GAF

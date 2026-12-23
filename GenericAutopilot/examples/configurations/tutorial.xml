@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- The system built in docs/developer-guide.md. -->
+<system schema-version="1.0" name="tutorial" base-rate-hz="100">
+  <include category="properties" file="tutorial/properties.xml"/>
+  <include category="components" file="tutorial/components.xml"/>
+  <include category="logging" file="tutorial/logging.xml"/>
+  <include category="simulation" file="tutorial/simulation.xml"/>
+</system>

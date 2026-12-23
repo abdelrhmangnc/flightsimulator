@@ -3,6 +3,7 @@
 #include <GAF/core/Span.h>
 #include <GAF/core/Time.h>
 #include <GAF/core/Unit.h>
+#include <GAF/core/Unit_constants.h>
 
 #include <gtest/gtest.h>
 
@@ -135,4 +136,23 @@ TEST(Unit, UnknownSymbolIsReported)
     EXPECT_EQ(find_unit("furlong").status().code(), Status_code::not_found);
     EXPECT_EQ(find_unit("").status().code(), Status_code::not_found);
     EXPECT_EQ(find_unit("M").status().code(), Status_code::not_found);
+}
+
+TEST(Unit, ConstantsMatchTheTable)
+{
+    for (const Unit& unit :
+         {Units::one, Units::meter, Units::second, Units::radian, Units::meter_per_second, Units::radian_per_second})
+    {
+        ASSERT_TRUE(find_unit(unit.symbol).is_ok()) << unit.symbol;
+        EXPECT_TRUE(is_si(unit)) << unit.symbol;
+        EXPECT_TRUE(is_same_dimension(unit, find_unit(unit.symbol).value())) << unit.symbol;
+    }
+}
+
+TEST(Unit, FindsTheSiUnit)
+{
+    EXPECT_EQ(si_unit_for(find_unit("deg").value()).symbol, "rad");
+    EXPECT_EQ(si_unit_for(find_unit("rpm").value()).symbol, "rad/s");
+    EXPECT_EQ(si_unit_for(find_unit("km/h").value()).symbol, "m/s");
+    EXPECT_EQ(si_unit_for(find_unit("%").value()).symbol, "1");
 }

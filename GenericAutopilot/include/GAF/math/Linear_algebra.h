@@ -12,16 +12,16 @@
 namespace GAF::Math
 {
 
-template <int Rows, int Columns>
+template <std::int32_t Rows, std::int32_t Columns>
 using Matrix = Eigen::Matrix<float64, Rows, Columns>;
-template <int Rows>
+template <std::int32_t Rows>
 using Vector = Matrix<Rows, 1>;
 using Vector3 = Vector<3>;
 using Matrix3 = Matrix<3, 3>;
 
 // Solves a * x = b for a symmetric positive-definite matrix, reading only its lower triangle.
 // Fails with not_finite for bad input, and invalid_argument if a is not positive definite.
-template <int N>
+template <std::int32_t N>
 Result<Vector<N>> solve_positive_definite(const Matrix<N, N>& a, const Vector<N>& b) noexcept
 {
     static_assert(N > 0, "only fixed-size matrices are supported");

@@ -1,0 +1,32 @@
+<components schema-version="1.0">
+  <component id="generator" type="demo.signal-generator" rate-hz="100">
+    <parameter name="shape" value="square"/>
+    <parameter name="period" value="1500" unit="ms"/>
+    <output port="signal" property="/signal/clean"/>
+  </component>
+  <!-- Stops writing for one second, so the filter's input becomes stale and then recovers. -->
+  <component id="interruption" type="demo.fault-injector" rate-hz="100">
+    <parameter name="fault" value="silence"/>
+    <parameter name="start" value="2" unit="s"/>
+    <parameter name="duration" value="1" unit="s"/>
+    <input port="signal" property="/signal/clean"/>
+    <output port="signal" property="/signal/received"/>
+  </component>
+  <component id="filter" type="demo.low-pass" rate-hz="50" on-fault="isolate-component">
+    <parameter name="time-constant" value="100" unit="ms"/>
+    <input port="signal" property="/signal/received" max-age-ms="50"/>
+    <output port="smooth" property="/signal/smooth"/>
+  </component>
+  <component id="counter" type="demo.counter" rate-hz="10">
+    <output port="count" property="/message/sent"/>
+  </component>
+  <component id="sender" type="demo.sender" rate-hz="10">
+    <parameter name="channel" value="link"/>
+    <input port="count" property="/message/sent"/>
+  </component>
+  <component id="receiver" type="demo.receiver" rate-hz="10">
+    <parameter name="channel" value="link"/>
+    <output port="count" property="/message/received"/>
+    <after ref="sender"/>
+  </component>
+</components>

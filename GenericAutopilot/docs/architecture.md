@@ -1,6 +1,7 @@
 # Architecture
 
-Status: **accepted 2026-12-22**. Phase 2 is implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. All phases are
+implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
@@ -25,23 +26,19 @@ flowchart TD
     app --> xml[configuration_xml]
     runtime --> scheduler
     runtime --> logging
-    runtime --> configuration
     scheduler --> components
-    components --> interfaces
+    components --> configuration
     configuration --> interfaces
     xml --> configuration
     xml -.-> libxml2[(libxml2, private)]
-    demo --> interfaces
-    demo --> math
-    sim --> math
+    demo --> components
     math --> core
     math -.-> mathlibs[(Eigen, ERFA)]
-    sim --> interfaces
-    sim --> hal
+    sim --> components
     desktop --> hal
     logging --> hal
     scheduler --> hal
-    interfaces --> properties
+    components --> hal
     interfaces --> hal
     hal --> properties
     properties --> diagnostics
@@ -59,8 +56,9 @@ flowchart TD
 | `configuration_xml` | Parsing and XSD validation | Be linked by anything except applications and tests |
 | `components` | Registry, lifecycle state, fault policy, host components | Decide execution order |
 | `scheduler` | Building and executing the plan, timing | Know concrete component types |
-| `logging` | Recording selected data, CSV, reports, snapshots | Write files during component execution |
-| `runtime` | `System` facade, system lifecycle | Name a concrete component, vehicle, or platform |
+| `logging` | Recording properties and events as CSV | Write files during component execution |
+| `runtime` | `System` facade, system lifecycle, end-of-run reports | Name a concrete component, vehicle, or platform |
+| `demo` | Example components, unrelated to flight | Be depended on by framework code |
 | `math` | Vectors, matrices, attitude, and Earth geometry over Eigen and ERFA (D14) | Be used by framework targets |
 | `simulation`, desktop HAL | Mock and desktop implementations | Be depended on by framework code |
 
@@ -188,6 +186,18 @@ degraded, failed) is reported separately from lifecycle state.
   readable by components, and is logged to a separate file. Simulated runs can therefore be
   compared byte for byte.
 
+### Behavior worth knowing
+
+- An error during `initialize` always stops the system, whatever the component's fault policy. The
+  policy applies from `start` onward.
+- After an unrecoverable fault, `System` shuts the components down itself, in reverse order.
+- An isolated component stays off until the system is paused and reset.
+- `reset` restores every initial value, and a simulated run then repeats exactly.
+- `max-deadline-overruns` is the one setting that lets timing affect a simulated run, because it stops
+  it. Leave it unset for reproducible simulation.
+- The framework publishes `/simulation/time`, `/simulation/tick`, `/simulation/status`,
+  `/diagnostics/error-count`, and `/components/<id>/status`. It publishes no timing measurements.
+
 ## 6. Property system
 
 - Paths are absolute and lowercase, for example `/sensors/imu/status`.
@@ -249,9 +259,9 @@ put a moving vehicle into a safe state, which would need a separate design.
 
 ## 9. Logging
 
-At the end of a tick, selected properties are copied into a preallocated queue. The queue is then
+File formats are in [logging.md](logging.md). At the end of a tick, selected properties are copied into a preallocated queue. The queue is then
 drained to CSV on the same thread, after all components have run. File writes can still make a tick
-late in wall-clock mode. That cost is measured separately, and moving the drain to another thread
+late in wall-clock mode, which is recorded as slip. Moving the drain to another thread
 needs no component change. Each run also writes a snapshot containing the resolved configuration,
 the execution order, and hashes of the input files.
 
@@ -292,7 +302,6 @@ Throwaway experiments on Ubuntu 24.04 with GCC 13.3, Clang 18, and libxml2 2.9.1
 | Do they agree on rotations? | Only after a transpose, hence the convention rule in D14 |
 
 The development container also needed `libxml2-dev`, `libgtest-dev`, `libeigen3-dev`, `liberfa-dev`, and `libclang-rt-18-dev`.
-`cppcheck` is available as a package but not installed.
 
 ## 13. Extension points
 

@@ -84,6 +84,12 @@ Status check_descriptor(const Component_descriptor& descriptor) noexcept
     return Status{};
 }
 
+template <typename Descriptor>
+Span<const Descriptor> view_of(const std::vector<Descriptor>& descriptors) noexcept
+{
+    return Span<const Descriptor>{descriptors.data(), descriptors.size()};
+}
+
 } // namespace
 
 Status Component_catalog::add(const Component_descriptor& descriptor)
@@ -93,24 +99,34 @@ Status Component_catalog::add(const Component_descriptor& descriptor)
     {
         return status;
     }
-    if (find(descriptor.type_name) != nullptr)
+    const auto [entry, is_new] = entries_.try_emplace(std::string{descriptor.type_name});
+    if (!is_new)
     {
         return Status{Status_code::already_exists};
     }
-    descriptors_.push_back(descriptor);
+    Entry& stored{entry->second};
+    stored.parameters.assign(descriptor.parameters.begin(), descriptor.parameters.end());
+    stored.inputs.assign(descriptor.inputs.begin(), descriptor.inputs.end());
+    stored.outputs.assign(descriptor.outputs.begin(), descriptor.outputs.end());
+    stored.descriptor = {entry->first, view_of(stored.parameters), view_of(stored.inputs), view_of(stored.outputs)};
     return Status{};
 }
 
 const Component_descriptor* Component_catalog::find(const std::string_view type_name) const noexcept
 {
-    for (const Component_descriptor& descriptor : descriptors_)
+    const auto found = entries_.find(type_name);
+    return (found != entries_.end()) ? &found->second.descriptor : nullptr;
+}
+
+std::vector<std::string> Component_catalog::type_names() const
+{
+    std::vector<std::string> names{};
+    names.reserve(entries_.size());
+    for (const auto& entry : entries_)
     {
-        if (descriptor.type_name == type_name)
-        {
-            return &descriptor;
-        }
+        names.push_back(entry.first);
     }
-    return nullptr;
+    return names;
 }
 
 } // namespace GAF

@@ -1,6 +1,7 @@
 // Translates validated XML elements into a System_description.
 #include <XML_document.h>
 
+#include <GAF/configuration/Configuration_snapshot.h>
 #include <GAF/configuration_xml/Configuration_loader.h>
 
 #include <algorithm>
@@ -32,11 +33,33 @@ struct Parameter_set_use
     Source_location where{};
 };
 
+// Passes reads through and remembers what was read.
+class Remembering_file_system final : public HAL::File_system
+{
+public:
+    explicit Remembering_file_system(HAL::File_system& files) : files_{files}
+    {
+    }
+    Result<std::string> read_all(const std::string& path) override
+    {
+        Result<std::string> content{files_.read_all(path)};
+        if (content.is_ok())
+        {
+            input_files.push_back(describe_file(path, content.value()));
+        }
+        return content;
+    }
+    std::vector<Input_file> input_files{};
+
+private:
+    HAL::File_system& files_;
+};
+
 class Loader
 {
 public:
     Loader(HAL::File_system& files, const std::string& schema_directory, Configuration_report& report)
-        : files_{files}, schema_directory_{schema_directory}, report_{report}
+        : files_{files}, configuration_files_{files}, schema_directory_{schema_directory}, report_{report}
     {
     }
 
@@ -56,6 +79,7 @@ public:
             }
             apply_parameter_sets();
         }
+        system_.input_files = std::move(configuration_files_.input_files);
         return std::move(system_);
     }
 
@@ -76,9 +100,14 @@ private:
             schema =
                 schemas_.emplace(schema_name, XML::Schema::load(files_, schema_directory_, schema_name, report_)).first;
         }
-        XML::Document document{XML::parse_file(files_, path, report_)};
+        XML::Document document{XML::parse_file(configuration_files_, path, report_)};
         const std::optional<XML::Schema>& rules{schema->second};
-        if (!rules.has_value() || (document == nullptr) || !rules->validate(*document, path, report_))
+        bool is_valid{false};
+        if (rules.has_value() && (document != nullptr))
+        {
+            is_valid = rules->validate(*document, path, report_);
+        }
+        if (!is_valid)
         {
             document.reset();
         }
@@ -305,9 +334,7 @@ private:
                 channel.name = child.text("name");
                 channel.minimum = to_si(given, optional_real(child, "min").value_or(0.0));
                 channel.maximum = to_si(given, optional_real(child, "max").value_or(0.0));
-                channel.unit = given;
-                channel.unit.scale = 1.0;
-                channel.unit.offset = 0.0;
+                channel.unit = si_unit_for(given);
                 device.channels.push_back(std::move(channel));
             }
             devices.push_back(std::move(device));
@@ -437,7 +464,8 @@ private:
         report_.push_back({code, element.where(), std::move(message)});
     }
 
-    HAL::File_system& files_;
+    HAL::File_system& files_; // for schemas
+    Remembering_file_system configuration_files_;
     const std::string& schema_directory_;
     Configuration_report& report_;
     System_description system_{};

@@ -1,0 +1,8 @@
+<!-- Metadata only: nothing commands these actuators. -->
+<vehicle schema-version="1.0" id="multirotor-1" type="multirotor">
+  <sensor id="altimeter" type="mock.sensor"><channel name="height" unit="m" min="0" max="500"/></sensor>
+  <actuator id="rotor-1" type="mock.actuator"><channel name="speed" unit="rpm" min="0" max="9000"/></actuator>
+  <actuator id="rotor-2" type="mock.actuator"><channel name="speed" unit="rpm" min="0" max="9000"/></actuator>
+  <actuator id="rotor-3" type="mock.actuator"><channel name="speed" unit="rpm" min="0" max="9000"/></actuator>
+  <actuator id="rotor-4" type="mock.actuator"><channel name="speed" unit="rpm" min="0" max="9000"/></actuator>
+</vehicle>

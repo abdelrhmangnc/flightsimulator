@@ -98,7 +98,12 @@ bool expand_include(xmlDoc& schema, xmlNode& include, const xmlDoc& included)
     for (xmlNode* child{included_root->children}; child != nullptr; child = child->next)
     {
         xmlNode* const copy{xmlDocCopyNode(child, &schema, 1)};
-        if ((copy == nullptr) || (xmlAddPrevSibling(&include, copy) == nullptr))
+        if (copy == nullptr)
+        {
+            return false;
+        }
+        const xmlNode* const added{xmlAddPrevSibling(&include, copy)};
+        if (added == nullptr)
         {
             xmlFreeNode(copy);
             return false;
@@ -138,8 +143,14 @@ bool expand_includes(HAL::File_system& files,
         }
         node = next;
     }
-    static_cast<void>(xmlReconciliateNs(&schema, root));
-    return true;
+    // Without this, copied nodes would refer to namespaces of the document they came from.
+    const bool is_consistent{xmlReconciliateNs(&schema, root) >= 0};
+    if (!is_consistent)
+    {
+        report.push_back(
+            {Status_code::invalid_configuration, {path, 0}, "cannot resolve the namespaces of the schema"});
+    }
+    return is_consistent;
 }
 
 } // namespace
@@ -172,9 +183,10 @@ Document parse_file(HAL::File_system& files, const std::string& path, Configurat
     }
     const std::unique_ptr<xmlParserCtxt, Parser_deleter> parser{xmlNewParserCtxt()};
     GAF_ASSERT(parser != nullptr);
-    constexpr int options{XML_PARSE_NONET | XML_PARSE_BIG_LINES | XML_PARSE_NOERROR | XML_PARSE_NOWARNING};
-    Document document{xmlCtxtReadMemory(parser.get(), content.value().data(), static_cast<int>(content.value().size()),
-                                        path.c_str(), nullptr, options)};
+    constexpr std::int32_t options{XML_PARSE_NONET | XML_PARSE_BIG_LINES | XML_PARSE_NOERROR | XML_PARSE_NOWARNING};
+    Document document{xmlCtxtReadMemory(parser.get(), content.value().data(),
+                                        static_cast<std::int32_t>(content.value().size()), path.c_str(), nullptr,
+                                        options)};
     if (document == nullptr)
     {
         const xmlError* const error{xmlCtxtGetLastError(parser.get())};
@@ -185,6 +197,10 @@ Document parse_file(HAL::File_system& files, const std::string& path, Configurat
     {
         report.push_back({Status_code::permission_denied, {path, 0}, "a DTD (DOCTYPE) is not allowed"});
         document.reset();
+    }
+    else
+    {
+        // The document is well formed and has no DTD.
     }
     return document;
 }
@@ -197,7 +213,12 @@ std::optional<Schema> Schema::load(HAL::File_system& files,
     const std::string path{directory + "/" + name + ".xsd"};
     Schema schema{};
     schema.source_ = parse_file(files, path, report);
-    if ((schema.source_ == nullptr) || !expand_includes(files, directory, *schema.source_, path, report))
+    if (schema.source_ == nullptr)
+    {
+        return std::nullopt;
+    }
+    const bool expanded{expand_includes(files, directory, *schema.source_, path, report)};
+    if (!expanded)
     {
         return std::nullopt;
     }

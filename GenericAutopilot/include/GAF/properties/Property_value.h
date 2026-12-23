@@ -49,6 +49,12 @@ std::string_view to_text(Property_type type) noexcept;
 Result<Text> make_text(std::string_view text) noexcept;
 std::string_view view(const Text& text) noexcept;
 
+// Room for any value as text.
+using Value_buffer = std::array<char, 32>;
+// Shortest text that parse_value() turns back into the same value. Refers to the buffer, or to the
+// value itself if that is text.
+std::string_view to_text(const Property_value& value, Value_buffer& buffer) noexcept;
+
 // Converts configuration text. Rejects trailing characters, overflow, NaN, and infinity.
 Result<Property_value> parse_value(Property_type type, std::string_view text) noexcept;
 

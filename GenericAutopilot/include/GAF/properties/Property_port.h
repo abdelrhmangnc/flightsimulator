@@ -19,6 +19,9 @@ enum class Quality : std::uint8_t
     invalid // the last write was rejected, or the producer invalidated it
 };
 
+// Name used in logs, such as "never-written".
+std::string_view to_text(Quality quality) noexcept;
+
 template <typename T>
 struct Sample
 {
@@ -42,6 +45,10 @@ struct Property_slot
     bool is_latched{false};
     Event_recorder* events{nullptr};
 };
+
+// Quality as seen by a reader that accepts values up to max_age old. Zero disables the check.
+// A value from the future is invalid: its source has a wrong clock, so its age cannot be judged.
+Quality quality_for_reader(Quality quality, Time_point time, Access access, Duration max_age, Time_point now) noexcept;
 
 template <typename T>
 class Input_port

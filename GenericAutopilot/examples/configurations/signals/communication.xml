@@ -1,0 +1,3 @@
+<communication schema-version="1.0">
+  <channel id="link" type="loopback" capacity-bytes="64"/>
+</communication>

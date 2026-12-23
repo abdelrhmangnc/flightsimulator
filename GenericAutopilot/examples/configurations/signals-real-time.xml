@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- The same system as signals.xml, but paced by the real clock. -->
+<system schema-version="1.0" name="signals-real-time" base-rate-hz="100">
+  <include category="properties" file="signals/properties.xml"/>
+  <include category="components" file="signals/components.xml"/>
+  <include category="communication" file="signals/communication.xml"/>
+  <include category="logging" file="signals/logging.xml"/>
+  <include category="simulation" file="shared/real-time.xml"/>
+</system>

@@ -19,6 +19,13 @@ public:
         values_.insert_or_assign(name, value);
     }
 
+    // Null if there is no such parameter.
+    const Property_value* find(const std::string_view name) const noexcept
+    {
+        const auto found = values_.find(name);
+        return (found != values_.end()) ? &found->second : nullptr;
+    }
+
     // Fails with not_found, or with type_mismatch if T is not the declared type.
     template <typename T>
     Result<T> get(const std::string_view name) const

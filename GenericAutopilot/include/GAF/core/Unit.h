@@ -31,6 +31,9 @@ bool is_same_dimension(const Unit& a, const Unit& b) noexcept;
 // True when values in this unit are already SI values.
 bool is_si(const Unit& unit) noexcept;
 
+// The SI unit of the same dimension: "rad" for "deg".
+Unit si_unit_for(const Unit& unit) noexcept;
+
 float64 to_si(const Unit& unit, float64 value) noexcept;
 
 } // namespace GAF
