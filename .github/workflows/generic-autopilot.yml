@@ -24,6 +24,10 @@ jobs:
       - run: ctest --preset ${{ matrix.preset }}
   windows:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [gcc-release, jsbsim]
     defaults:
       run:
         shell: msys2 {0}
@@ -38,9 +42,9 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-libxml2 mingw-w64-ucrt-x86_64-eigen3 mingw-w64-ucrt-x86_64-gtest
             mingw-w64-ucrt-x86_64-python
-      - run: cmake --preset gcc-release
-      - run: cmake --build --preset gcc-release -- -k 0
-      - run: ctest --preset gcc-release
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }}
+      - run: ctest --preset ${{ matrix.preset }}
   lint:
     runs-on: ubuntu-24.04
     steps:

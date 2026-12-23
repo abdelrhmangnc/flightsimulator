@@ -2,7 +2,7 @@
 
 Status: **accepted 2026-12-22**. All phases are
 implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D17), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D18), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 

@@ -1,6 +1,6 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 to D17 were accepted on 2026-12-23. Later changes add a
+D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 to D17 were accepted on 2026-12-23. D18 awaits review. Later changes add a
 new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -154,3 +154,15 @@ core does not depend on it.
   with conversions between them, as in ROS, is more than a startup check needs.
 - **Cost:** a frame says how axes point, not where the origin is or at which moment. A path through a port that
   accepts any frame is checked only on each side. Parameters and recordings do not state frames.
+
+## D18. Windows through MSYS2, with ERFA built from source
+
+- **Decision (2026-12-23):** Windows is supported with GCC from MSYS2 (UCRT64), and tested on every push. The owner
+  asked for a Windows build; the details below have not been individually reviewed.
+- **Why MSYS2:** it has the same compiler and nearly all dependencies as packages, so the build files, warnings,
+  and presets stay the same. The programs are native.
+- **Exception to D13:** ERFA is not installed there. With `GAF_DOWNLOAD_ERFA`, the default on Windows, CMake builds
+  the same version 2.0.1 from the source in its Python package, with a pinned SHA-256, as for JSBSim (D15).
+- **Alternatives:** Visual Studio would need its own set of warnings and options and a way to get the libraries.
+  WSL runs the Linux build unchanged, but is not a Windows program.
+- **Cost:** MSYS2 always provides the newest compiler and libraries, so its CI job can fail without a change here.

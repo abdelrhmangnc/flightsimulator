@@ -34,6 +34,20 @@ On Ubuntu 24.04, with GCC 13 or Clang 18:
     cmake --build --preset gcc-release
     ctest --preset gcc-release
 
+On Windows, install [MSYS2](https://www.msys2.org). Then open **MSYS2 UCRT64** from the Start menu, not another
+MSYS2 window, and run:
+
+    pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,libxml2,eigen3,gtest,python}
+    git clone https://github.com/abdelrhmangnc/flightsimulator
+    cd flightsimulator/GenericAutopilot
+    cmake --preset gcc-release
+    cmake --build --preset gcc-release
+    ctest --preset gcc-release
+
+The first `cmake` command also downloads the source of ERFA. The result is an ordinary Windows program,
+`gaf_run.exe`. It needs DLLs of MSYS2, so start it from the same window, or add `C:\msys64\ucrt64\bin` to your
+`PATH`. Visual Studio's compiler is not supported.
+
 Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests only).
 
 ## Try it

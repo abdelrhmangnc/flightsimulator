@@ -42,7 +42,7 @@ approved on 2026-12-22. DEV-12 was withdrawn: the code now meets Rule 168. DEV-1
 found in the audit below and describe existing code. They were accepted on 2026-12-23, when the owner
 asked for the work to be completed without waiting for approvals; the owner did not comment on them
 individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and were
-approved on 2026-12-23.
+approved on 2026-12-23. DEV-18 came with the Windows build and has not been reviewed yet.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ approved on 2026-12-23.
 | DEV-15 | 133 | will | The introductory comment omits the file name and legal statement | The file name repeats what is visible. The MIT license in `LICENSE` covers every file |
 | DEV-16 | 208 | shall | `src/jsbsim` is compiled with exceptions and catches them | JSBSim throws. Every call to it is wrapped, so no exception leaves the adapter |
 | DEV-17 | 206 | shall | The JSBSim airplane allocates memory while running | JSBSim does so internally. Optional simulation target only |
+| DEV-18 | 26 | shall | Conditional compilation in `tests/support/Allocation_counter.cpp` | Windows has no `std::aligned_alloc`; test code only |
 
 AV Rule 16 restricts the libraries usable in safety-critical code. None of libxml2, Eigen, ERFA, or the desktop
 standard library is claimed to meet it, which is one reason this framework is not suitable for such use.

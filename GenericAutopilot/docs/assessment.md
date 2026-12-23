@@ -1,7 +1,8 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane for vector and attitude properties and their frames, and for the boat.
+JSBSim airplane for vector and attitude properties and their frames, for the boat, and for the
+Windows build.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real
@@ -16,7 +17,7 @@ vehicle, and nothing here claims otherwise.
 | Modular and replaceable parts | Yes. Layer rules are checked on every push |
 | Deterministic | Yes in simulation: repeated runs are byte-identical. In real-time mode, timing depends on the desktop system |
 | Failures are not hidden | Yes for the failures listed in [verification.md](verification.md), which also names four that nothing detects |
-| JSF++ and MISRA ideas | Applied and audited against JSF++, with 16 documented deviations. No formal compliance |
+| JSF++ and MISRA ideas | Applied and audited against JSF++, with 17 documented deviations. No formal compliance |
 | No operational control | Yes. Controllers are open-loop mocks, and actuators have no command interface |
 
 [requirements.md](requirements.md) gives the evidence for each requirement.
@@ -32,7 +33,7 @@ vehicle, and nothing here claims otherwise.
 - **Vehicle files describe sensors and actuators, but nothing links them to components.**
 - **Loopback is the only communication channel.** There are no serial or network channels.
 - **Log files are written by the main thread**, so a slow disk can delay a real-time run.
-- **Linux on x86-64 only** has been tried.
+- **Linux and Windows on x86-64 only** have been tried, Windows only with GCC from MSYS2.
 
 ## If the work continues
 
@@ -47,5 +48,6 @@ and independent review would be needed. That would be a different project.
 
 ## Open for the owner
 
+- **D18 and DEV-18** came with the Windows build and have not been individually reviewed.
 - **DEV-13 to DEV-15** were accepted without individual comment. They concern naming, line layout, and file
   headers, and can be revisited in [coding-standard.md](coding-standard.md).

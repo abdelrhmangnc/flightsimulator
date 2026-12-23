@@ -160,7 +160,7 @@ baseline, **A** automated build or analysis check, **R** review.
 
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
-| BLD-1 | Target-based CMake; GCC and Clang on Linux | 2 | A |
+| BLD-1 | Target-based CMake; GCC and Clang on Linux, GCC on Windows | 2 | A |
 | BLD-2 | Static analysis, sanitizers, formatting, automated tests | 2 | A |
 | BLD-3 | Few dependencies, each justified | 1 | R |
 | DOC-1 | Documentation set, diagrams, decision record, and `CLAUDE.md` | 1 to 6 | R |
