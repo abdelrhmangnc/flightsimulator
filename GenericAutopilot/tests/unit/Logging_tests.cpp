@@ -132,9 +132,15 @@ TEST_F(Run_log_test, DoesNotAllocateWhileRunning)
 
 TEST(ValueText, RoundTrips)
 {
-    const Property_value values[]{
-        true,  std::int32_t{-5}, std::uint32_t{4294967295U}, std::int64_t{INT64_MIN}, 0.1, -1.7976931348623157e308,
-        5e-324};
+    const Property_value values[]{true,
+                                  std::int32_t{-5},
+                                  std::uint32_t{4294967295U},
+                                  std::int64_t{INT64_MIN},
+                                  0.1,
+                                  -1.7976931348623157e308,
+                                  5e-324,
+                                  Vector3_value{0.1, -1.7976931348623157e308, 5e-324},
+                                  Attitude_value{-1.2345678901234567e-300, -0.6, -0.8, -1.2345678901234567e-300}};
     for (const Property_value& value : values)
     {
         Value_buffer buffer{};

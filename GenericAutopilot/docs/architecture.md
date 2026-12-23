@@ -2,7 +2,7 @@
 
 Status: **accepted 2026-12-22**. All phases are
 implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D15), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D16), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 
@@ -33,6 +33,7 @@ flowchart TD
     xml --> configuration
     xml -.-> libxml2[(libxml2, private)]
     demo --> components
+    demo --> math
     math --> core
     math -.-> mathlibs[(Eigen, ERFA)]
     sim --> components
@@ -206,8 +207,9 @@ degraded, failed) is reported separately from lifecycle state.
 ## 6. Property system
 
 - Paths are absolute and lowercase, for example `/sensors/imu/status`.
-- Types are `bool`, `int32`, `uint32`, `int64`, `float64`, and 63-character text. Vectors are
-  separate scalar properties in the first version.
+- Types are `bool`, `int32`, `uint32`, `int64`, `float64`, 63-character text, `vector3`, and
+  `attitude`, a unit quaternion from body to north-east-down (D16). A vector or attitude has one
+  timestamp and one quality.
 - Every property has exactly one writer. A second writer is a configuration error.
 - Paths are resolved once at startup into ports. Reading a port is a pointer dereference.
 - Every read returns value, timestamp, and quality (`never_written`, `valid`, `stale`, `invalid`).
@@ -310,6 +312,6 @@ The development container also needed `libxml2-dev`, `libgtest-dev`, `libeigen3-
 
 ## 13. Extension points
 
-Multithreaded backend using the plan's precedence list; further simulator adapters; vector
-properties; plugin loading; generated configuration for targets without XML; hardware HALs.
+Multithreaded backend using the plan's precedence list; further simulator adapters; plugin
+loading; generated configuration for targets without XML; hardware HALs.
 None are built until needed.

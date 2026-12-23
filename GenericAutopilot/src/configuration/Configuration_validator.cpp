@@ -29,7 +29,8 @@ std::string explain_definition(const Property_definition& definition, const Stat
     case Status_code::unit_mismatch:
         return "unit " + quoted(definition.unit.symbol) + " is not an SI unit; properties are stored in SI";
     case Status_code::out_of_range:
-        return "default value is outside its own bounds";
+        return (definition.type == Property_type::attitude) ? "default value is not a unit quaternion"
+                                                            : "default value is outside its own bounds";
     case Status_code::not_finite:
         return "default value or bound is not finite";
     default:
@@ -333,7 +334,7 @@ private:
     std::map<std::string, std::string> writers_{}; // property path to component id
 };
 
-// Applies the setting's unit. Only float64 values are scaled: scaling an integer could round it.
+// Applies the setting's unit. Only float64 values and vectors are scaled: scaling an integer could round it.
 Status convert_units(const Parameter_setting& setting, const Parameter_descriptor& descriptor, Property_value& value)
 {
     const Result<Unit> unit{find_unit(setting.unit)};
@@ -345,6 +346,12 @@ Status convert_units(const Parameter_setting& setting, const Parameter_descripto
     if (number != nullptr)
     {
         *number = to_si(unit.value(), *number);
+        return Status{};
+    }
+    Vector3_value* const vector{std::get_if<Vector3_value>(&value)};
+    if (vector != nullptr)
+    {
+        *vector = {to_si(unit.value(), vector->x), to_si(unit.value(), vector->y), to_si(unit.value(), vector->z)};
         return Status{};
     }
     return is_si(unit.value()) ? Status{} : Status{Status_code::unit_mismatch};
@@ -375,7 +382,9 @@ explain_parameter(const Parameter_setting& setting, const Parameter_descriptor& 
         return "unit " + quoted(setting.unit) + " cannot be used where " + quoted(descriptor.unit.symbol) +
                " is expected";
     case Status_code::out_of_range:
-        return "value " + quoted(setting.text) + " is outside the allowed range";
+        return "value " + quoted(setting.text) +
+               ((descriptor.type == Property_type::attitude) ? " is not a unit quaternion"
+                                                             : " is outside the allowed range");
     default:
         return "value " + quoted(setting.text) + " is not a valid " + std::string{to_text(descriptor.type)};
     }

@@ -89,7 +89,14 @@ private:
     bool sealed_{false};
     std::map<std::string, Property_id, std::less<>> ids_{};
     std::vector<Entry> entries_{};
-    std::tuple<Slots<bool>, Slots<std::int32_t>, Slots<std::uint32_t>, Slots<std::int64_t>, Slots<float64>, Slots<Text>>
+    std::tuple<Slots<bool>,
+               Slots<std::int32_t>,
+               Slots<std::uint32_t>,
+               Slots<std::int64_t>,
+               Slots<float64>,
+               Slots<Text>,
+               Slots<Vector3_value>,
+               Slots<Attitude_value>>
         slots_{};
     std::vector<External_write> external_writes_;
     std::size_t external_write_count_{0U};

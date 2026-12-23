@@ -45,7 +45,7 @@ public:
     }
     Status configure(const Parameter_set& parameters, Port_binder& ports) override
     {
-        values_.resize(Traits::outputs(*model_).size());
+        values_.resize(HAL::element_count(Traits::outputs(*model_)));
         Status status{inputs_.bind(Traits::inputs(*model_), ports)};
         if (status.is_ok())
         {

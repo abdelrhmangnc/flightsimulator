@@ -21,12 +21,13 @@ stops early depends on timing, and is an exception.
 - `time-ns` is the start of the tick. Values are those at the end of that tick, in SI units.
 - `quality` is `valid`, `invalid`, or `never-written`. An invalid row shows the last good value. Whether
   a value is stale depends on the reader, so staleness appears in `events.csv` instead.
+- A `vector3` (`x y z`) or `attitude` (`w x y z`) is one value, with spaces between its numbers.
 - Numbers are written so that reading them back gives exactly the same value. Text is quoted.
 - After `System::reset` time starts again at zero in the same file.
 
 The same format can be replayed. In the simulation file, `<replay id="drive" file="drive.csv"/>` creates
 component type `replay.drive`, with an output `rover-speed` for property `/rover/speed`. Only
-`float64` rows are replayed. A log that contains a reset is rejected, because its time goes backwards.
+`float64`, `vector3`, and `attitude` rows are replayed. A log that contains a reset is rejected, because its time goes backwards.
 
 To get one column per property in Python:
 `pandas.read_csv("properties.csv").pivot(index="time-ns", columns="property", values="value")`.
@@ -44,7 +45,7 @@ To get one column per property in Python:
 | deadline overrun, tick slip | Nanoseconds |
 | log records dropped | Number dropped in that tick |
 
-`value` is the rejected number, for rejected writes only.
+`value` is the rejected number, for rejected writes only. It is 0 if the property is not a `float64`.
 
 ## When something goes wrong
 

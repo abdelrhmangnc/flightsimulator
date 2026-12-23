@@ -68,6 +68,29 @@ TEST(Rotation, RejectsUnusableQuaternions)
     EXPECT_LT((scaled.transform(Vector3::UnitX()) - Vector3::UnitY()).norm(), 1.0e-15);
 }
 
+TEST(Rotation, SurvivesStorageAsAPlainValue)
+{
+    const Attitude attitude{Attitude::from_yaw_pitch_roll(0.7, -0.3, 1.1).value()};
+    const Attitude restored{from_value(to_value(attitude)).value()};
+    EXPECT_LT((restored.matrix() - attitude.matrix()).norm(), 1.0e-15);
+    EXPECT_LT((from_value(Attitude_value{}).value().matrix() - Matrix3::Identity()).norm(), 1.0e-15);
+    // A quarter turn to the right about the down axis: w and z are positive.
+    const Attitude_value east{to_value(Attitude::from_yaw_pitch_roll(pi / 2.0, 0.0, 0.0).value())};
+    EXPECT_NEAR(east.w, std::sqrt(0.5), 1.0e-15);
+    EXPECT_NEAR(east.z, std::sqrt(0.5), 1.0e-15);
+    EXPECT_EQ(from_value(Attitude_value{0.0, 0.0, 0.0, 0.0}).status().code(), Status_code::invalid_argument);
+    EXPECT_EQ(to_value(from_value(Vector3_value{1.0, 2.0, 3.0})), (Vector3_value{1.0, 2.0, 3.0}));
+}
+
+TEST(Rotation, TurnsAtAConstantRate)
+{
+    const Attitude yawed{Attitude::from_rate({0.0, 0.0, 0.5}, 2.0).value()};
+    EXPECT_LT((yawed.matrix() - Attitude::from_yaw_pitch_roll(1.0, 0.0, 0.0).value().matrix()).norm(), 1.0e-15);
+    EXPECT_LT((Attitude::from_rate(Vector3::Zero(), 5.0).value().matrix() - Matrix3::Identity()).norm(), 1.0e-15);
+    EXPECT_EQ(Attitude::from_rate({not_a_number, 0.0, 0.0}, 1.0).status().code(), Status_code::not_finite);
+    EXPECT_EQ(Attitude::from_rate({1.0, 0.0, 0.0}, not_a_number).status().code(), Status_code::not_finite);
+}
+
 TEST(Geodesy, KnownPointsOnTheEllipsoid)
 {
     const Vector3 equator{to_ecef({0.0, 0.0, 0.0}).value()};

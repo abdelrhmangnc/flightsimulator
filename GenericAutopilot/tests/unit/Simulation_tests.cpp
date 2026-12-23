@@ -209,6 +209,9 @@ INSTANTIATE_TEST_SUITE_P(
                     Mistake{"BadQuality", header + "0,/a,float64,1,5,good\n", 2},
                     Mistake{"CutShort", header + "0,/a,float64,1,5,valid\n1,/a,float64,1,\n", 3},
                     Mistake{"TimeGoesBack", header + "5,/a,float64,1,5,valid\n4,/a,float64,1,5,valid\n", 3},
+                    Mistake{"TypeChanges", header + "0,/a,float64,1,5,valid\n1,/a,vector3,1,5 5 5,valid\n", 3},
+                    Mistake{"ShortVector", header + "0,/a,vector3,1,5 5,valid\n", 2},
+                    Mistake{"NotAUnitQuaternion", header + "0,/a,attitude,1,0 0 0 0,valid\n", 2},
                     Mistake{"UnitChanges", header + "0,/a,float64,1,5,valid\n1,/a,float64,m,5,valid\n", 3},
                     Mistake{"SameName", header + "0,/a/b,float64,1,5,valid\n1,/a-b,float64,1,5,valid\n", 3}),
     [](const testing::TestParamInfo<Mistake>& mistake) { return mistake.param.name; });
@@ -233,6 +236,33 @@ TEST(Replay, SurvivesDamageAtEveryByte)
             expect_reason(changed, i);
         }
     }
+}
+
+TEST(Replay, KeepsVectorsAndAttitudesTogether)
+{
+    Configuration_report report{};
+    Result<std::vector<Recorded_channel>> recording{
+        parse_recording(header + "10,/v,vector3,m,1 2 3,valid\n10,/q,attitude,1,1 0 0 0,valid\n"
+                                 "20,/v,vector3,m,4 5 6,valid\n20,/s,float64,m,7,valid\n",
+                        "r.csv", report)};
+    ASSERT_TRUE(recording.is_ok());
+    Replay_sensor sensor{std::make_shared<const std::vector<Recorded_channel>>(recording.value())};
+    ASSERT_EQ(HAL::element_count(sensor.channels()), 8U);
+    EXPECT_EQ(sensor.channels()[1U].type, Property_type::attitude);
+    Sample<float64> samples[8]{};
+    const auto expect = [&](const std::int64_t now, const std::vector<float64>& values)
+    {
+        ASSERT_TRUE(sensor.poll(Time_point::from_ns(now), Span<Sample<float64>>{samples}).is_ok());
+        for (std::size_t i{0U}; i < values.size(); ++i)
+        {
+            EXPECT_DOUBLE_EQ(samples[i].value, values[i]) << now << " " << i;
+        }
+    };
+    expect(15, {1.0, 2.0, 3.0, 1.0, 0.0, 0.0, 0.0});
+    EXPECT_EQ(samples[7].quality, Quality::never_written);
+    expect(25, {4.0, 5.0, 6.0, 1.0, 0.0, 0.0, 0.0, 7.0});
+    EXPECT_EQ(samples[3].time.ns(), 10);
+    EXPECT_EQ(samples[7].quality, Quality::valid);
 }
 
 TEST(Replay, FollowsTheRecording)

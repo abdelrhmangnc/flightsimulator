@@ -4,6 +4,7 @@
 #define GAF_MATH_LINEAR_ALGEBRA_H
 
 #include <GAF/core/Result.h>
+#include <GAF/core/Spatial_values.h>
 #include <GAF/core/Types.h>
 
 #include <Eigen/Cholesky>
@@ -18,6 +19,16 @@ template <std::int32_t Rows>
 using Vector = Matrix<Rows, 1>;
 using Vector3 = Vector<3>;
 using Matrix3 = Matrix<3, 3>;
+
+// To and from the plain type that properties hold.
+inline Vector3 from_value(const Vector3_value& value) noexcept
+{
+    return Vector3{value.x, value.y, value.z};
+}
+inline Vector3_value to_value(const Vector3& vector) noexcept
+{
+    return {vector.x(), vector.y(), vector.z()};
+}
 
 // Solves a * x = b for a symmetric positive-definite matrix, reading only its lower triangle.
 // Fails with not_finite for bad input, and invalid_argument if a is not positive definite.

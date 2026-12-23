@@ -56,6 +56,19 @@ public:
         return Result<Rotation>{Rotation{q.normalized()}};
     }
 
+    // Turn by a constant angular rate, given in the coordinates of either frame, for a time.
+    static Result<Rotation> from_rate(const Vector3& rate_rad_s, const float64 time_s) noexcept
+    {
+        const float64 speed{rate_rad_s.norm()};
+        const float64 angle{speed * time_s};
+        if (!std::isfinite(angle))
+        {
+            return Result<Rotation>{Status_code::not_finite};
+        }
+        const Vector3 axis{(speed > 0.0) ? Vector3{rate_rad_s / speed} : Vector3{Vector3::UnitX()}};
+        return Result<Rotation>{Rotation{Eigen::Quaterniond{Eigen::AngleAxisd{angle, axis}}.normalized()}};
+    }
+
     // Coordinates in To of a vector whose coordinates in From are given.
     Vector3 transform(const Vector3& in_from) const noexcept
     {
@@ -64,6 +77,10 @@ public:
     Matrix3 matrix() const noexcept
     {
         return quaternion_.toRotationMatrix();
+    }
+    const Eigen::Quaterniond& quaternion() const noexcept
+    {
+        return quaternion_;
     }
     Rotation<From, To> inverse() const noexcept
     {
@@ -85,6 +102,17 @@ private:
     }
     Eigen::Quaterniond quaternion_{Eigen::Quaterniond::Identity()};
 };
+
+// To and from the plain type that properties hold. Fails like Rotation::from_quaternion().
+inline Result<Rotation<NED_frame, Body_frame>> from_value(const Attitude_value& value) noexcept
+{
+    return Rotation<NED_frame, Body_frame>::from_quaternion(value.w, value.x, value.y, value.z);
+}
+inline Attitude_value to_value(const Rotation<NED_frame, Body_frame>& attitude) noexcept
+{
+    const Eigen::Quaterniond& q{attitude.quaternion()};
+    return {q.w(), q.x(), q.y(), q.z()};
+}
 
 } // namespace GAF::Math
 

@@ -38,6 +38,9 @@ Changes from the Phase 1 proposal:
 - `Controller` and `Vehicle_adapter` have parameters, so configuration can tune them.
 - `Component_catalog` copies the contracts it is given. Host components can therefore build theirs from a
   vehicle's or controller's channel list, and need no hand-written descriptor.
+- Vehicles, controllers, and sensors exchange lists of `float64`. A channel of type `vector3` takes three places
+  and one of type `attitude` four; `HAL::element_count()` gives the length. `Math::from_value()` and
+  `Math::to_value()` convert the plain values to and from the math library's types.
 - Output files, byte channels, and persistent records use `char`, which avoids pointer casts.
 - `Byte_channel::try_send` accepts a whole message or nothing, so messages are never cut.
 - `Sensor_provider` has `reset`, so that a replay can start again.

@@ -21,7 +21,7 @@ ALLOWED = {
     "logging": {"core", "diagnostics", "properties", "hal"},
     "simulation": {"core", "properties", "interfaces", "configuration", "components", "hal"},
     "jsbsim": {"core", "properties", "interfaces", "components", "hal", "math"},
-    "demo": {"core", "properties", "interfaces", "components", "hal"},
+    "demo": {"core", "properties", "interfaces", "components", "hal", "math"},
     "scheduler": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "hal"},
     "runtime": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "scheduler",
                 "hal", "logging"},

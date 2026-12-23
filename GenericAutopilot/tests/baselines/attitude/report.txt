@@ -1,0 +1,11 @@
+ticks completed: 500
+end time (ns): 5000000000
+log records dropped: 0
+events dropped: 0
+
+events (timing events are in timing.csv):
+  state changed: 4
+
+components:
+  table: executed 500 times, last health healthy, detail 0
+  arm: executed 250 times, last health healthy, detail 0

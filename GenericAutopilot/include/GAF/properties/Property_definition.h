@@ -35,7 +35,8 @@ struct Property_definition
 // digits, or '-'.
 bool is_valid_path(std::string_view path) noexcept;
 
-// Checks one value against finiteness and bounds.
+// Checks one value against finiteness and bounds. Bounds apply to each element of a vector. An attitude must
+// be a unit quaternion, and has no bounds.
 Status check_value(const Property_value& value,
                    const std::optional<float64>& minimum,
                    const std::optional<float64>& maximum) noexcept;

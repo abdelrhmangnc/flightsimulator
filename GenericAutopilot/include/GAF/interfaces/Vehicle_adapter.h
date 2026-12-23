@@ -27,7 +27,8 @@ public:
     virtual Status configure(const Parameter_set& parameters) = 0;
     virtual Status reset() noexcept = 0;
     // Advances by one step. Demands follow the same rules as Controller::update() inputs. Every state
-    // must be set, within its range. Must not allocate or block.
+    // must be set, within its range. HAL::element_count() tells how channels are laid out in the lists. Must not
+    // allocate or block.
     virtual Status
     step(Time_point now, Duration step, Span<const Sample<float64>> demands, Span<float64> states) noexcept = 0;
 

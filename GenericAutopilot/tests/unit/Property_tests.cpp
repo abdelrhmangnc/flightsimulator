@@ -4,6 +4,7 @@
 #include <Allocation_counter.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <limits>
 
 using namespace GAF;
@@ -76,6 +77,55 @@ TEST(PropertyValue, ParsesOnlyCompleteFiniteValues)
     EXPECT_EQ(parse_value(Property_type::boolean, "1").status().code(), Status_code::invalid_argument);
 }
 
+TEST(PropertyValue, VectorsAndAttitudesNeedEveryNumber)
+{
+    const auto code = [](const Property_type type, const std::string_view text)
+    {
+        return parse_value(type, text).status().code();
+    };
+    EXPECT_EQ(parse_value(Property_type::vector3, "1 -2.5  3e1").value(),
+              Property_value(Vector3_value{1.0, -2.5, 30.0}));
+    EXPECT_EQ(parse_value(Property_type::attitude, "0.6 0 0.8 0").value(),
+              Property_value(Attitude_value{0.6, 0.0, 0.8, 0.0}));
+    for (const char* const bad :
+         {"", " ", "1", "1 2", "1 2 ", "1 2 3 4", "1 2 3 ", " 1 2 3", "1,2,3", "1 2 x", "1-2 3"})
+    {
+        EXPECT_EQ(code(Property_type::vector3, bad), Status_code::invalid_argument) << bad;
+    }
+    EXPECT_EQ(code(Property_type::vector3, "1 nan 3"), Status_code::not_finite);
+    EXPECT_EQ(code(Property_type::vector3, "1 2 1e999"), Status_code::out_of_range);
+    EXPECT_EQ(code(Property_type::attitude, "1 0 0"), Status_code::invalid_argument);
+    EXPECT_EQ(code(Property_type::attitude, "1 0 0 inf"), Status_code::not_finite);
+    EXPECT_EQ(code(Property_type::attitude, "0 0 0 0"), Status_code::out_of_range);
+    EXPECT_EQ(code(Property_type::attitude, "1 0 0 0.01"), Status_code::out_of_range);
+}
+
+TEST(PropertyValue, EveryElementIsChecked)
+{
+    for (std::size_t bad{0U}; bad < 3U; ++bad)
+    {
+        std::array<float64, 3> xyz{};
+        xyz.at(bad) = 2.0;
+        const auto check = [&xyz]
+        {
+            return check_value(Vector3_value{xyz[0], xyz[1], xyz[2]}, -1.0, 1.0).code();
+        };
+        EXPECT_EQ(check(), Status_code::out_of_range);
+        xyz.at(bad) = -2.0;
+        EXPECT_EQ(check(), Status_code::out_of_range);
+        xyz.at(bad) = not_a_number;
+        EXPECT_EQ(check(), Status_code::not_finite);
+        xyz.at(bad) = 1.0;
+        EXPECT_EQ(check(), Status_code::ok);
+    }
+    EXPECT_EQ(check_value(Attitude_value{0.0, 0.0, 0.0, -1.0}, {}, {}).code(), Status_code::ok);
+    EXPECT_EQ(check_value(Attitude_value{1.0, not_a_number, 0.0, 0.0}, {}, {}).code(), Status_code::not_finite);
+    EXPECT_EQ(check_value(Attitude_value{1.0e200, 0.0, 0.0, 0.0}, {}, {}).code(), Status_code::out_of_range);
+    // Rounding errors are accepted, drift is not.
+    EXPECT_EQ(check_value(Attitude_value{1.0 + 1.0e-9, 0.0, 0.0, 0.0}, {}, {}).code(), Status_code::ok);
+    EXPECT_EQ(check_value(Attitude_value{1.0 + 1.0e-5, 0.0, 0.0, 0.0}, {}, {}).code(), Status_code::out_of_range);
+}
+
 TEST(PropertyValue, TextKeepsItsTerminator)
 {
     EXPECT_TRUE(make_text(std::string(63U, 'x')).is_ok());
@@ -108,6 +158,14 @@ TEST(PropertyDefinition, RejectsInconsistentDefinitions)
     definition.type = Property_type::boolean;
     definition.default_value = true;
     EXPECT_EQ(check_definition(definition).code(), Status_code::invalid_argument); // bounds on a bool
+    definition.type = Property_type::attitude;
+    definition.default_value = Attitude_value{};
+    EXPECT_EQ(check_definition(definition).code(), Status_code::invalid_argument); // bounds on an attitude
+    definition.type = Property_type::vector3;
+    definition.default_value = Vector3_value{0.0, 0.0, 11.0};
+    EXPECT_EQ(check_definition(definition).code(), Status_code::out_of_range);
+    definition.default_value = Vector3_value{0.0, 0.0, 10.0};
+    EXPECT_TRUE(check_definition(definition).is_ok());
 }
 
 TEST(PropertyDefinition, RejectsIntegerBoundsThatFloat64CannotHoldExactly)
@@ -276,8 +334,14 @@ TEST(PropertyStore, SupportsEveryType)
 {
     Event_queue events{4U};
     Property_store store{events, 1U};
-    const Property_value values[]{true, std::int32_t{-1},       std::uint32_t{1U}, std::int64_t{2},
-                                  0.5,  make_text("on").value()};
+    const Property_value values[]{true,
+                                  std::int32_t{-1},
+                                  std::uint32_t{1U},
+                                  std::int64_t{2},
+                                  0.5,
+                                  make_text("on").value(),
+                                  Vector3_value{1.0, 2.0, 3.0},
+                                  Attitude_value{0.6, 0.0, 0.8, 0.0}};
     for (const Property_value& value : values)
     {
         Property_definition definition{};
@@ -292,6 +356,22 @@ TEST(PropertyStore, SupportsEveryType)
         const Property_id id{store.find("/" + std::string{to_text(type_of(value))}).value()};
         EXPECT_EQ(store.sample(id).value().value, value);
     }
+    auto vector = store.claim_output<Vector3_value>("/vector3", Unit{}, writer).value();
+    const auto reader = store.resolve_input<Vector3_value>("/vector3", {{}, {}, true}).value();
+    store.begin_tick(at(1));
+    EXPECT_TRUE(vector.write({4.0, 5.0, 6.0}, at(1)).is_ok());
+    EXPECT_EQ(vector.write({4.0, not_a_number, 6.0}, at(1)).code(), Status_code::not_finite);
+    EXPECT_EQ(store.sample(store.find("/vector3").value()).value().quality, Quality::invalid);
+    EXPECT_TRUE(vector.write({4.0, 5.0, 6.0}, at(1)).is_ok());
+    EXPECT_EQ(reader.read(at(1)).quality, Quality::never_written); // still sees the start of the tick
+    store.begin_tick(at(2));
+    EXPECT_EQ(reader.read(at(2)).value, (Vector3_value{4.0, 5.0, 6.0}));
+    store.invalidate_outputs(writer);
+    EXPECT_EQ(store.sample(store.find("/vector3").value()).value().quality, Quality::invalid);
+    store.reset_values();
+    EXPECT_EQ(store.sample(store.find("/vector3").value()).value().value, values[6U]);
+    EXPECT_EQ(store.claim_output<Attitude_value>("/vector3", Unit{}, writer).status().code(),
+              Status_code::type_mismatch);
     auto text = store.claim_output<Text>("/text", Unit{}, writer).value();
     EXPECT_TRUE(text.write(make_text("off").value(), at(1)).is_ok());
     EXPECT_EQ(view(store.resolve_input<Text>("/text", {}).value().read(at(1)).value), "off");

@@ -14,6 +14,8 @@ namespace GAF::Demo
 // demo.fault-injector    passes a signal through until it misbehaves on purpose
 // demo.sender            sends a number over a byte channel
 // demo.receiver          receives it
+// demo.turntable         attitude of a platform that turns at a constant rate
+// demo.body-to-ned       converts a vector from body to north-east-down coordinates
 // The channels must outlive every component created from the registry.
 Status register_demo_components(Component_registry& registry, HAL::Byte_channels& channels);
 

@@ -1,0 +1,6 @@
+<properties schema-version="1.0">
+  <property path="/table/attitude" type="attitude" default="1 0 0 0"/>
+  <property path="/table/angular-rate" type="vector3" unit="rad/s" default="0 0 0" description="about the body axes"/>
+  <property path="/arm/body" type="vector3" unit="m" default="2 0 0.5" access="constant" description="forward-right-down"/>
+  <property path="/arm/ned" type="vector3" unit="m" default="0 0 0" min="-3" max="3" description="north-east-down"/>
+</properties>

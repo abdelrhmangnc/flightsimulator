@@ -1,0 +1,5 @@
+time-ns,severity,event,source,property,detail,value
+0,info,state changed,framework,,1,
+0,info,state changed,framework,,2,
+0,info,state changed,framework,,3,
+5000000000,info,state changed,framework,,6,

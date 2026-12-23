@@ -344,6 +344,9 @@ const Mistake mistakes[]{
     // Properties
     {"PropertyNotSi", prop, "unit=\"rad\"", "unit=\"deg\"", 5, Status_code::unit_mismatch, "not an SI unit"},
     {"DefaultOutOfBounds", prop, "default=\"0\" min", "default=\"9\" min", 2, Status_code::out_of_range, "bounds"},
+    {"VectorTooShort", prop, "type=\"bool\" default=\"false\"", "type=\"vector3\" default=\"1 2\"", 4, Status_code::invalid_argument, "not a valid vector3"},
+    {"NotAUnitQuaternion", prop, "type=\"bool\" default=\"false\"", "type=\"attitude\" default=\"1 1 0 0\"", 4, Status_code::out_of_range, "not a valid attitude"},
+    {"BoundsOnAttitude", prop, "type=\"bool\" default=\"false\"", "type=\"attitude\" min=\"0\" default=\"1 0 0 0\"", 4, Status_code::invalid_argument, "not allowed for this type"},
     // Components
     {"UnknownType", comp, "test.source", "test.nothing", 6, Status_code::not_found, "test.nothing"},
     {"UnknownParameter", comp, "name=\"order\" value=\"3\"", "name=\"colour\" value=\"3\"", 11, Status_code::not_found, "colour"},

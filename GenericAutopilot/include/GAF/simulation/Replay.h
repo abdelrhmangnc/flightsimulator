@@ -16,10 +16,12 @@ struct Recorded_channel
 {
     std::string name{};
     Unit unit{};
-    std::vector<Sample<float64>> samples{}; // in order of time
+    Property_type type{Property_type::real64};
+    std::vector<Sample<float64>> samples{}; // in order of time; element_count(type) for each time
 };
 
-// Reads the format written by the property log (docs/logging.md). Only float64 rows are used. The
+// Reads the format written by the property log (docs/logging.md). Only float64, vector3, and attitude
+// rows are used. The
 // channel for property "/rover/speed" is named "rover-speed". Problems are reported with their line.
 Result<std::vector<Recorded_channel>>
 parse_recording(std::string_view csv, const std::string& file, Configuration_report& report);
@@ -37,7 +39,7 @@ public:
 private:
     std::shared_ptr<const std::vector<Recorded_channel>> recording_;
     std::vector<HAL::Channel_descriptor> descriptors_{};
-    std::vector<std::size_t> next_{}; // per channel, the first sample not yet due
+    std::vector<std::size_t> next_{}; // per channel, the first row not yet due
 };
 
 // Registers type "replay.<id>" for each replay in the description, and adds its file to the list of
