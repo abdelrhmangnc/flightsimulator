@@ -89,7 +89,7 @@ fallback message in a case where another message is already given.
 
 ## Not checked
 
-- Other vehicle kinds than rover and multirotor, and any real or external simulator.
+- Other vehicle kinds than rover, multirotor, and the airplanes in [jsbsim.md](jsbsim.md).
 - Other platforms than x86-64 Linux, and other library versions than those of Ubuntu 24.04.
 - Real-time behavior under load. The desktop clock gives no guarantees.
 - Worst-case execution time and stack use.

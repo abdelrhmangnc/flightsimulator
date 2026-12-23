@@ -20,6 +20,7 @@ ALLOWED = {
     "components": {"core", "diagnostics", "properties", "interfaces", "configuration", "hal"},
     "logging": {"core", "diagnostics", "properties", "hal"},
     "simulation": {"core", "properties", "interfaces", "configuration", "components", "hal"},
+    "jsbsim": {"core", "properties", "interfaces", "components", "hal", "math"},
     "demo": {"core", "properties", "interfaces", "components", "hal"},
     "scheduler": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "hal"},
     "runtime": {"core", "diagnostics", "properties", "interfaces", "configuration", "components", "scheduler",
@@ -27,7 +28,8 @@ ALLOWED = {
     "desktop": {"core", "diagnostics", "properties", "hal"},
 }
 # Third-party headers may appear only in these libraries.
-THIRD_PARTY = {"libxml/": "configuration_xml", "Eigen/": "math", "erfa": "math"}
+THIRD_PARTY = {"libxml/": "configuration_xml", "Eigen/": "math", "erfa": "math", "FGFDMExec": "jsbsim",
+               "initialization/": "jsbsim", "input_output/": "jsbsim", "models/": "jsbsim"}
 # JSF++ rules, checked with comments and string literals removed.
 FORBIDDEN = {
     r"\bcontinue\s*;": "'continue' is not allowed (AV Rule 190)",

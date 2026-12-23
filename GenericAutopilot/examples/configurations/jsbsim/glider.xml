@@ -1,0 +1,33 @@
+<components schema-version="1.0">
+  <component id="roll-input" type="demo.signal-generator" rate-hz="50">
+    <parameter name="shape" value="sine"/>
+    <parameter name="amplitude" value="0.05"/>
+    <parameter name="period" value="10" unit="s"/>
+    <output port="signal" property="/controls/aileron"/>
+  </component>
+  <component id="pitch-input" type="demo.signal-generator" rate-hz="50">
+    <parameter name="shape" value="sine"/>
+    <parameter name="amplitude" value="0.02"/>
+    <parameter name="period" value="20" unit="s"/>
+    <output port="signal" property="/controls/elevator"/>
+  </component>
+  <component id="airplane" type="jsbsim.airplane" rate-hz="100">
+    <parameter name="aircraft" value="sgs126"/>
+    <parameter name="height" value="1000" unit="m"/>
+    <parameter name="airspeed" value="25" unit="m/s"/>
+    <parameter name="heading" value="90" unit="deg"/>
+    <parameter name="latitude" value="45" unit="deg"/>
+    <input port="aileron" property="/controls/aileron" max-age-ms="100"/>
+    <input port="elevator" property="/controls/elevator" max-age-ms="100"/>
+    <input port="rudder" property="/controls/rudder"/>
+    <input port="throttle" property="/controls/throttle"/>
+    <output port="north" property="/airplane/north"/>
+    <output port="east" property="/airplane/east"/>
+    <output port="height" property="/airplane/height"/>
+    <output port="roll" property="/airplane/roll"/>
+    <output port="pitch" property="/airplane/pitch"/>
+    <output port="heading" property="/airplane/heading"/>
+    <output port="airspeed" property="/airplane/airspeed"/>
+    <output port="climb-rate" property="/airplane/climb-rate"/>
+  </component>
+</components>

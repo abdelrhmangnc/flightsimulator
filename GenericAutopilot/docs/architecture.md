@@ -2,7 +2,7 @@
 
 Status: **accepted 2026-12-22**. All phases are
 implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D15), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 
@@ -22,6 +22,7 @@ flowchart TD
     app[examples / applications] --> runtime
     app --> demo[demo components]
     app --> sim[simulation]
+    app -.-> jsb["jsbsim (optional)"]
     app --> desktop[desktop HAL]
     app --> xml[configuration_xml]
     runtime --> scheduler
@@ -35,6 +36,9 @@ flowchart TD
     math --> core
     math -.-> mathlibs[(Eigen, ERFA)]
     sim --> components
+    jsb --> components
+    jsb --> math
+    jsb -.-> jsbsim[(JSBSim, private)]
     desktop --> hal
     logging --> hal
     scheduler --> hal
@@ -60,6 +64,7 @@ flowchart TD
 | `runtime` | `System` facade, system lifecycle, end-of-run reports | Name a concrete component, vehicle, or platform |
 | `demo` | Example components, unrelated to flight | Be depended on by framework code |
 | `math` | Vectors, matrices, attitude, and Earth geometry over Eigen and ERFA (D14) | Be used by framework targets |
+| `jsbsim` (optional) | Airplanes simulated by JSBSim ([jsbsim.md](jsbsim.md)) | Let an exception or a JSBSim type out |
 | `simulation`, desktop HAL | Mock and desktop implementations | Be depended on by framework code |
 
 These map onto the requested `src/` directories, plus `src/runtime/` for the facade, `src/math/`, and `src/desktop/`.
@@ -272,8 +277,8 @@ they can be developed and tested alone. Host components connect channels to prop
 new vehicle or controller therefore means implementing one interface and registering it.
 
 Controllers produce abstract demands. Actuator interfaces expose metadata only and have no command
-method, which keeps physical actuation out of scope by construction. An external simulator will be
-another `Vehicle_adapter`, so there is no separate simulator interface to keep in step with it.
+method, which keeps physical actuation out of scope by construction. An external simulator is
+another `Vehicle_adapter`, as [jsbsim.md](jsbsim.md) shows, so there is no separate simulator interface to keep in step with it.
 
 ## 11. Risks
 
@@ -305,6 +310,6 @@ The development container also needed `libxml2-dev`, `libgtest-dev`, `libeigen3-
 
 ## 13. Extension points
 
-Multithreaded backend using the plan's precedence list; external simulator adapters; vector
+Multithreaded backend using the plan's precedence list; further simulator adapters; vector
 properties; plugin loading; generated configuration for targets without XML; hardware HALs.
 None are built until needed.

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- A light airplane simulated by JSBSim. The controls move in fixed patterns, so nothing holds it on course.
+     Needs a build with GAF_JSBSIM=ON. -->
+<system schema-version="1.0" name="jsbsim-airplane" base-rate-hz="100">
+  <include category="properties" file="jsbsim/properties.xml"/>
+  <include category="components" file="jsbsim/airplane.xml"/>
+  <include category="logging" file="jsbsim/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

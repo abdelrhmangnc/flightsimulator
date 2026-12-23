@@ -50,6 +50,13 @@ def main():
     problems = []
 
     listing = subprocess.run([program, "--list-components"], check=True, capture_output=True, text=True).stdout
+    # Types that exist only in builds with JSBSim have their own document.
+    listing, *optional = re.split(r"(?=\n## jsbsim\.)", listing, maxsplit=1)
+    if optional:
+        section = re.match(r"\n## jsbsim\.[^\n]*\n(.*?)(?=\n## |\Z)", optional[0], re.DOTALL)
+        listing += optional[0][section.end():]
+        if section.group(1).strip() not in (root / "docs" / "jsbsim.md").read_text(encoding="utf-8"):
+            problems.append("docs/jsbsim.md: table of ports and parameters is out of date:\n" + section.group(1))
     reference = root / "docs" / "component-reference.md"
     if sys.argv[3:] == ["--update"]:
         reference.write_text(REFERENCE_INTRODUCTION + listing, encoding="utf-8")
