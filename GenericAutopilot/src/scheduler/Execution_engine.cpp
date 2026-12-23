@@ -25,9 +25,13 @@ Status Execution_engine::execute_tick(const std::int64_t tick, const Time_point 
             const Duration before{stopwatch_.elapsed()};
             const Status status{components_.execute(entry.component, Execution_context{tick, now, entry.step})};
             measure(entry, Duration::from_ns(stopwatch_.elapsed().ns() - before.ns()), now);
-            if (!status.is_ok() && is_fatal(entry.component, now))
+            if (!status.is_ok())
             {
-                return status;
+                const bool fatal{handle_fault(entry.component, now)};
+                if (fatal)
+                {
+                    return status;
+                }
             }
         }
     }
@@ -55,7 +59,7 @@ void Execution_engine::measure(const Plan_entry& entry, const Duration elapsed, 
     }
 }
 
-bool Execution_engine::is_fatal(const std::size_t component, const Time_point now) noexcept
+bool Execution_engine::handle_fault(const std::size_t component, const Time_point now) noexcept
 {
     const bool isolate{components_.fault_policy(component) == Fault_policy::isolate_component};
     Event event{};

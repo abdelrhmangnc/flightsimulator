@@ -78,7 +78,12 @@ private:
         }
         XML::Document document{XML::parse_file(files_, path, report_)};
         const std::optional<XML::Schema>& rules{schema->second};
-        if (!rules.has_value() || (document == nullptr) || !rules->validate(*document, path, report_))
+        bool is_valid{false};
+        if (rules.has_value() && (document != nullptr))
+        {
+            is_valid = rules->validate(*document, path, report_);
+        }
+        if (!is_valid)
         {
             document.reset();
         }

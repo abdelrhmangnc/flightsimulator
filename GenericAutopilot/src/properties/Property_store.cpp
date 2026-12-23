@@ -1,5 +1,4 @@
 // Property storage and ports.
-// Deviation DEV-12 (AV Rule 168): fold expressions over the comma operator visit each slot vector.
 #include <GAF/core/Assertion.h>
 #include <GAF/diagnostics/Event_recorder.h>
 #include <GAF/properties/Property_store.h>
@@ -23,6 +22,19 @@ Quality initial_quality(const Access access) noexcept
 {
     const bool has_value{(access == Access::constant) || (access == Access::external_write)};
     return has_value ? Quality::valid : Quality::never_written;
+}
+
+// Calls the action with the slot vector of every property type.
+template <typename Slot_vectors, typename Action>
+void for_each_type(Slot_vectors& slots, const Action& action) noexcept
+{
+    static_assert(std::tuple_size_v<Slot_vectors> == 6U, "add a call below for each new property type");
+    action(std::get<std::vector<Property_slot<bool>>>(slots));
+    action(std::get<std::vector<Property_slot<std::int32_t>>>(slots));
+    action(std::get<std::vector<Property_slot<std::uint32_t>>>(slots));
+    action(std::get<std::vector<Property_slot<std::int64_t>>>(slots));
+    action(std::get<std::vector<Property_slot<float64>>>(slots));
+    action(std::get<std::vector<Property_slot<Text>>>(slots));
 }
 
 } // namespace
@@ -237,7 +249,7 @@ void Property_store::begin_tick(const Time_point now) noexcept
             }
         }
     };
-    std::apply([&latch](auto&... slots) { (latch(slots), ...); }, slots_);
+    for_each_type(slots_, latch);
 }
 
 void Property_store::invalidate_outputs(const Component_id owner) noexcept
@@ -252,7 +264,7 @@ void Property_store::invalidate_outputs(const Component_id owner) noexcept
             }
         }
     };
-    std::apply([&invalidate](auto&... slots) { (invalidate(slots), ...); }, slots_);
+    for_each_type(slots_, invalidate);
 }
 
 void Property_store::reset_values() noexcept

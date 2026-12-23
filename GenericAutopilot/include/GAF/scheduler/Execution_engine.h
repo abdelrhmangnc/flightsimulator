@@ -41,7 +41,8 @@ public:
 
 private:
     void measure(const Plan_entry& entry, Duration elapsed, Time_point now) noexcept;
-    bool is_fatal(std::size_t component, Time_point now) noexcept;
+    // Records what the fault policy decided. Returns true if the system must stop.
+    bool handle_fault(std::size_t component, Time_point now) noexcept;
 
     Execution_plan plan_;
     Component_manager& components_;
