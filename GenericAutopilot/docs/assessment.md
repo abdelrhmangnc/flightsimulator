@@ -1,8 +1,7 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane for vector and attitude properties and their frames, for the boat, and for the
-Windows build.
+JSBSim airplane, vector and attitude properties and their frames, the boat, and the Windows build.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real

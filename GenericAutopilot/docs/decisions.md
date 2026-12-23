@@ -1,7 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 to D17 were accepted on 2026-12-23. D18 awaits review. Later changes add a
-new entry that supersedes the old one, rather than rewriting it.
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D17 on 2026-12-23. D18 awaits
+review. Later changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
 The framework lives in `GenericAutopilot/`. `Eureka` is not reused or modified.
