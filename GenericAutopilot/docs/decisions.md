@@ -1,7 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D18 on 2026-12-23. D19
-followed on the same day and awaits review. Later changes add a new entry that supersedes the old one, rather than rewriting it.
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23. Later
+changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
 The framework lives in `GenericAutopilot/`. `Eureka` is not reused or modified.
@@ -171,7 +171,7 @@ core does not depend on it.
 
 - **Decision (2026-12-23):** two controllers, `simulation.height-hold` and `simulation.heading-hold`, close a loop
   around the mock vehicles. The owner asked for a simulation-only controller. This widens the scope of the
-  brief, whose section 8 asked for mock controllers only. The details below have not been individually reviewed.
+  brief, whose section 8 asked for mock controllers only. The owner approved the details below on the same day.
 - **Still excluded:** operational control laws, flight-ready control loops, and commands to physical actuators.
   Actuators keep having no command interface.
 - **Proportional only:** the demand is the error divided by a time constant. The mock vehicles follow a demanded
