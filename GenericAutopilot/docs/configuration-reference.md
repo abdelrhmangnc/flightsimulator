@@ -1,8 +1,8 @@
 # Configuration reference
 
 The schemas in [`config/schemas`](../config/schemas) are the authority for structure, defaults, and
-allowed values, and are commented. This page covers what they cannot express. A complete example is
-`valid_files()` in [`tests/unit/Loader_tests.cpp`](../tests/unit/Loader_tests.cpp).
+allowed values, and are commented. This page covers what they cannot express. Complete examples are in
+[`examples/configurations`](../examples/configurations).
 
 ## Files
 
@@ -38,6 +38,32 @@ Every file has `schema-version="1.0"`. A DTD is not allowed.
 - **Scheduling:** each rate divides the base rate exactly. `phase-ticks` is less than the period in ticks.
   `budget-us` is at most one base tick.
 - **Order:** cycles are rejected. Mark one input in the loop `delayed="true"`.
+
+## Component types in the demo program
+
+`configuration.txt` in the log directory lists every parameter of the components in a run, defaults
+included. Another application may register other types.
+
+| Type | Inputs → outputs | Parameters |
+|---|---|---|
+| `demo.signal-generator` | → `signal` | `shape` (`sine`, `square`), `amplitude`, `period` |
+| `demo.low-pass` | `signal` → `smooth` | `time-constant` |
+| `demo.counter` | → `count` | |
+| `demo.fault-injector` | `signal` → `signal` | `fault` (`error`, `not-a-number`, `silence`, `degraded`), `start`, `duration` |
+| `demo.sender`, `demo.receiver` | `count` →, → `count` | `channel` (id from the communication file) |
+| `mock.rover`, `mock.multirotor` | demands → states | `response-time` |
+| `mock.<vehicle>-sensor` | states → states, measured | `noise`, `bias` (fractions of each range), `seed`, `dropout-interval` |
+| `mock.<vehicle>-controller` | states → demands | `period`, `amplitude` (fraction of each range) |
+| `replay.<id>` | → one per recorded property | |
+
+Channel names, units, and ranges of the mock vehicles are at the top of each vehicle in
+[`Mock_vehicles.cpp`](../src/simulation/Mock_vehicles.cpp). Inputs of vehicles, sensors, and controllers
+must all be connected; outputs may be left out. An input outside its range is treated as invalid, and
+an output outside its range is a component fault.
+
+The only communication channel type is `loopback`, which returns what was sent.
+In a vehicle file, sensors and actuators are descriptive only: they appear in the snapshot, and nothing
+connects them to components.
 
 ## Units
 

@@ -87,5 +87,8 @@ Results that a strict checker would still report, besides the deviations above:
   `Vector<3>` and `xyz[2]`.
 - **Rule 122 (should):** some trivial accessors are defined in `.cpp` files.
 
-The largest cyclomatic complexity is 17; the limit is 20. Not examined systematically: Rules 113 (see
+Phase 4 code was checked on the same day for Rules 110, 157, 160, 168, 184, 192, 200, and 206, with no
+violations found.
+
+The largest cyclomatic complexity is 18; the limit is 20. Not examined systematically: Rules 113 (see
 DEV-2), 136, 137, 203, and 204.

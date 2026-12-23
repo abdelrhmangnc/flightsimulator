@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Signal processing with a deliberate fault, and a message channel. No vehicle. -->
+<system schema-version="1.0" name="signals" base-rate-hz="100">
+  <include category="properties" file="signals/properties.xml"/>
+  <include category="components" file="signals/components.xml"/>
+  <include category="communication" file="signals/communication.xml"/>
+  <include category="logging" file="signals/logging.xml"/>
+  <include category="simulation" file="shared/simulated.xml"/>
+</system>

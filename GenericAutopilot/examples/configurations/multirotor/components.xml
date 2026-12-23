@@ -1,0 +1,44 @@
+<components schema-version="1.0">
+  <!-- Open loop. Reading the measurements delayed breaks the cycle through vehicle and sensor. -->
+  <component id="controller" type="mock.multirotor-controller" rate-hz="10">
+    <parameter name="period" value="20" unit="s"/>
+    <input port="north" property="/measured/north" max-age-ms="200" delayed="true"/>
+    <input port="east" property="/measured/east" max-age-ms="200" delayed="true"/>
+    <input port="height" property="/measured/height" max-age-ms="200" delayed="true"/>
+    <input port="velocity-north" property="/measured/velocity-north" max-age-ms="200" delayed="true"/>
+    <input port="velocity-east" property="/measured/velocity-east" max-age-ms="200" delayed="true"/>
+    <input port="climb-rate" property="/measured/climb-rate" max-age-ms="200" delayed="true"/>
+    <output port="velocity-north" property="/demand/velocity-north"/>
+    <output port="velocity-east" property="/demand/velocity-east"/>
+    <output port="climb-rate" property="/demand/climb-rate"/>
+  </component>
+  <component id="vehicle" type="mock.multirotor" rate-hz="100">
+    <parameter name="response-time" value="800" unit="ms"/>
+    <input port="velocity-north" property="/demand/velocity-north" max-age-ms="500"/>
+    <input port="velocity-east" property="/demand/velocity-east" max-age-ms="500"/>
+    <input port="climb-rate" property="/demand/climb-rate" max-age-ms="500"/>
+    <output port="north" property="/true/north"/>
+    <output port="east" property="/true/east"/>
+    <output port="height" property="/true/height"/>
+    <output port="velocity-north" property="/true/velocity-north"/>
+    <output port="velocity-east" property="/true/velocity-east"/>
+    <output port="climb-rate" property="/true/climb-rate"/>
+  </component>
+  <component id="sensor" type="mock.multirotor-sensor" rate-hz="50">
+    <parameter name="noise" value="0.0001"/>
+    <parameter name="seed" value="7"/>
+    <parameter name="dropout-interval" value="500"/>
+    <input port="north" property="/true/north"/>
+    <input port="east" property="/true/east"/>
+    <input port="height" property="/true/height"/>
+    <input port="velocity-north" property="/true/velocity-north"/>
+    <input port="velocity-east" property="/true/velocity-east"/>
+    <input port="climb-rate" property="/true/climb-rate"/>
+    <output port="north" property="/measured/north"/>
+    <output port="east" property="/measured/east"/>
+    <output port="height" property="/measured/height"/>
+    <output port="velocity-north" property="/measured/velocity-north"/>
+    <output port="velocity-east" property="/measured/velocity-east"/>
+    <output port="climb-rate" property="/measured/climb-rate"/>
+  </component>
+</components>

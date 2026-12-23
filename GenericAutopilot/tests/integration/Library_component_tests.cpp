@@ -1,0 +1,207 @@
+// Host, mock, and demo components inside running systems.
+#include <GAF/components/Hosts.h>
+#include <GAF/configuration_xml/Configuration_loader.h>
+#include <GAF/core/Unit_constants.h>
+#include <GAF/demo/Demo_components.h>
+#include <GAF/desktop/Desktop_file_system.h>
+#include <GAF/runtime/System.h>
+#include <GAF/simulation/Mock_services.h>
+#include <GAF/simulation/Mock_vehicles.h>
+
+#include <Fakes.h>
+#include <gtest/gtest.h>
+
+#include <algorithm>
+
+using namespace GAF;
+
+namespace
+{
+
+constexpr HAL::Channel_descriptor echo_demands[]{{"demand", Units::meter, 0.0, 2.0}};
+constexpr HAL::Channel_descriptor echo_states[]{{"state", Units::meter, 0.0, 10.0}};
+
+// Its state is the demand times a factor, or zero if the demand is not valid.
+class Echo_vehicle final : public Vehicle_adapter
+{
+public:
+    explicit Echo_vehicle(const float64 factor) : factor_{factor}
+    {
+    }
+    Span<const Parameter_descriptor> parameters() const noexcept override
+    {
+        return {};
+    }
+    Span<const HAL::Channel_descriptor> demands() const noexcept override
+    {
+        return Span<const HAL::Channel_descriptor>{echo_demands};
+    }
+    Span<const HAL::Channel_descriptor> states() const noexcept override
+    {
+        return Span<const HAL::Channel_descriptor>{echo_states};
+    }
+    Status configure(const Parameter_set& /*parameters*/) override
+    {
+        return Status{};
+    }
+    Status reset() noexcept override
+    {
+        return Status{};
+    }
+    Status step(const Time_point /*now*/,
+                const Duration /*step*/,
+                const Span<const Sample<float64>> demands,
+                const Span<float64> states) noexcept override
+    {
+        states[0U] = (demands[0U].quality == Quality::valid) ? (demands[0U].value * factor_) : 0.0;
+        return Status{};
+    }
+
+private:
+    float64 factor_;
+};
+
+class Library_test : public testing::Test
+{
+protected:
+    // Probe "source" writes 1, 2, 3, ... to the vehicle's demand, whose range ends at 2.
+    void start_echo(const float64 factor)
+    {
+        ASSERT_TRUE(register_vehicle(registry, "test.echo", [factor] { return std::make_unique<Echo_vehicle>(factor); })
+                        .is_ok());
+        Testing::add_probe(description, "source", "", 1);
+        Component_description& vehicle{Testing::add_probe(description, "echo", "", 1)};
+        vehicle.type = "test.echo";
+        vehicle.parameters.clear();
+        vehicle.inputs = {{"demand", "/source", {}, false, {}}};
+        vehicle.outputs = {{"state", "/echo", {}, false, {}}};
+        start();
+    }
+    void load(const std::string& name)
+    {
+        Desktop::Desktop_file_system files{};
+        Result<System_description> loaded{load_configuration(
+            files, std::string{GAF_CONFIGURATION_DIRECTORY} + "/" + name, GAF_SCHEMA_DIRECTORY, report)};
+        ASSERT_TRUE(loaded.is_ok());
+        description = loaded.value();
+        channels = Simulation::create_channels(description.channels, report);
+        ASSERT_TRUE(Demo::register_demo_components(registry, channels).is_ok());
+        ASSERT_TRUE(Simulation::register_mock_vehicles(registry).is_ok());
+    }
+    void start()
+    {
+        ASSERT_TRUE(system.configure(description, registry, report).is_ok()) << to_text(report.at(0U));
+        ASSERT_TRUE(system.initialize().is_ok());
+        ASSERT_TRUE(system.start().is_ok());
+    }
+    Sample<Property_value> read(const std::string& path)
+    {
+        const Property_store& store{*system.properties()};
+        return store.sample(store.find(path).value()).value();
+    }
+    // Every configured property after each of a number of ticks.
+    std::vector<Property_value> record(const std::int64_t ticks)
+    {
+        std::vector<Property_value> values{};
+        for (std::int64_t tick{0}; tick < ticks; ++tick)
+        {
+            EXPECT_TRUE(system.step().is_ok());
+            for (const Property_declaration& property : description.properties)
+            {
+                values.push_back(read(property.definition.path).value);
+                values.emplace_back(static_cast<std::int32_t>(read(property.definition.path).quality));
+            }
+        }
+        return values;
+    }
+    void expect_same_after_reset(const std::int64_t ticks)
+    {
+        const std::vector<Property_value> first{record(ticks)};
+        ASSERT_TRUE(system.pause().is_ok());
+        ASSERT_TRUE(system.reset().is_ok());
+        ASSERT_TRUE(system.start().is_ok());
+        EXPECT_EQ(record(ticks), first);
+    }
+    Component_description& component(const std::string& id)
+    {
+        return *std::find_if(description.components.begin(), description.components.end(),
+                             [&id](const Component_description& candidate) { return candidate.id == id; });
+    }
+
+    System_description description{};
+    Configuration_report report{};
+    HAL::Byte_channels channels{};
+    Testing::Probe_script script{};
+    Component_registry registry{Testing::make_probe_registry(script)};
+    Testing::Fake_time time{};
+    Testing::Fake_stopwatch stopwatch{};
+    System system{Services{time, stopwatch}};
+};
+
+} // namespace
+
+TEST_F(Library_test, DemandOutsideItsRangeIsNotPassedOnAsValid)
+{
+    start_echo(1.0);
+    ASSERT_TRUE(system.run(2).is_ok());
+    EXPECT_DOUBLE_EQ(std::get<float64>(read("/echo").value), 2.0); // the limit itself is allowed
+    ASSERT_TRUE(system.step().is_ok());
+    EXPECT_DOUBLE_EQ(std::get<float64>(read("/echo").value), 0.0);
+}
+
+TEST_F(Library_test, StateOutsideItsRangeIsAFault)
+{
+    start_echo(6.0);
+    ASSERT_TRUE(system.step().is_ok());
+    EXPECT_EQ(system.step().code(), Status_code::component_fault); // 12 is above 10
+    EXPECT_EQ(read("/echo").quality, Quality::invalid);
+    EXPECT_DOUBLE_EQ(std::get<float64>(read("/echo").value), 6.0); // never published
+}
+
+TEST_F(Library_test, VehicleLoopRepeatsAfterReset)
+{
+    load("rover.xml");
+    for (Parameter_setting& parameter : component("sensor").parameters)
+    {
+        parameter.text = (parameter.name == "dropout-interval") ? "7" : parameter.text;
+    }
+    start();
+    expect_same_after_reset(100); // 50 measurements, so the count of 7 does not come out even
+}
+
+TEST_F(Library_test, MessageLoopRepeatsAfterReset)
+{
+    load("signals.xml");
+    // A receiver at half the sender's rate leaves many messages waiting in the channel.
+    component("receiver").rate_hz = 5;
+    start();
+    expect_same_after_reset(305);
+}
+
+TEST_F(Library_test, FilterDoesNotPassOffOldDataAsNew)
+{
+    load("signals.xml");
+    start();
+    ASSERT_TRUE(system.run(200).is_ok());
+    EXPECT_EQ(read("/signal/smooth").quality, Quality::valid);
+    ASSERT_TRUE(system.run(50).is_ok()); // the signal has been silent for half a second
+    EXPECT_EQ(read("/signal/smooth").quality, Quality::invalid);
+    ASSERT_TRUE(system.run(60).is_ok());
+    EXPECT_EQ(read("/signal/smooth").quality, Quality::valid);
+}
+
+TEST_F(Library_test, DemoComponentsRejectUnknownNames)
+{
+    load("signals.xml");
+    for (Component_description& candidate : description.components)
+    {
+        for (Parameter_setting& parameter : candidate.parameters)
+        {
+            const bool is_name{(parameter.name == "shape") || (parameter.name == "fault") ||
+                               (parameter.name == "channel")};
+            parameter.text = is_name ? "unknown" : parameter.text;
+        }
+    }
+    EXPECT_FALSE(system.configure(description, registry, report).is_ok());
+    EXPECT_EQ(report.size(), 4U); // generator, interruption, sender, and receiver
+}

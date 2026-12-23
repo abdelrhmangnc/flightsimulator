@@ -39,6 +39,27 @@ void for_each_type(Slot_vectors& slots, const Action& action) noexcept
 
 } // namespace
 
+std::string_view to_text(const Quality quality) noexcept
+{
+    std::string_view text{"unknown"};
+    switch (quality)
+    {
+    case Quality::never_written:
+        text = "never-written";
+        break;
+    case Quality::valid:
+        text = "valid";
+        break;
+    case Quality::stale:
+        text = "stale";
+        break;
+    case Quality::invalid:
+        text = "invalid";
+        break;
+    }
+    return text;
+}
+
 Quality quality_for_reader(const Quality quality,
                            const Time_point time,
                            const Access access,

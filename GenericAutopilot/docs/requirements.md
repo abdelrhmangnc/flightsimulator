@@ -5,32 +5,39 @@ Status: **accepted 2026-12-22**. "§" refers to sections of the original project
 Verification methods: **U** unit test, **I** integration test, **F** fault injection, **G** regression
 baseline, **A** automated build or analysis check, **R** review.
 
-## Status after Phase 3
-
-Requirements not listed here are **not started**.
+## Status after Phase 4
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| ARC-2, ARC-4 | Done for existing layers | `convention_check` |
-| ARC-3 | Done | Tests register components without changing the framework (`Fakes.h`) |
-| COD-1, COD-3, COD-4, COD-5 | Done for existing code | Build flags, clang-tidy, `convention_check` |
-| COD-2 | Done for existing code | `System_test.DoesNotAllocateWhileRunning` and per-module tests |
-| CFG-1, CFG-2, CFG-3 | Done | `Loader.ReadsEveryCategory` |
+| ARC-1, ARC-5 | Done | `Application_test.VehiclesMove`: two unlike mock vehicles, no code change between them. Other vehicle kinds are by design only |
+| ARC-2, ARC-4 | Done | `convention_check` |
+| ARC-3 | Done | Demo, mock, and test components are registered without framework changes |
+| COD-1, COD-3, COD-4, COD-5 | Done | Build flags, clang-tidy, `convention_check`, JSF++ audit in `coding-standard.md` |
+| COD-2 | Done | `System_test.DoesNotAllocateWhileRunning`, `System_test.LoggingDoesNotAllocateOrAffectResults` (in-memory files) |
+| CFG-1, CFG-2, CFG-3 | Done | `Loader.ReadsEveryCategory`, `Application_test.InvalidConfigurationWritesNoLogs` |
 | CFG-4 to CFG-7, CFG-9 | Done | `Configuration_mistake.*` (one case per rule), `ResolveParameters.*` |
 | CFG-8 | Done | `ExecutionOrder.*` |
 | CFG-10 | Done | `Loader.OwnParametersOverrideParameterSets` |
 | CFG-11 | Done | libxml2 confined to one library by `convention_check` |
 | PRP-1 to PRP-4 | Done | `Property*` tests |
-| MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
 | CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
-| SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*` |
-| SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*` |
+| CMP-4 | Done | `Library_test.*`, `Application_test.SignalsDemoShowsTheFaultAndTheMessage` |
 | EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
-| EXE-3 | Partial | Both modes tested with fake clocks; real clocks in Phase 4 |
-| HAL-1, HAL-2 | Partial | Interfaces for files, time, and event sinks; file reading implemented |
-| LOG-1 | Partial | Event severities and times; log output in Phase 4 |
+| EXE-3 | Done | `Clocks.*`, `Application_test.RealTimeRunTakesRealTime` |
+| CTL-1, CTL-3 | Done | `MockVehicles.*`, `Hosts.*`, `Library_test.*` |
+| CTL-2 | Done | Review: mock controllers are open loop, and actuators have metadata only |
+| HAL-1, HAL-2 | Done | `Clocks.*`, `LoopbackChannel.*`, `PersistentStores.*`, `OutputDirectory.*`, `DescribedActuators.*`, `Replay.*` |
+| SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*`, `Application_test.FatalFaultIsReported` |
+| SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*`, `Application_test.RejectedNumberDoesNotStopTheRun` |
+| SAF-6 | Done for tested failures | Fault tests above. Systematic review in Phase 5 |
+| SIM-1 | Partial | `Application_test.SimulatedRunsAreByteIdentical`. Stored baselines in Phase 5 |
+| SIM-2, SIM-3 | Done | `Replay.*`, `Recording_mistake.*`, `Library_test.VehicleLoopRepeatsAfterReset`, `convention_check` |
+| TST-1 | Partial | All kinds exist except stored regression baselines (Phase 5) |
+| MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
+| LOG-1, LOG-2, LOG-3 | Done | `Run_log_test.*`, `Application_test.*` |
+| LOG-4 | Done | `Run_log_test.DoesNotAllocateWhileRunning`. File writes happen after the components, and may block ([logging.md](logging.md)) |
 | BLD-1, BLD-2, BLD-3 | Done | CMake presets, CI workflow |
-| DOC-1 | Partial | This documentation set |
+| DOC-1 | Partial | Developer guide in Phase 6 |
 
 ## Architecture (§3, §8)
 
@@ -47,7 +54,7 @@ Requirements not listed here are **not started**.
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
 | COD-1 | C++17; JSF++ followed where applicable; deviations recorded | 2 | A, R |
-| COD-2 | Done for existing code | `System_test.DoesNotAllocateWhileRunning` and per-module tests |
+| COD-2 | No heap allocation while running | 3 | U, I |
 | COD-3 | No recursion, no exceptions in framework code, no mutable globals | 2 | A, R |
 | COD-4 | Strict warnings as errors on GCC and Clang, with no suppression to hide defects | 2 | A |
 | COD-5 | Strong types, explicit units, const-correctness, explicit ownership | 2 | A, R |
@@ -91,8 +98,7 @@ Requirements not listed here are **not started**.
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
 | EXE-1 | Periodic execution at multiple rates | 3 | U |
-| EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
-| EXE-3 | Partial | Both modes tested with fake clocks; real clocks in Phase 4 |
+| EXE-2 | Explicit order and dependency management | 3 | U |
 | EXE-3 | Simulation time and wall-clock time | 3, 4 | U, I |
 | EXE-4 | Execution time measurement, deadline monitoring, overrun detection | 3 | U, F |
 | EXE-5 | Controlled initialization and shutdown | 3 | U, F |
@@ -117,8 +123,7 @@ Requirements not listed here are **not started**.
 
 | ID | Requirement | Phase | Verified by |
 |---|---|---|---|
-| CMP-1, CMP-2, CMP-3 | Done | `ComponentState.*`, `Component_manager_test.*`, `ComponentRegistry.*`, `PortBinder.*` |
-| SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*` |
+| SAF-1 | Detects initialization and configuration failures | 2, 3 | U, F |
 | SAF-2 | Detects invalid numbers and stale data | 2 | U, F |
 | SAF-3 | Component health reporting and error propagation | 3 | U, F |
 | SAF-4 | Diagnostic event recording | 2 | U |

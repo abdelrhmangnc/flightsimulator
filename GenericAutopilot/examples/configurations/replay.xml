@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- A controller that reads recorded measurements instead of a vehicle. The recording ends after 10 s,
+     so the measurements become stale and the controller's demands return to zero. -->
+<system schema-version="1.0" name="replay" base-rate-hz="100">
+  <include category="properties" file="replay/properties.xml"/>
+  <include category="components" file="replay/components.xml"/>
+  <include category="logging" file="replay/logging.xml"/>
+  <include category="simulation" file="replay/simulation.xml"/>
+</system>

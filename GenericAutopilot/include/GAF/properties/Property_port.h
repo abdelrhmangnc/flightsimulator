@@ -19,6 +19,9 @@ enum class Quality : std::uint8_t
     invalid // the last write was rejected, or the producer invalidated it
 };
 
+// Name used in logs, such as "never-written".
+std::string_view to_text(Quality quality) noexcept;
+
 template <typename T>
 struct Sample
 {

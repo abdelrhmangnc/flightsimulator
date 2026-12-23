@@ -13,7 +13,7 @@ constexpr std::array<std::string_view, severity_count> severity_texts{{"debug", 
 constexpr std::array<std::string_view, event_code_count> code_texts{
     {"state changed", "transition rejected", "component fault", "health changed", "component isolated",
      "deadline overrun", "tick slip", "input became stale", "input became invalid", "input recovered", "write rejected",
-     "external write rejected", "log records dropped", "shutdown requested"}};
+     "external write rejected", "log records dropped", "log write failed", "shutdown requested"}};
 static_assert(!code_texts.back().empty(), "every event code needs a text");
 
 template <std::size_t N>

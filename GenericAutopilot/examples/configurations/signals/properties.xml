@@ -1,0 +1,7 @@
+<properties schema-version="1.0">
+  <property path="/signal/clean" type="float64" default="0" min="-2" max="2" description="generated wave"/>
+  <property path="/signal/received" type="float64" default="0" min="-2" max="2" description="wave with an interruption"/>
+  <property path="/signal/smooth" type="float64" default="0" description="filtered wave"/>
+  <property path="/message/sent" type="int64" default="0"/>
+  <property path="/message/received" type="int64" default="0"/>
+</properties>

@@ -1,0 +1,34 @@
+<components schema-version="1.0">
+  <!-- Open loop. Reading the measurements delayed breaks the cycle through vehicle and sensor. -->
+  <component id="controller" type="mock.rover-controller" rate-hz="10">
+    <parameter name="period" value="20" unit="s"/>
+    <input port="north" property="/measured/north" max-age-ms="200" delayed="true"/>
+    <input port="east" property="/measured/east" max-age-ms="200" delayed="true"/>
+    <input port="heading" property="/measured/heading" max-age-ms="200" delayed="true"/>
+    <input port="speed" property="/measured/speed" max-age-ms="200" delayed="true"/>
+    <output port="speed" property="/demand/speed"/>
+    <output port="turn-rate" property="/demand/turn-rate"/>
+  </component>
+  <component id="vehicle" type="mock.rover" rate-hz="100">
+    <parameter name="response-time" value="800" unit="ms"/>
+    <input port="speed" property="/demand/speed" max-age-ms="500"/>
+    <input port="turn-rate" property="/demand/turn-rate" max-age-ms="500"/>
+    <output port="north" property="/true/north"/>
+    <output port="east" property="/true/east"/>
+    <output port="heading" property="/true/heading"/>
+    <output port="speed" property="/true/speed"/>
+  </component>
+  <component id="sensor" type="mock.rover-sensor" rate-hz="50">
+    <parameter name="noise" value="0.0001"/>
+    <parameter name="seed" value="7"/>
+    <parameter name="dropout-interval" value="500"/>
+    <input port="north" property="/true/north"/>
+    <input port="east" property="/true/east"/>
+    <input port="heading" property="/true/heading"/>
+    <input port="speed" property="/true/speed"/>
+    <output port="north" property="/measured/north"/>
+    <output port="east" property="/measured/east"/>
+    <output port="heading" property="/measured/heading"/>
+    <output port="speed" property="/measured/speed"/>
+  </component>
+</components>

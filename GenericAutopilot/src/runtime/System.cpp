@@ -1,5 +1,7 @@
 // System lifecycle and main loop.
+#include <GAF/configuration/Configuration_snapshot.h>
 #include <GAF/core/Assertion.h>
+#include <GAF/runtime/Run_summary.h>
 #include <GAF/runtime/System.h>
 
 #include <utility>
@@ -19,6 +21,10 @@ struct System::Parts
     Property_store properties;
     Component_manager components;
     std::unique_ptr<Execution_engine> engine{};
+    std::unique_ptr<Run_log> log{}; // null if nothing is logged
+    Status summary_status{};
+    bool has_reported_log_failure{false};
+    std::int64_t configured_ticks{0};
     std::int64_t max_overruns;
     bool is_wall_clock{false};
     Output_port<float64> time{};
@@ -62,6 +68,7 @@ Status System::create_parts(const System_description& description,
                             Configuration_report& report)
 {
     parts_ = std::make_unique<Parts>(description.diagnostics);
+    parts_->configured_ticks = ticks_within(description.simulation.duration, description.base_rate_hz);
     parts_->is_wall_clock = (description.simulation.clock == Clock_mode::wall_clock);
     Property_store& properties{parts_->properties};
     // validate() has checked every definition, so a failure here is a defect in the framework.
@@ -93,8 +100,45 @@ Status System::create_parts(const System_description& description,
     {
         parts_->engine = std::make_unique<Execution_engine>(std::move(plan.value()), parts_->components,
                                                             services_.stopwatch, parts_->events);
+        const Status logging{open_log(description, registry)};
+        if (!logging.is_ok())
+        {
+            report.push_back({logging.code(), {}, "cannot create the log files"});
+            return logging;
+        }
     }
     return configured;
+}
+
+Status System::open_log(const System_description& description, const Component_registry& registry)
+{
+    if (services_.output == nullptr)
+    {
+        return Status{};
+    }
+    Log_settings settings{};
+    settings.queue_capacity = static_cast<std::size_t>(description.logging.queue_capacity);
+    settings.minimum_severity = description.logging.minimum_severity;
+    for (const Recording_description& recording : description.logging.recordings)
+    {
+        settings.recordings.push_back(
+            {parts_->properties.find(recording.property).value(), description.base_rate_hz / recording.rate_hz});
+    }
+    for (const Component_description& component : description.components)
+    {
+        settings.component_names.push_back(component.id);
+    }
+    parts_->log = std::make_unique<Run_log>(parts_->properties, std::move(settings));
+
+    std::vector<std::size_t> sequence{};
+    for (const Plan_entry& entry : parts_->engine->plan().entries)
+    {
+        sequence.push_back(entry.component);
+    }
+    const Status opened{parts_->log->open(*services_.output)};
+    const Status described{
+        write_file(*services_.output, "configuration.txt", describe(description, registry.catalog(), sequence))};
+    return opened.is_ok() ? described : opened;
 }
 
 Status System::initialize()
@@ -151,6 +195,7 @@ Status System::step() noexcept
     parts_->properties.begin_tick(now());
     write_framework_properties();
     status = parts_->engine->execute_tick(tick_, now());
+    log_tick(); // also after a fault, to show the state that it left
     if (status.is_ok() && (parts_->max_overruns > 0) && (parts_->engine->overruns() >= parts_->max_overruns))
     {
         record_event(Event_code::shutdown_requested, Severity::fatal, parts_->engine->overruns());
@@ -216,6 +261,7 @@ void System::shut_down() noexcept
         shut_down_components();
         static_cast<void>(enter(System_state::shut_down)); // valid from every other state
         drain_events();
+        write_summary();
     }
 }
 
@@ -347,12 +393,17 @@ void System::write_framework_properties() noexcept
 
 void System::drain_events() noexcept
 {
-    if ((parts_ == nullptr) || sinks_.empty())
+    if ((parts_ == nullptr) || (sinks_.empty() && (parts_->log == nullptr)))
     {
         return;
     }
     for (std::optional<Event> event{parts_->events.pop()}; event.has_value(); event = parts_->events.pop())
     {
+        if (parts_->log != nullptr)
+        {
+            // A failure is kept by the log and reported once, by log_tick() and log_status().
+            static_cast<void>(parts_->log->consume(*event));
+        }
         for (HAL::Diagnostic_sink* const sink : sinks_)
         {
             if (!sink->consume(*event).is_ok())
@@ -360,6 +411,42 @@ void System::drain_events() noexcept
                 ++failed_sink_writes_;
             }
         }
+    }
+}
+
+void System::log_tick() noexcept
+{
+    if (parts_->log != nullptr)
+    {
+        const std::int64_t dropped_before{parts_->log->dropped()};
+        parts_->log->sample(tick_, now());
+        parts_->log->write_samples();
+        const std::int64_t dropped{parts_->log->dropped() - dropped_before};
+        if (dropped > 0)
+        {
+            record_event(Event_code::log_records_dropped, Severity::warning, dropped);
+        }
+        const Status status{parts_->log->status()};
+        if (!status.is_ok() && !parts_->has_reported_log_failure)
+        {
+            parts_->has_reported_log_failure = true;
+            record_event(Event_code::log_write_failed, Severity::error, static_cast<std::int64_t>(status.code()));
+        }
+    }
+}
+
+// Runs once, during shutdown, when allocation is allowed again.
+void System::write_summary() noexcept
+{
+    if ((parts_ != nullptr) && (parts_->log != nullptr) && (parts_->engine != nullptr))
+    {
+        static_cast<void>(parts_->log->flush()); // a failure is kept in its status
+        const Run_summary summary{tick_, now(), slip_, parts_->log->dropped()};
+        const Status report{write_file(*services_.output, "report.txt",
+                                       describe_run(summary, parts_->components, parts_->events, *parts_->engine))};
+        const Status timing{
+            write_file(*services_.output, "timing.csv", describe_timing(summary, parts_->components, *parts_->engine))};
+        parts_->summary_status = report.is_ok() ? timing : report;
     }
 }
 
@@ -383,6 +470,21 @@ Duration System::slip() const noexcept
 std::int64_t System::failed_sink_writes() const noexcept
 {
     return failed_sink_writes_;
+}
+
+Status System::log_status() const noexcept
+{
+    Status status{};
+    if ((parts_ != nullptr) && (parts_->log != nullptr))
+    {
+        status = parts_->log->status().is_ok() ? parts_->summary_status : parts_->log->status();
+    }
+    return status;
+}
+
+std::int64_t System::configured_ticks() const noexcept
+{
+    return (parts_ != nullptr) ? parts_->configured_ticks : 0;
 }
 
 Property_store* System::properties() noexcept

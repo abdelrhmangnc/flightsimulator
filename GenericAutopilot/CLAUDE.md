@@ -33,6 +33,6 @@ education only.
 ## Build and check
     cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
 Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All four must pass. Then:
-    find include src tests -name '*.h' -o -name '*.cpp' | xargs clang-format -i
-    find src -name '*.cpp' | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
+    find include src tests examples -name '*.h' -o -name '*.cpp' | xargs clang-format -i
+    find src examples -name "*.cpp" | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
 Packages (Ubuntu 24.04): ninja-build clang libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev

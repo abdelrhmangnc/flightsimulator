@@ -168,6 +168,7 @@ TEST(Loader, ReadsEveryCategory)
     EXPECT_EQ(system.vehicle->type, "rover");
     EXPECT_NEAR(system.vehicle->sensors[0].channels[0].maximum, 3.14159265358979, 1.0e-12);
     EXPECT_TRUE(is_si(system.vehicle->actuators[0].channels[0].unit));
+    EXPECT_EQ(system.vehicle->actuators[0].channels[0].unit.symbol, "rad"); // given in "deg"
     EXPECT_EQ(system.simulation.duration.ns(), 1'500'000'000);
     EXPECT_EQ(system.simulation.replays[0].file, "data/run.csv");
     EXPECT_EQ(system.logging.minimum_severity, Severity::warning);

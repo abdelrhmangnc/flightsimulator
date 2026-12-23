@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Mock controller, vehicle, and sensor in a loop. Compare with multirotor.xml. -->
+<system schema-version="1.0" name="rover" base-rate-hz="100">
+  <include category="properties" file="rover/properties.xml"/>
+  <include category="components" file="rover/components.xml"/>
+  <include category="vehicle" file="rover/vehicle.xml"/>
+  <include category="logging" file="rover/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

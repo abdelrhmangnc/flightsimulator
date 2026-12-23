@@ -3,9 +3,8 @@
 A vehicle-independent C++17 framework for building, configuring, and testing autopilot
 software components in simulation. For civilian robotics research and education.
 
-**Status: Phase 3 of 6.** The framework loads and checks a configuration and runs its components on a
-schedule, with fault handling. Real clocks, demonstration components, simulated vehicles, and log files
-are Phase 4, so there is no runnable application yet.
+**Status: Phase 4 of 6.** Complete simulated systems can be configured in XML, run, logged, and replayed.
+Regression baselines and the developer guide are still to come.
 
 This is not flight-ready software. It contains no operational control algorithms and issues no
 physical actuator commands, and it makes no claim of compliance with, or certification to, any
@@ -15,8 +14,9 @@ standard.
 |---|---|
 | [Architecture](docs/architecture.md) | Structure, execution model, lifecycle, error handling, risks |
 | [Decisions](docs/decisions.md) | Each major choice, its alternatives, and its cost |
-| [Interfaces](docs/interfaces.md) | Public C++ API, implemented and proposed |
+| [Interfaces](docs/interfaces.md) | Public C++ API |
 | [Configuration reference](docs/configuration-reference.md) | XML files and rules |
+| [Logs and reports](docs/logging.md) | Files that a run writes, and replay |
 | [Requirements](docs/requirements.md) | Requirements, assumptions, and traceability |
 | [Coding standard](docs/coding-standard.md) | Rules, enforcement, and JSF++ deviations |
 | [Implementation plan](docs/implementation-plan.md) | Phases 2 to 6 and their exit criteria |
@@ -31,3 +31,19 @@ On Ubuntu 24.04, with GCC 13 or Clang 18:
     ctest --preset gcc-release
 
 Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests only).
+
+## Try it
+
+    ./build/gcc-release/examples/gaf_run examples/configurations/rover.xml
+
+This runs one simulated minute in a fraction of a second and writes CSV files to `log/rover`.
+`--output <directory>` chooses another place.
+
+| Configuration | Shows |
+|---|---|
+| `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |
+| `signals-real-time.xml` | The same system paced by the real clock |
+| `rover.xml`, `multirotor.xml` | The same loop with two different mock vehicles. Only configuration differs |
+| `replay.xml` | Recorded data in place of a vehicle, and what happens when it ends |
+
+The vehicles and controllers are mocks. The motion is simplified and the controllers are open loop.

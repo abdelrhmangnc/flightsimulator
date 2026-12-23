@@ -38,6 +38,7 @@ enum class Event_code : std::uint8_t
     write_rejected,
     external_write_rejected,
     log_records_dropped,
+    log_write_failed,
     shutdown_requested
 };
 constexpr std::size_t severity_count{static_cast<std::size_t>(Severity::fatal) + 1U};

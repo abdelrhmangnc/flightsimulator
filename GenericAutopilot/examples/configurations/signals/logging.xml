@@ -1,0 +1,7 @@
+<logging schema-version="1.0" output-directory="log/signals">
+  <record property="/signal/clean" rate-hz="50"/>
+  <record property="/signal/received" rate-hz="50"/>
+  <record property="/signal/smooth" rate-hz="50"/>
+  <record property="/message/received" rate-hz="10"/>
+  <record property="/components/filter/status" rate-hz="1"/>
+</logging>

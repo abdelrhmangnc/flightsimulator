@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **accepted 2026-12-22**. Phases 2 and 3 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. Phases 2 to 4 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
@@ -25,23 +25,19 @@ flowchart TD
     app --> xml[configuration_xml]
     runtime --> scheduler
     runtime --> logging
-    runtime --> configuration
     scheduler --> components
     components --> configuration
     configuration --> interfaces
     xml --> configuration
     xml -.-> libxml2[(libxml2, private)]
-    demo --> interfaces
-    demo --> math
-    sim --> math
+    demo --> components
     math --> core
     math -.-> mathlibs[(Eigen, ERFA)]
-    sim --> interfaces
-    sim --> hal
+    sim --> components
     desktop --> hal
     logging --> hal
     scheduler --> hal
-    interfaces --> properties
+    components --> hal
     interfaces --> hal
     hal --> properties
     properties --> diagnostics
@@ -59,8 +55,9 @@ flowchart TD
 | `configuration_xml` | Parsing and XSD validation | Be linked by anything except applications and tests |
 | `components` | Registry, lifecycle state, fault policy, host components | Decide execution order |
 | `scheduler` | Building and executing the plan, timing | Know concrete component types |
-| `logging` | Recording selected data, CSV, reports, snapshots | Write files during component execution |
-| `runtime` | `System` facade, system lifecycle | Name a concrete component, vehicle, or platform |
+| `logging` | Recording properties and events as CSV | Write files during component execution |
+| `runtime` | `System` facade, system lifecycle, end-of-run reports | Name a concrete component, vehicle, or platform |
+| `demo` | Example components, unrelated to flight | Be depended on by framework code |
 | `math` | Vectors, matrices, attitude, and Earth geometry over Eigen and ERFA (D14) | Be used by framework targets |
 | `simulation`, desktop HAL | Mock and desktop implementations | Be depended on by framework code |
 
@@ -261,9 +258,9 @@ put a moving vehicle into a safe state, which would need a separate design.
 
 ## 9. Logging
 
-At the end of a tick, selected properties are copied into a preallocated queue. The queue is then
+File formats are in [logging.md](logging.md). At the end of a tick, selected properties are copied into a preallocated queue. The queue is then
 drained to CSV on the same thread, after all components have run. File writes can still make a tick
-late in wall-clock mode. That cost is measured separately, and moving the drain to another thread
+late in wall-clock mode, which is recorded as slip. Moving the drain to another thread
 needs no component change. Each run also writes a snapshot containing the resolved configuration,
 the execution order, and hashes of the input files.
 

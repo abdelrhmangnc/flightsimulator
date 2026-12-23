@@ -6,6 +6,8 @@ function(gaf_add_test name)
     cmake_parse_arguments(ARG "" "" "SOURCES;DEPENDS" ${ARGN})
     add_executable(${name} ${ARG_SOURCES})
     target_link_libraries(${name} PRIVATE gaf_test_support ${ARG_DEPENDS})
+    # Per build, so that test runs of different builds cannot disturb each other.
+    target_compile_definitions(${name} PRIVATE GAF_TEST_OUTPUT_DIRECTORY="${CMAKE_CURRENT_BINARY_DIR}")
     add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(${name} PROPERTIES TIMEOUT 60)
 endfunction()
@@ -26,3 +28,17 @@ add_test(NAME convention_check
     COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_conventions.py ${PROJECT_SOURCE_DIR})
 gaf_add_test(component_tests SOURCES unit/Component_tests.cpp DEPENDS GAF::runtime)
 gaf_add_test(system_tests SOURCES integration/System_tests.cpp DEPENDS GAF::runtime)
+gaf_add_test(logging_tests SOURCES unit/Logging_tests.cpp DEPENDS GAF::runtime)
+gaf_add_test(simulation_tests SOURCES unit/Simulation_tests.cpp DEPENDS GAF::simulation GAF::desktop)
+if(GAF_BUILD_EXAMPLES)
+    gaf_add_test(application_tests SOURCES integration/Application_tests.cpp DEPENDS gaf_demo_application)
+endif()
+gaf_add_test(library_component_tests SOURCES integration/Library_component_tests.cpp
+    DEPENDS GAF::runtime GAF::simulation GAF::demo GAF::configuration_xml GAF::desktop)
+foreach(name IN ITEMS application_tests library_component_tests)
+    if(TARGET ${name})
+        target_compile_definitions(${name} PRIVATE
+            GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas"
+            GAF_CONFIGURATION_DIRECTORY="${PROJECT_SOURCE_DIR}/examples/configurations")
+    endif()
+endforeach()

@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 project(Generic_autopilot VERSION 0.1.0 LANGUAGES C CXX)
 
 option(GAF_BUILD_TESTS "Build the test suite" ON)
+option(GAF_BUILD_EXAMPLES "Build the demo program" ON)
 option(GAF_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(GAF_ASSERTIONS "Terminate on a broken precondition" ON)
 set(GAF_SANITIZERS "" CACHE STRING "Value for -fsanitize=, for example address,undefined")
@@ -14,6 +15,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(ERFA REQUIRED IMPORTED_TARGET erfa>=2.0)
 
 add_subdirectory(src)
+
+if(GAF_BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif()
 
 if(GAF_BUILD_TESTS)
     enable_testing()

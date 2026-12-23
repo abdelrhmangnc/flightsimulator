@@ -1,0 +1,8 @@
+<properties schema-version="1.0">
+  <property path="/demand/speed" type="float64" unit="m/s" default="0"/>
+  <property path="/demand/turn-rate" type="float64" unit="rad/s" default="0"/>
+  <property path="/measured/north" type="float64" unit="m" default="0"/>
+  <property path="/measured/east" type="float64" unit="m" default="0"/>
+  <property path="/measured/heading" type="float64" unit="rad" default="0"/>
+  <property path="/measured/speed" type="float64" unit="m/s" default="0"/>
+</properties>

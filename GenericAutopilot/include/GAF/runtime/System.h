@@ -4,6 +4,7 @@
 
 #include <GAF/diagnostics/Event_queue.h>
 #include <GAF/hal/Diagnostic_sink.h>
+#include <GAF/logging/Run_log.h>
 #include <GAF/runtime/System_state.h>
 #include <GAF/scheduler/Execution_engine.h>
 
@@ -17,6 +18,7 @@ struct Services
 {
     HAL::Time_service& time;
     HAL::Stopwatch& stopwatch;
+    HAL::Output_directory* output{nullptr}; // null means that nothing is logged to files
 };
 
 // An operation that is not valid in the current state returns invalid_state and changes nothing.
@@ -66,6 +68,10 @@ public:
     // How far the schedule has been shifted because ticks finished late.
     Duration slip() const noexcept;
     std::int64_t failed_sink_writes() const noexcept;
+    // First failure to write a log file, or ok.
+    Status log_status() const noexcept;
+    // Number of ticks that start before the configured duration ends. Zero if there is no limit.
+    std::int64_t configured_ticks() const noexcept;
 
     // Null until configured.
     Property_store* properties() noexcept;
@@ -89,6 +95,9 @@ private:
     Status wait_for_tick() noexcept;
     void write_framework_properties() noexcept;
     void drain_events() noexcept;
+    Status open_log(const System_description& description, const Component_registry& registry);
+    void log_tick() noexcept;
+    void write_summary() noexcept;
     Time_point now() const noexcept;
 
     Services services_;

@@ -1,0 +1,3 @@
+<simulation schema-version="1.0" clock="simulated" duration-ms="15000">
+  <replay id="drive" file="replay/drive.csv"/>
+</simulation>

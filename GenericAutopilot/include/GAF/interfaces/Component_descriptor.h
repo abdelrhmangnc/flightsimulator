@@ -31,7 +31,8 @@ struct Port_descriptor
     bool required{true};
 };
 
-// The referenced arrays must have static lifetime.
+// A view: the catalog keeps its own copy of the type name and of the arrays. The names inside the
+// arrays are not copied, and must stay valid for as long as the catalog is used.
 struct Component_descriptor
 {
     std::string_view type_name{}; // value of the XML "type" attribute

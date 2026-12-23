@@ -1,0 +1,6 @@
+<!-- Metadata only: nothing commands these actuators. -->
+<vehicle schema-version="1.0" id="rover-1" type="rover">
+  <sensor id="compass" type="mock.sensor"><channel name="heading" unit="deg" min="-180" max="180"/></sensor>
+  <actuator id="drive-motor" type="mock.actuator"><channel name="torque" unit="N.m" min="-20" max="20"/></actuator>
+  <actuator id="steering" type="mock.actuator"><channel name="angle" unit="deg" min="-30" max="30"/></actuator>
+</vehicle>

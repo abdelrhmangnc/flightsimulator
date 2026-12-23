@@ -3,6 +3,7 @@
 
 #include <Allocation_counter.h>
 #include <Fakes.h>
+#include <Memory_files.h>
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -365,4 +366,58 @@ TEST_F(System_test, DoesNotAllocateWhileRunning)
     ASSERT_TRUE(quiet.run(10'000).is_ok());
     EXPECT_EQ(Testing::allocation_count(), before);
     EXPECT_EQ(quiet.engine()->statistics().at(0U).executions, 10'000);
+}
+
+TEST_F(System_test, LoggingDoesNotAllocateOrAffectResults)
+{
+    add_probe(description, "a", "", 1000);
+    add_probe(description, "b", "a", 500).inputs[0].delayed = true;
+    description.logging.recordings = {{"/a", 1000, {}}, {"/b", 100, {}}};
+    script.record_execution = false;
+    Testing::Memory_directory files{};
+    files.reserved_bytes = 1'000'000U;
+    System logged{Services{time, stopwatch, &files}};
+    ASSERT_TRUE(logged.configure(description, registry, report).is_ok());
+    ASSERT_TRUE(logged.initialize().is_ok());
+    ASSERT_TRUE(logged.start().is_ok());
+    const std::int64_t before{Testing::allocation_count()};
+    ASSERT_TRUE(logged.run(1'000).is_ok());
+    EXPECT_EQ(Testing::allocation_count(), before);
+    logged.shut_down();
+    EXPECT_TRUE(logged.log_status().is_ok());
+    const std::string& csv{files.files["properties.csv"]};
+    EXPECT_EQ(std::count(csv.begin(), csv.end(), '\n'), 1 + 1'000 + 100);
+    EXPECT_NE(files.files["report.txt"].find("ticks completed: 1000"), std::string::npos);
+    EXPECT_NE(files.files["timing.csv"].find("a,1000,0,0,"), std::string::npos);
+}
+
+TEST_F(System_test, LogProblemsAreEventsAndDoNotStopTheRun)
+{
+    add_probe(description, "a", "", 1000);
+    add_probe(description, "b", "", 1000);
+    description.logging.recordings = {{"/a", 1000, {}}, {"/b", 1000, {}}};
+    description.logging.queue_capacity = 1;
+    Testing::Memory_directory files{};
+    System logged{Services{time, stopwatch, &files}};
+    logged.add_sink(sink);
+    ASSERT_TRUE(logged.configure(description, registry, report).is_ok());
+    ASSERT_TRUE(logged.initialize().is_ok());
+    ASSERT_TRUE(logged.start().is_ok());
+    ASSERT_TRUE(logged.run(3).is_ok());
+    EXPECT_EQ(sink.count(Event_code::log_records_dropped), 3);
+    files.writes_until_failure = 0;
+    EXPECT_TRUE(logged.run(3).is_ok());
+    EXPECT_EQ(sink.count(Event_code::log_write_failed), 1); // once, not on every tick
+    EXPECT_EQ(logged.log_status().code(), Status_code::io_error);
+}
+
+TEST_F(System_test, FailureToWriteTheReportIsVisible)
+{
+    add_probe(description, "a", "", 1000);
+    Testing::Memory_directory files{};
+    System logged{Services{time, stopwatch, &files}};
+    ASSERT_TRUE(logged.configure(description, registry, report).is_ok());
+    files.fail_to_create = "report.txt";
+    logged.shut_down();
+    EXPECT_EQ(logged.log_status().code(), Status_code::io_error);
 }

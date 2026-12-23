@@ -30,7 +30,7 @@ Status Port_binder::start_binding(const std::string_view port_name,
     {
         return Status{Status_code::type_mismatch};
     }
-    // The key is the descriptor's name, which has static lifetime, unlike the argument.
+    // The key is the descriptor's name, which outlives this binder, unlike the argument.
     return bound.emplace(port->name, true).second ? Status{} : Status{Status_code::already_exists};
 }
 

@@ -1,0 +1,17 @@
+<properties schema-version="1.0">
+  <property path="/demand/velocity-north" type="float64" unit="m/s" default="0"/>
+  <property path="/demand/velocity-east" type="float64" unit="m/s" default="0"/>
+  <property path="/demand/climb-rate" type="float64" unit="m/s" default="0"/>
+  <property path="/true/north" type="float64" unit="m" default="0"/>
+  <property path="/true/east" type="float64" unit="m" default="0"/>
+  <property path="/true/height" type="float64" unit="m" default="0"/>
+  <property path="/true/velocity-north" type="float64" unit="m/s" default="0"/>
+  <property path="/true/velocity-east" type="float64" unit="m/s" default="0"/>
+  <property path="/true/climb-rate" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/north" type="float64" unit="m" default="0"/>
+  <property path="/measured/east" type="float64" unit="m" default="0"/>
+  <property path="/measured/height" type="float64" unit="m" default="0"/>
+  <property path="/measured/velocity-north" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/velocity-east" type="float64" unit="m/s" default="0"/>
+  <property path="/measured/climb-rate" type="float64" unit="m/s" default="0"/>
+</properties>

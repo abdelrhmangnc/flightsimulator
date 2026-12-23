@@ -3,7 +3,7 @@
 Each phase ends with a working build on GCC and Clang, passing tests, an updated traceability
 table, and a list of anything unfinished. Work stops for review between phases.
 
-**Phases 2 and 3 are complete. Phase 3 awaits review.**
+**Phases 2 to 4 are complete. Phases 3 and 4 await review.**
 
 | Step | Delivers | Exit criteria |
 |---|---|---|

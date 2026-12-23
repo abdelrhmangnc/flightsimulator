@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- The same loop as rover.xml with a different vehicle. Only configuration differs. -->
+<system schema-version="1.0" name="multirotor" base-rate-hz="100">
+  <include category="properties" file="multirotor/properties.xml"/>
+  <include category="components" file="multirotor/components.xml"/>
+  <include category="vehicle" file="multirotor/vehicle.xml"/>
+  <include category="logging" file="multirotor/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

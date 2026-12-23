@@ -1,0 +1,8 @@
+<logging schema-version="1.0" output-directory="log/replay">
+  <record property="/demand/speed" rate-hz="10"/>
+  <record property="/demand/turn-rate" rate-hz="10"/>
+  <record property="/measured/north" rate-hz="10"/>
+  <record property="/measured/east" rate-hz="10"/>
+  <record property="/measured/heading" rate-hz="10"/>
+  <record property="/measured/speed" rate-hz="10"/>
+</logging>
