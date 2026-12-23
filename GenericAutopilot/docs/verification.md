@@ -9,7 +9,7 @@ research tool. It is not a safety assessment, and no compliance is claimed.
 |---|---|
 | Four builds: GCC and Clang, release and with address and undefined-behavior sanitizers | Compiler warnings as errors, memory errors, undefined behavior |
 | All tests in each build | See [requirements.md](requirements.md) for what each test shows |
-| `regression_baselines` | Results of five example systems against stored files |
+| `regression_baselines` | Results of the simulated example systems against stored files |
 | `convention_check` | Layer dependencies and several JSF++ rules |
 | `document_check` | Links, quoted code, test names, and the component reference in the documents |
 | clang-format, clang-tidy, cppcheck | Style, common mistakes, a second opinion on defects |
@@ -89,7 +89,7 @@ fallback message in a case where another message is already given.
 
 ## Not checked
 
-- Other vehicle kinds than rover, multirotor, and the airplanes in [jsbsim.md](jsbsim.md).
+- Other vehicle kinds than rover, multirotor, boat, and the airplanes in [jsbsim.md](jsbsim.md).
 - Other platforms than x86-64 Linux, and other library versions than those of Ubuntu 24.04.
 - Real-time behavior under load. The desktop clock gives no guarantees.
 - Worst-case execution time and stack use.

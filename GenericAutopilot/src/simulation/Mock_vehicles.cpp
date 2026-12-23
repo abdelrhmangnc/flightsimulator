@@ -42,7 +42,7 @@ const std::array<Parameter_descriptor, 1> vehicle_parameters{{
     {"response-time", Property_type::real64, Units::second, Property_value{0.5}, 0.0, 60.0},
 }};
 
-// Both vehicles follow each demand with a delay, and integrate the result.
+// The vehicles follow each demand with a delay, and integrate the result.
 class Mock_vehicle : public Vehicle_adapter
 {
 public:
@@ -179,6 +179,100 @@ public:
 private:
     std::array<float64, multirotor_demands.size()> position_m_{}; // north, east, height
     std::array<float64, multirotor_demands.size()> velocity_m_s_{};
+};
+
+// A boat: moves through water that itself moves, and can turn only while it moves through the water.
+constexpr std::array<HAL::Channel_descriptor, 2> boat_demands{{
+    {"speed", Units::meter_per_second, -1.0, 4.0}, // through the water
+    {"turn-rate", Units::radian_per_second, -0.5, 0.5},
+}};
+constexpr std::array<HAL::Channel_descriptor, 6> boat_states{{
+    {"north", Units::meter, -position_limit_m, position_limit_m},
+    {"east", Units::meter, -position_limit_m, position_limit_m},
+    {"heading", Units::radian, -pi, pi},
+    {"speed", Units::meter_per_second, -1.0, 4.0},            // through the water
+    {"velocity-north", Units::meter_per_second, -10.0, 10.0}, // over ground
+    {"velocity-east", Units::meter_per_second, -10.0, 10.0},
+}};
+const std::array<Parameter_descriptor, 4> boat_parameters{{
+    vehicle_parameters[0U],
+    {"turning-radius", Property_type::real64, Units::meter, Property_value{8.0}, 0.1, 1000.0}, // the smallest possible
+    {"current-north", Property_type::real64, Units::meter_per_second, Property_value{0.0}, -3.0, 3.0},
+    {"current-east", Property_type::real64, Units::meter_per_second, Property_value{0.0}, -3.0, 3.0},
+}};
+
+class Mock_boat final : public Mock_vehicle
+{
+public:
+    Span<const Parameter_descriptor> parameters() const noexcept override
+    {
+        return Span<const Parameter_descriptor>{boat_parameters.data(), boat_parameters.size()};
+    }
+    Channels demands() const noexcept override
+    {
+        return view_of(boat_demands);
+    }
+    Channels states() const noexcept override
+    {
+        return view_of(boat_states);
+    }
+    Status configure(const Parameter_set& parameters) override
+    {
+        const Result<float64> turning_radius{parameters.get<float64>("turning-radius")};
+        const Result<float64> current_north{parameters.get<float64>("current-north")};
+        const Result<float64> current_east{parameters.get<float64>("current-east")};
+        if (!turning_radius.is_ok() || !current_north.is_ok() || !current_east.is_ok())
+        {
+            return Status{Status_code::not_found};
+        }
+        turning_radius_m_ = turning_radius.value();
+        current_north_m_s_ = current_north.value();
+        current_east_m_s_ = current_east.value();
+        return Mock_vehicle::configure(parameters);
+    }
+    Status reset() noexcept override
+    {
+        north_m_ = 0.0;
+        east_m_ = 0.0;
+        heading_rad_ = 0.0;
+        speed_m_s_ = 0.0;
+        turn_rate_rad_s_ = 0.0;
+        return Status{};
+    }
+    // Without valid demands the boat comes to rest in the water, and still drifts with the current.
+    Status step(const Time_point /*now*/,
+                const Duration step,
+                const Span<const Sample<float64>> demands,
+                const Span<float64> states) noexcept override
+    {
+        const float64 step_s{to_seconds(step)};
+        speed_m_s_ = follow(speed_m_s_, demands[0U], step_s);
+        const float64 largest_turn_rate{std::abs(speed_m_s_) / turning_radius_m_};
+        turn_rate_rad_s_ =
+            std::clamp(follow(turn_rate_rad_s_, demands[1U], step_s), -largest_turn_rate, largest_turn_rate);
+        heading_rad_ = std::remainder(heading_rad_ + (turn_rate_rad_s_ * step_s), 2.0 * pi);
+        const float64 velocity_north{(speed_m_s_ * std::cos(heading_rad_)) + current_north_m_s_};
+        const float64 velocity_east{(speed_m_s_ * std::sin(heading_rad_)) + current_east_m_s_};
+        north_m_ += velocity_north * step_s;
+        east_m_ += velocity_east * step_s;
+        const std::array<float64, boat_states.size()> values{
+            {north_m_, east_m_, heading_rad_, speed_m_s_, velocity_north, velocity_east}};
+        for (std::size_t i{0U}; i < values.size(); ++i)
+        {
+            states[i] = clamp_to(boat_states[i], values[i]);
+        }
+        return Status{};
+    }
+
+private:
+    float64 turning_radius_m_{1.0};
+    float64 current_north_m_s_{0.0};
+    float64 current_east_m_s_{0.0};
+    float64 north_m_{0.0};
+    float64 east_m_{0.0};
+    float64 heading_rad_{0.0};
+    float64 speed_m_s_{0.0};
+    float64 turn_rate_rad_s_{0.0};
 };
 
 // ---- Controller ----
@@ -399,11 +493,16 @@ Status register_mock_sensor(Component_registry& registry, const std::string& typ
 
 Status register_mock_vehicles(Component_registry& registry)
 {
-    const Status status{
+    Status status{
         register_mock_vehicle<Mock_rover>(registry, "mock.rover", view_of(rover_demands), view_of(rover_states))};
-    return status.is_ok() ? register_mock_vehicle<Mock_multirotor>(
-                                registry, "mock.multirotor", view_of(multirotor_demands), view_of(multirotor_states))
-                          : status;
+    if (status.is_ok())
+    {
+        status = register_mock_vehicle<Mock_multirotor>(registry, "mock.multirotor", view_of(multirotor_demands),
+                                                        view_of(multirotor_states));
+    }
+    return status.is_ok()
+               ? register_mock_vehicle<Mock_boat>(registry, "mock.boat", view_of(boat_demands), view_of(boat_states))
+               : status;
 }
 
 } // namespace GAF::Simulation

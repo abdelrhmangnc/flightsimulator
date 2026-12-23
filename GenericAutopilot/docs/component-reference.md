@@ -71,6 +71,59 @@ listed, because its outputs come from the recording.
 | Parameter | `angular-rate` | vector3 | rad/s | required | -100 | 100 |
 | Parameter | `start` | attitude | 1 | 1 0 0 0 |  |  |
 
+## mock.boat
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `speed` | float64 | m/s | required | | |
+| Input | `turn-rate` | float64 | rad/s | required | | |
+| Output | `north` | float64 | m | optional | | |
+| Output | `east` | float64 | m | optional | | |
+| Output | `heading` | float64 | rad | optional | | |
+| Output | `speed` | float64 | m/s | optional | | |
+| Output | `velocity-north` | float64 | m/s | optional | | |
+| Output | `velocity-east` | float64 | m/s | optional | | |
+| Parameter | `response-time` | float64 | s | 0.5 | 0 | 60 |
+| Parameter | `turning-radius` | float64 | m | 8 | 0.1 | 1000 |
+| Parameter | `current-north` | float64 | m/s | 0 | -3 | 3 |
+| Parameter | `current-east` | float64 | m/s | 0 | -3 | 3 |
+
+## mock.boat-controller
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `north` | float64 | m | required | | |
+| Input | `east` | float64 | m | required | | |
+| Input | `heading` | float64 | rad | required | | |
+| Input | `speed` | float64 | m/s | required | | |
+| Input | `velocity-north` | float64 | m/s | required | | |
+| Input | `velocity-east` | float64 | m/s | required | | |
+| Output | `speed` | float64 | m/s | optional | | |
+| Output | `turn-rate` | float64 | rad/s | optional | | |
+| Parameter | `period` | float64 | s | 20 | 0.1 | 3600 |
+| Parameter | `amplitude` | float64 | 1 | 0.5 | 0 | 1 |
+
+## mock.boat-sensor
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `north` | float64 | m | required | | |
+| Input | `east` | float64 | m | required | | |
+| Input | `heading` | float64 | rad | required | | |
+| Input | `speed` | float64 | m/s | required | | |
+| Input | `velocity-north` | float64 | m/s | required | | |
+| Input | `velocity-east` | float64 | m/s | required | | |
+| Output | `north` | float64 | m | optional | | |
+| Output | `east` | float64 | m | optional | | |
+| Output | `heading` | float64 | rad | optional | | |
+| Output | `speed` | float64 | m/s | optional | | |
+| Output | `velocity-north` | float64 | m/s | optional | | |
+| Output | `velocity-east` | float64 | m/s | optional | | |
+| Parameter | `noise` | float64 | 1 | 0 | 0 | 1 |
+| Parameter | `bias` | float64 | 1 | 0 | -1 | 1 |
+| Parameter | `seed` | int32 | 1 | 1 | 1 | 2147483647 |
+| Parameter | `dropout-interval` | int32 | 1 | 0 | 0 | 2147483647 |
+
 ## mock.multirotor
 
 | | Name | Type | Unit | Default | Minimum | Maximum |

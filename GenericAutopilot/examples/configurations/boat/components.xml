@@ -1,0 +1,46 @@
+<components schema-version="1.0">
+  <!-- Open loop. Reading the measurements delayed breaks the cycle through vehicle and sensor. -->
+  <component id="controller" type="mock.boat-controller" rate-hz="10">
+    <parameter name="period" value="20" unit="s"/>
+    <input port="north" property="/measured/north" max-age-ms="200" delayed="true"/>
+    <input port="east" property="/measured/east" max-age-ms="200" delayed="true"/>
+    <input port="heading" property="/measured/heading" max-age-ms="200" delayed="true"/>
+    <input port="speed" property="/measured/speed" max-age-ms="200" delayed="true"/>
+    <input port="velocity-north" property="/measured/velocity-north" max-age-ms="200" delayed="true"/>
+    <input port="velocity-east" property="/measured/velocity-east" max-age-ms="200" delayed="true"/>
+    <output port="speed" property="/demand/speed"/>
+    <output port="turn-rate" property="/demand/turn-rate"/>
+  </component>
+  <component id="vehicle" type="mock.boat" rate-hz="100">
+    <parameter name="response-time" value="3" unit="s"/>
+    <parameter name="turning-radius" value="8" unit="m"/>
+    <!-- Towards the south-east. The boat drifts with it even when it does not move through the water. -->
+    <parameter name="current-north" value="-0.3" unit="m/s"/>
+    <parameter name="current-east" value="0.4" unit="m/s"/>
+    <input port="speed" property="/demand/speed" max-age-ms="500"/>
+    <input port="turn-rate" property="/demand/turn-rate" max-age-ms="500"/>
+    <output port="north" property="/true/north"/>
+    <output port="east" property="/true/east"/>
+    <output port="heading" property="/true/heading"/>
+    <output port="speed" property="/true/speed"/>
+    <output port="velocity-north" property="/true/velocity-north"/>
+    <output port="velocity-east" property="/true/velocity-east"/>
+  </component>
+  <component id="sensor" type="mock.boat-sensor" rate-hz="50">
+    <parameter name="noise" value="0.0001"/>
+    <parameter name="seed" value="7"/>
+    <parameter name="dropout-interval" value="500"/>
+    <input port="north" property="/true/north"/>
+    <input port="east" property="/true/east"/>
+    <input port="heading" property="/true/heading"/>
+    <input port="speed" property="/true/speed"/>
+    <input port="velocity-north" property="/true/velocity-north"/>
+    <input port="velocity-east" property="/true/velocity-east"/>
+    <output port="north" property="/measured/north"/>
+    <output port="east" property="/measured/east"/>
+    <output port="heading" property="/measured/heading"/>
+    <output port="speed" property="/measured/speed"/>
+    <output port="velocity-north" property="/measured/velocity-north"/>
+    <output port="velocity-east" property="/measured/velocity-east"/>
+  </component>
+</components>

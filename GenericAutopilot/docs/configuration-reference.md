@@ -56,6 +56,7 @@ register other types.
 | `demo.turntable` | → `attitude`, `angular-rate` | `angular-rate` (about the body axes), `start` (attitude) |
 | `demo.body-to-ned` | `attitude`, `body` → `ned` | |
 | `mock.rover`, `mock.multirotor` | demands → states | `response-time` |
+| `mock.boat` | demands → states | `response-time`, `turning-radius` (smallest possible), `current-north`, `current-east` |
 | `mock.<vehicle>-sensor` | states → states, measured | `noise`, `bias` (fractions of each range), `seed`, `dropout-interval` |
 | `mock.<vehicle>-controller` | states → demands | `period`, `amplitude` (fraction of each range) |
 | `replay.<id>` | → one per recorded property | |

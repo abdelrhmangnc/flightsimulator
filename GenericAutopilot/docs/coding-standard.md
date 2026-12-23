@@ -41,7 +41,8 @@ JSF++ requires approval to break any rule (AV Rules 4 and 5). It also requires e
 approved on 2026-12-22. DEV-12 was withdrawn: the code now meets Rule 168. DEV-13 to DEV-15 were
 found in the audit below and describe existing code. They were accepted on 2026-12-23, when the owner
 asked for the work to be completed without waiting for approvals; the owner did not comment on them
-individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and have not been reviewed yet.
+individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and were
+approved on 2026-12-23.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|
