@@ -188,6 +188,27 @@ TEST_F(Application_test, InvalidConfigurationWritesNoLogs)
     EXPECT_EQ(run(copy + "/signals.xml", "r"), Exit_code::invalid_configuration);
 }
 
+TEST_F(Application_test, EndlessRunIsRefused)
+{
+    const std::string copy{copy_of_configurations()};
+    replace(copy + "/shared/simulated.xml", " duration-ms=\"5000\"", "");
+    EXPECT_EQ(run(copy + "/signals.xml", "s"), Exit_code::invalid_configuration);
+    EXPECT_NE(output.str().find("duration-ms"), std::string::npos) << output.str();
+}
+
+TEST_F(Application_test, FullDiskIsReported)
+{
+    if (!std::filesystem::exists("/dev/full"))
+    {
+        GTEST_SKIP() << "needs /dev/full, which refuses every write";
+    }
+    std::filesystem::create_directories(directory + "/s");
+    std::filesystem::create_symlink("/dev/full", directory + "/s/properties.csv");
+    EXPECT_EQ(run(configurations + "/signals.xml", "s"), Exit_code::run_failed);
+    EXPECT_NE(output.str().find("logs are incomplete"), std::string::npos) << output.str();
+    EXPECT_NE(output.str().find("Ticks completed: 500 of 500"), std::string::npos) << output.str();
+}
+
 TEST_F(Application_test, UnusableLogDirectoryIsReported)
 {
     std::ofstream{directory + "/blocked"} << "a file, not a directory";

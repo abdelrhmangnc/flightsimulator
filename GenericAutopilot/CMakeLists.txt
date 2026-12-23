@@ -5,6 +5,7 @@ option(GAF_BUILD_TESTS "Build the test suite" ON)
 option(GAF_BUILD_EXAMPLES "Build the demo program" ON)
 option(GAF_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(GAF_ASSERTIONS "Terminate on a broken precondition" ON)
+option(GAF_COVERAGE "Instrument for the coverage report (Clang only)" OFF)
 set(GAF_SANITIZERS "" CACHE STRING "Value for -fsanitize=, for example address,undefined")
 
 include(cmake/Gaf_target.cmake)

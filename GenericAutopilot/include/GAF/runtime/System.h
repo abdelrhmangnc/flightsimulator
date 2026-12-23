@@ -25,7 +25,7 @@ struct Services
 class System
 {
 public:
-    explicit System(Services services);
+    explicit System(const Services& services);
     // Shuts down if that has not been done.
     ~System();
     System(const System&) = delete;

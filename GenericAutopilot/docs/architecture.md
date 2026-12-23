@@ -1,6 +1,6 @@
 # Architecture
 
-Status: **accepted 2026-12-22**. Phases 2 to 4 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
+Status: **accepted 2026-12-22**. Phases 2 to 5 are implemented; see [requirements.md](requirements.md) for status. Reasons and alternatives are in [decisions.md](decisions.md)
 (cited as D1 to D14), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
@@ -301,7 +301,6 @@ Throwaway experiments on Ubuntu 24.04 with GCC 13.3, Clang 18, and libxml2 2.9.1
 | Do they agree on rotations? | Only after a transpose, hence the convention rule in D14 |
 
 The development container also needed `libxml2-dev`, `libgtest-dev`, `libeigen3-dev`, `liberfa-dev`, and `libclang-rt-18-dev`.
-`cppcheck` is available as a package but not installed.
 
 ## 13. Extension points
 

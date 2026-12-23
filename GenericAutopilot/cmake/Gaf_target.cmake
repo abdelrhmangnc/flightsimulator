@@ -13,6 +13,11 @@ if(GAF_SANITIZERS)
     target_link_options(gaf_options INTERFACE -fsanitize=${GAF_SANITIZERS})
 endif()
 
+if(GAF_COVERAGE)
+    target_compile_options(gaf_options INTERFACE -fprofile-instr-generate -fcoverage-mapping)
+    target_link_options(gaf_options INTERFACE -fprofile-instr-generate)
+endif()
+
 # gaf_add_library(<name> SOURCES ... DEPENDS ... PRIVATE_DEPENDS ...)
 # Creates gaf_<name> with alias GAF::<name>. Framework code is built without exceptions.
 function(gaf_add_library name)

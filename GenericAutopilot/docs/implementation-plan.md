@@ -1,9 +1,10 @@
 # Implementation plan
 
 Each phase ends with a working build on GCC and Clang, passing tests, an updated traceability
-table, and a list of anything unfinished. Work stops for review between phases.
+table, and a list of anything unfinished. Work stopped for review
+between phases up to Phase 4. On 2026-12-23 the owner asked for the rest to be done without waiting.
 
-**Phases 2 to 4 are complete. Phases 3 and 4 await review.**
+**Phases 2 to 5 are complete.**
 
 | Step | Delivers | Exit criteria |
 |---|---|---|

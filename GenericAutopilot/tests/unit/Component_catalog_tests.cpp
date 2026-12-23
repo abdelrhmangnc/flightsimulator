@@ -24,6 +24,14 @@ TEST(ComponentCatalog, RejectsInconsistentContracts)
     const Parameter_descriptor bad_default[]{{"p", Property_type::real64, {}, Property_value{2.0}, 0.0, 1.0}};
     EXPECT_EQ(catalog.add({"x", Span<const Parameter_descriptor>{bad_default}, {}, {}}).code(),
               Status_code::out_of_range);
+    const Port_descriptor unnamed_port[]{{""}};
+    EXPECT_EQ(catalog.add({"x", {}, Span<const Port_descriptor>{unnamed_port}, {}}).code(),
+              Status_code::invalid_argument);
+    const Parameter_descriptor unnamed[]{{"", Property_type::real64, {}, {}, {}, {}}};
+    EXPECT_EQ(catalog.add({"x", Span<const Parameter_descriptor>{unnamed}, {}, {}}).code(),
+              Status_code::invalid_argument);
+    const Parameter_descriptor degrees[]{{"p", Property_type::real64, find_unit("deg").value(), {}, {}, {}}};
+    EXPECT_EQ(catalog.add({"x", Span<const Parameter_descriptor>{degrees}, {}, {}}).code(), Status_code::unit_mismatch);
     const Parameter_descriptor bad_type[]{{"p", Property_type::real64, {}, Property_value{true}, {}, {}}};
     EXPECT_EQ(catalog.add({"x", Span<const Parameter_descriptor>{bad_type}, {}, {}}).code(),
               Status_code::type_mismatch);

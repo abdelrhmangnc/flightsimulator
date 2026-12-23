@@ -114,6 +114,12 @@ TEST(Geodesy, RejectsBadInput)
     EXPECT_EQ(to_geodetic(Vector3{not_a_number, 0.0, 0.0}).status().code(), Status_code::not_finite);
 }
 
+TEST(LinearAlgebra, OverflowIsReported)
+{
+    const Matrix3 tiny{Matrix3::Identity() * 1.0e-300};
+    EXPECT_EQ(solve_positive_definite<3>(tiny, Vector3{1.0e300, 0.0, 0.0}).status().code(), Status_code::not_finite);
+}
+
 TEST(LinearAlgebra, SolvesAndReportsFailure)
 {
     Matrix3 a{Matrix3::Identity() * 4.0};

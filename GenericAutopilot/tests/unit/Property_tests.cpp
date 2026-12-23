@@ -205,6 +205,18 @@ TEST_F(Property_store_test, StalenessDependsOnTheReader)
               Status_code::invalid_argument);
 }
 
+TEST_F(Property_store_test, ValuesFromTheFutureAreNotTrusted)
+{
+    // Otherwise a source with a wrong clock could fail without its data ever becoming stale.
+    auto output = store.claim_output<float64>("/a/out", m, writer).value();
+    const auto strict = store.resolve_input<float64>("/a/out", {m, Duration::from_ns(10), false}).value();
+    const auto relaxed = store.resolve_input<float64>("/a/out", {m, {}, false}).value();
+    ASSERT_TRUE(output.write(3.0, at(100)).is_ok());
+    EXPECT_EQ(strict.read(at(99)).quality, Quality::invalid);
+    EXPECT_EQ(relaxed.read(at(99)).quality, Quality::invalid);
+    EXPECT_EQ(strict.read(at(100)).quality, Quality::valid);
+}
+
 TEST_F(Property_store_test, ConstantsNeverGoStale)
 {
     const auto input = store.resolve_input<float64>("/a/constant", {m, Duration::from_ns(1), false}).value();

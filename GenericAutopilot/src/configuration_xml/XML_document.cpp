@@ -143,8 +143,14 @@ bool expand_includes(HAL::File_system& files,
         }
         node = next;
     }
-    static_cast<void>(xmlReconciliateNs(&schema, root));
-    return true;
+    // Without this, copied nodes would refer to namespaces of the document they came from.
+    const bool is_consistent{xmlReconciliateNs(&schema, root) >= 0};
+    if (!is_consistent)
+    {
+        report.push_back(
+            {Status_code::invalid_configuration, {path, 0}, "cannot resolve the namespaces of the schema"});
+    }
+    return is_consistent;
 }
 
 } // namespace

@@ -66,8 +66,24 @@ Quality quality_for_reader(const Quality quality,
                            const Duration max_age,
                            const Time_point now) noexcept
 {
-    const bool can_age{(access != Access::constant) && (max_age.ns() > 0) && (quality == Quality::valid)};
-    return (can_age && ((now - time).ns() > max_age.ns())) ? Quality::stale : quality;
+    Quality result{quality};
+    if ((access != Access::constant) && (quality == Quality::valid))
+    {
+        const Duration age{now - time};
+        if (age.ns() < 0)
+        {
+            result = Quality::invalid;
+        }
+        else if ((max_age.ns() > 0) && (age.ns() > max_age.ns()))
+        {
+            result = Quality::stale;
+        }
+        else
+        {
+            // Recent enough for this reader.
+        }
+    }
+    return result;
 }
 
 template <typename T>

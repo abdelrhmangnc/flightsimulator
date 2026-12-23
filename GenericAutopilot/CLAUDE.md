@@ -35,4 +35,7 @@ education only.
 Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All four must pass. Then:
     find include src tests examples -name '*.h' -o -name '*.cpp' | xargs clang-format -i
     find src examples -name "*.cpp" | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
-Packages (Ubuntu 24.04): ninja-build clang libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev
+    cppcheck --std=c++17 --enable=warning,performance,portability --inline-suppr --error-exitcode=1 -I include -I examples src examples --quiet
+`tools/coverage.sh` prints coverage. If `regression_baselines` fails, find out why before updating the
+baselines (`docs/verification.md`).
+Packages (Ubuntu 24.04): ninja-build cppcheck llvm clang libclang-rt-18-dev libxml2-dev libeigen3-dev liberfa-dev libgtest-dev

@@ -1,0 +1,12 @@
+ticks completed: 1500
+end time (ns): 15000000000
+log records dropped: 0
+events dropped: 0
+
+events (timing events are in timing.csv):
+  state changed: 4
+  input became stale: 4
+
+components:
+  recording: executed 750 times, last health healthy, detail 0
+  controller: executed 150 times, last health healthy, detail 0

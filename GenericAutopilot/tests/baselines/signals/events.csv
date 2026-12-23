@@ -1,0 +1,9 @@
+time-ns,severity,event,source,property,detail,value
+0,info,state changed,framework,,1,
+0,info,state changed,framework,,2,
+0,info,state changed,framework,,3,
+2060000000,warning,input became stale,filter,/signal/received,0,
+2060000000,warning,health changed,filter,,0,
+3000000000,info,input recovered,filter,/signal/received,0,
+3000000000,info,health changed,filter,,0,
+5000000000,info,state changed,framework,,6,

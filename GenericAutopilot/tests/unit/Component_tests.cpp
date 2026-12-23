@@ -6,6 +6,8 @@
 #include <Fakes.h>
 #include <gtest/gtest.h>
 
+#include <set>
+
 using namespace GAF;
 using Testing::Probe_script;
 using State = Component_state;
@@ -38,6 +40,23 @@ TEST(ComponentState, EveryTransition)
             }
         }
     }
+}
+
+TEST(StateText, EveryValueIsDistinct)
+{
+    std::set<std::string_view> texts{};
+    for (std::size_t i{0U}; i < 6U; ++i)
+    {
+        texts.insert(to_text(static_cast<State>(i)));
+    }
+    EXPECT_EQ(texts.size(), 6U);
+    texts.clear();
+    for (std::size_t i{0U}; i < 7U; ++i)
+    {
+        texts.insert(to_text(static_cast<System_state>(i)));
+    }
+    EXPECT_EQ(texts.size(), 7U);
+    EXPECT_EQ(texts.count("unknown"), 0U);
 }
 
 TEST(SystemState, EveryTransition)

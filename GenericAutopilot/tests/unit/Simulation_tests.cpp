@@ -213,6 +213,28 @@ INSTANTIATE_TEST_SUITE_P(
                     Mistake{"SameName", header + "0,/a/b,float64,1,5,valid\n1,/a-b,float64,1,5,valid\n", 3}),
     [](const testing::TestParamInfo<Mistake>& mistake) { return mistake.param.name; });
 
+TEST(Replay, SurvivesDamageAtEveryByte)
+{
+    const std::string valid{header + "10,/a/b,float64,m,1.5,valid\n11,/note,text,1,\"x,y\",valid\n"};
+    const std::string damage{",\"\n9\0\xFF", 6U};
+    const auto expect_reason = [](const std::string& text, const std::size_t position)
+    {
+        Configuration_report report{};
+        const bool is_ok{parse_recording(text, "r.csv", report).is_ok()};
+        EXPECT_EQ(is_ok, report.empty()) << position;
+    };
+    for (std::size_t i{0U}; i < valid.size(); ++i)
+    {
+        expect_reason(valid.substr(0U, i), i);
+        for (const char byte : damage)
+        {
+            std::string changed{valid};
+            changed[i] = byte;
+            expect_reason(changed, i);
+        }
+    }
+}
+
 TEST(Replay, FollowsTheRecording)
 {
     Configuration_report report{};

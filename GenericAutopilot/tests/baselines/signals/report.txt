@@ -1,0 +1,18 @@
+ticks completed: 500
+end time (ns): 5000000000
+log records dropped: 0
+events dropped: 0
+
+events (timing events are in timing.csv):
+  state changed: 4
+  health changed: 2
+  input became stale: 1
+  input recovered: 1
+
+components:
+  generator: executed 500 times, last health healthy, detail 0
+  interruption: executed 500 times, last health healthy, detail 0
+  filter: executed 250 times, last health healthy, detail 0
+  counter: executed 50 times, last health healthy, detail 0
+  sender: executed 50 times, last health healthy, detail 0
+  receiver: executed 50 times, last health healthy, detail 0

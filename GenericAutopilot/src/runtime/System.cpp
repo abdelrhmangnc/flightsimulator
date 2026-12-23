@@ -33,7 +33,7 @@ struct System::Parts
     Output_port<std::int64_t> error_count{};
 };
 
-System::System(const Services services) : services_{services}
+System::System(const Services& services) : services_{services}
 {
 }
 

@@ -3,8 +3,8 @@
 A vehicle-independent C++17 framework for building, configuring, and testing autopilot
 software components in simulation. For civilian robotics research and education.
 
-**Status: Phase 4 of 6.** Complete simulated systems can be configured in XML, run, logged, and replayed.
-Regression baselines and the developer guide are still to come.
+**Status: Phase 5 of 6.** Complete simulated systems can be configured in XML, run, logged, and replayed.
+The developer guide is still to come.
 
 This is not flight-ready software. It contains no operational control algorithms and issues no
 physical actuator commands, and it makes no claim of compliance with, or certification to, any
@@ -17,6 +17,7 @@ standard.
 | [Interfaces](docs/interfaces.md) | Public C++ API |
 | [Configuration reference](docs/configuration-reference.md) | XML files and rules |
 | [Logs and reports](docs/logging.md) | Files that a run writes, and replay |
+| [Verification](docs/verification.md) | What was checked, failure modes, and known gaps |
 | [Requirements](docs/requirements.md) | Requirements, assumptions, and traceability |
 | [Coding standard](docs/coding-standard.md) | Rules, enforcement, and JSF++ deviations |
 | [Implementation plan](docs/implementation-plan.md) | Phases 2 to 6 and their exit criteria |

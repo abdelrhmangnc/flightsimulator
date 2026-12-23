@@ -1,0 +1,9 @@
+time-ns,severity,event,source,property,detail,value
+0,info,state changed,framework,,1,
+0,info,state changed,framework,,2,
+0,info,state changed,framework,,3,
+10300000000,warning,input became stale,controller,/measured/north,0,
+10300000000,warning,input became stale,controller,/measured/east,0,
+10300000000,warning,input became stale,controller,/measured/heading,0,
+10300000000,warning,input became stale,controller,/measured/speed,0,
+15000000000,info,state changed,framework,,6,

@@ -76,7 +76,8 @@ Exit_code run(const Options& options, std::ostream& output)
     Desktop::Steady_time steady_time{};
     Desktop::Steady_stopwatch stopwatch{};
     const bool is_simulated{description.simulation.clock == Clock_mode::simulated};
-    HAL::Time_service& time{is_simulated ? static_cast<HAL::Time_service&>(simulated_time) : steady_time};
+    HAL::Time_service& time{is_simulated ? static_cast<HAL::Time_service&>(simulated_time)
+                                         : static_cast<HAL::Time_service&>(steady_time)};
     const std::string log_path{options.output_directory.empty() ? description.logging.output_directory
                                                                 : options.output_directory};
     Desktop::Desktop_output_directory logs{log_path};

@@ -219,6 +219,30 @@ TEST(Loader, MissingRootOrSchemasAreReported)
     EXPECT_NE(all_text(report).find("/nowhere/system.xsd"), std::string::npos);
 }
 
+// The schemas are part of the installation, so damage to them must not pass unnoticed either.
+TEST(Loader, DamagedSchemasAreReported)
+{
+    const std::string included{schema_directory + "/common.xsd"};
+    const std::string including{schema_directory + "/system.xsd"};
+    const std::string empty_schema{"<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"/>"};
+    const std::vector<std::pair<std::string, std::string>> cases{
+        {included, "not XML"},
+        {included, empty_schema}, // the types that system.xsd needs are missing
+        {included, std::string(17U * 1024U * 1024U, ' ')},
+        {including, "<not-a-schema/>"},
+        {including, empty_schema}, // does not declare the element
+    };
+    for (const auto& damaged : cases)
+    {
+        Memory_file_system files{};
+        files.files = valid_files();
+        files.files[damaged.first] = damaged.second;
+        Configuration_report report{};
+        EXPECT_FALSE(load_configuration(files, "cfg/system.xml", schema_directory, report).is_ok());
+        EXPECT_FALSE(report.empty()) << damaged.first << ": " << damaged.second.substr(0U, 60U);
+    }
+}
+
 TEST(Loader, SurvivesTruncationAtEveryByte)
 {
     std::map<std::string, std::string> valid{valid_files()};
@@ -239,6 +263,33 @@ TEST(Loader, SurvivesTruncationAtEveryByte)
             ASSERT_FALSE(report.empty());
         }
     }
+}
+
+// Nothing may be refused without a reason, or crash. (Some changes, as in a name, leave a valid file.)
+TEST(Loader, SurvivesDamageAtEveryByte)
+{
+    std::map<std::string, std::string> valid{valid_files()};
+    valid["cfg/system.xml"] = "<system schema-version=\"1.0\" name=\"demo\" base-rate-hz=\"100\">"
+                              "<include category=\"components\" file=\"components.xml\"/></system>\n";
+    const std::string& content{valid.at("cfg/components.xml")};
+    const std::string damage{"<\"9\0\xFF", 5U};
+    std::int64_t refused{0};
+    for (std::size_t i{0U}; i < content.size(); ++i)
+    {
+        Memory_file_system files{};
+        files.files = valid;
+        files.files["cfg/components.xml"][i] = damage[i % damage.size()];
+        Configuration_report report{};
+        const Result<System_description> loaded{load_configuration(files, "cfg/system.xml", schema_directory, report)};
+        ASSERT_EQ(loaded.is_ok(), report.empty()) << i;
+        refused += loaded.is_ok() ? 0 : 1;
+        if (loaded.is_ok())
+        {
+            const Status checked{validate(loaded.value(), Testing::make_catalog(), report)};
+            ASSERT_EQ(checked.is_ok(), report.empty()) << i;
+        }
+    }
+    EXPECT_GT(refused, static_cast<std::int64_t>(content.size()) / 2);
 }
 
 TEST_P(Configuration_mistake, IsReportedWhereItIs)

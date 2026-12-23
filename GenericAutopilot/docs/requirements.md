@@ -5,7 +5,7 @@ Status: **accepted 2026-12-22**. "§" refers to sections of the original project
 Verification methods: **U** unit test, **I** integration test, **F** fault injection, **G** regression
 baseline, **A** automated build or analysis check, **R** review.
 
-## Status after Phase 4
+## Status after Phase 5
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -28,11 +28,11 @@ baseline, **A** automated build or analysis check, **R** review.
 | CTL-2 | Done | Review: mock controllers are open loop, and actuators have metadata only |
 | HAL-1, HAL-2 | Done | `Clocks.*`, `LoopbackChannel.*`, `PersistentStores.*`, `OutputDirectory.*`, `DescribedActuators.*`, `Replay.*` |
 | SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*`, `Application_test.FatalFaultIsReported` |
-| SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*`, `Application_test.RejectedNumberDoesNotStopTheRun` |
-| SAF-6 | Done for tested failures | Fault tests above. Systematic review in Phase 5 |
-| SIM-1 | Partial | `Application_test.SimulatedRunsAreByteIdentical`. Stored baselines in Phase 5 |
+| SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*`, `Sensor_fault.*`, `Application_test.RejectedNumberDoesNotStopTheRun` |
+| SAF-6 | Done | `RandomFaults.*`, `Sensor_fault.*`, `UncheckedDescription.*`, and the review in [verification.md](verification.md), which also lists failures that nothing detects |
+| SIM-1 | Done | `Application_test.SimulatedRunsAreByteIdentical`, `regression_baselines` |
 | SIM-2, SIM-3 | Done | `Replay.*`, `Recording_mistake.*`, `Library_test.VehicleLoopRepeatsAfterReset`, `convention_check` |
-| TST-1 | Partial | All kinds exist except stored regression baselines (Phase 5) |
+| TST-1 | Done | Unit, integration, configuration, lifecycle, scheduler, fault, numerical, and regression tests exist |
 | MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
 | LOG-1, LOG-2, LOG-3 | Done | `Run_log_test.*`, `Application_test.*` |
 | LOG-4 | Done | `Run_log_test.DoesNotAllocateWhileRunning`. File writes happen after the components, and may block ([logging.md](logging.md)) |

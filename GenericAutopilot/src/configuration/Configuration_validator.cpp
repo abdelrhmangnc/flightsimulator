@@ -1,6 +1,7 @@
 // Semantic validation of a system description.
 #include <GAF/configuration/Configuration_validator.h>
 
+#include <limits>
 #include <map>
 #include <set>
 
@@ -51,6 +52,7 @@ public:
 
     void run()
     {
+        check_settings();
         check_properties();
         collect_components();
         for (const Component_description& component : system_.components)
@@ -65,6 +67,36 @@ public:
     }
 
 private:
+    // The schemas check these limits too, but a description built in code has not passed a schema.
+    void check_settings()
+    {
+        constexpr std::int32_t largest_rate{1'000'000};
+        constexpr std::int32_t largest_capacity{16'777'216};
+        check_range("base rate", system_.base_rate_hz, 1, largest_rate);
+        check_range("event queue capacity", system_.diagnostics.event_queue_capacity, 1, largest_capacity);
+        check_range("external write capacity", system_.diagnostics.external_write_capacity, 1, largest_capacity);
+        check_range("log queue capacity", system_.logging.queue_capacity, 1, largest_capacity);
+        check_range("overrun limit", system_.diagnostics.max_deadline_overruns, 0,
+                    std::numeric_limits<std::int32_t>::max());
+        if (system_.simulation.duration.ns() < 0)
+        {
+            add(report_, Status_code::out_of_range, {}, "duration is negative");
+        }
+    }
+
+    void check_range(const std::string& name,
+                     const std::int32_t value,
+                     const std::int32_t minimum,
+                     const std::int32_t maximum)
+    {
+        if ((value < minimum) || (value > maximum))
+        {
+            add(report_, Status_code::out_of_range, {},
+                name + " of " + std::to_string(value) + " is not between " + std::to_string(minimum) + " and " +
+                    std::to_string(maximum));
+        }
+    }
+
     void check_properties()
     {
         for (const Property_declaration& property : system_.properties)
@@ -114,10 +146,10 @@ private:
                 add(report_, Status_code::out_of_range, component.where,
                     subject + " phase must be less than its period of " + std::to_string(divider) + " ticks");
             }
-            if (component.budget.ns() > tick_time(1, system_.base_rate_hz).ns())
+            if ((component.budget.ns() < 0) || (component.budget.ns() > tick_time(1, system_.base_rate_hz).ns()))
             {
                 add(report_, Status_code::out_of_range, component.where,
-                    subject + " time budget is longer than one base tick");
+                    subject + " time budget is negative or longer than one base tick");
             }
         }
         for (const Order_constraint& constraint : component.order)
@@ -163,6 +195,11 @@ private:
             {
                 add(report_, Status_code::already_exists, connection.where,
                     subject + quoted(connection.port) + " is connected twice");
+            }
+            if (connection.max_age.ns() < 0)
+            {
+                add(report_, Status_code::out_of_range, connection.where,
+                    subject + quoted(connection.port) + " has a negative maximum age");
             }
             const Port_descriptor* const port{find_by_name(ports, connection.port)};
             if (port == nullptr)

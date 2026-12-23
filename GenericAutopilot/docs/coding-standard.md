@@ -28,6 +28,7 @@ Rule numbers below were checked against [document 2RDU00001 Rev C, December 2005
 | Returned errors are tested | 115 | `[[nodiscard]]`, warnings as errors |
 | No exact floating-point equality tests | 202 | `-Wfloat-equal` |
 | Fixed-width types | 209 | `check_conventions.py` |
+| No defects known to a second analyzer | | cppcheck (CI) |
 | Warnings are fixed, not suppressed. An unavoidable suppression has a reason beside it | 218 | Review |
 
 Warning set: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast
@@ -37,8 +38,10 @@ Warning set: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -
 
 JSF++ requires approval to break any rule (AV Rules 4 and 5). It also requires each deviation from a
 "shall" rule to be documented in the file that contains it (AV Rule 6). DEV-1 to DEV-11 were
-approved on 2026-12-22. DEV-12 was withdrawn: the code now meets Rule 168. **DEV-13 to DEV-15 await
-approval.** They were found in the audit below and describe existing code.
+approved on 2026-12-22. DEV-12 was withdrawn: the code now meets Rule 168. DEV-13 to DEV-15 were
+found in the audit below and describe existing code. They were accepted on 2026-12-23, when the owner
+asked for the work to be completed without waiting for approvals; the owner did not comment on them
+individually.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|

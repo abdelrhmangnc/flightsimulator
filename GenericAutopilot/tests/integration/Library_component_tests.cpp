@@ -158,6 +158,30 @@ TEST_F(Library_test, StateOutsideItsRangeIsAFault)
     EXPECT_DOUBLE_EQ(std::get<float64>(read("/echo").value), 6.0); // never published
 }
 
+TEST_F(Library_test, UnreadableMessagesAreFaults)
+{
+    for (const std::string& message : {std::string{"not a number\n"}, std::string(100U, '7')})
+    {
+        load("signals.xml");
+        ASSERT_TRUE(channels.at("link") != nullptr);
+        component("sender").phase_ticks = 9; // leaves the first message to this test
+        component("receiver").order.clear();
+        component("receiver").on_fault = Fault_policy::isolate_component;
+        registry = Testing::make_probe_registry(script);
+        System damaged{Services{time, stopwatch}};
+        // A smaller channel could not hold the message at once.
+        channels["link"] = std::make_unique<Simulation::Loopback_channel>(256U);
+        ASSERT_TRUE(Demo::register_demo_components(registry, channels).is_ok());
+        ASSERT_TRUE(damaged.configure(description, registry, report).is_ok()) << to_text(report.at(0U));
+        ASSERT_TRUE(damaged.initialize().is_ok());
+        ASSERT_TRUE(damaged.start().is_ok());
+        ASSERT_TRUE(channels.at("link")->try_send(Span<const char>{message.data(), message.size()}).is_ok());
+        ASSERT_TRUE(damaged.step().is_ok());
+        EXPECT_EQ(damaged.events()->count(Event_code::component_fault), 1) << message;
+        registry = Testing::make_probe_registry(script);
+    }
+}
+
 TEST_F(Library_test, VehicleLoopRepeatsAfterReset)
 {
     load("rover.xml");

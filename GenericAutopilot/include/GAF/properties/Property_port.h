@@ -47,6 +47,7 @@ struct Property_slot
 };
 
 // Quality as seen by a reader that accepts values up to max_age old. Zero disables the check.
+// A value from the future is invalid: its source has a wrong clock, so its age cannot be judged.
 Quality quality_for_reader(Quality quality, Time_point time, Access access, Duration max_age, Time_point now) noexcept;
 
 template <typename T>

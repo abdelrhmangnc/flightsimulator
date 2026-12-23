@@ -421,3 +421,32 @@ TEST_F(System_test, FailureToWriteTheReportIsVisible)
     logged.shut_down();
     EXPECT_EQ(logged.log_status().code(), Status_code::io_error);
 }
+
+TEST_F(System_test, ReportAndSnapshotNameHealthAndAccess)
+{
+    add_probe(description, "a", "", 1000);
+    add_probe(description, "b", "", 1000).on_fault = Fault_policy::isolate_component;
+    for (const auto& [path, access] :
+         {std::pair{"/fixed", Access::constant}, std::pair{"/outside", Access::external_write}})
+    {
+        Property_declaration property{};
+        property.definition.path = path;
+        property.definition.access = access;
+        description.properties.push_back(property);
+    }
+    script.reports["a"] = {Health::degraded, 7};
+    script.reports["b"] = {Health::failed, 8};
+    Testing::Memory_directory files{};
+    System logged{Services{time, stopwatch, &files}};
+    ASSERT_TRUE(logged.configure(description, registry, report).is_ok());
+    ASSERT_TRUE(logged.initialize().is_ok());
+    ASSERT_TRUE(logged.start().is_ok());
+    ASSERT_TRUE(logged.run(2).is_ok());
+    logged.shut_down();
+    const std::string& written{files.files["report.txt"]};
+    EXPECT_NE(written.find("a: executed 2 times, last health degraded, detail 7"), std::string::npos) << written;
+    EXPECT_NE(written.find("b: executed 1 times, last health failed, detail 8"), std::string::npos) << written;
+    const std::string& snapshot{files.files["configuration.txt"]};
+    EXPECT_NE(snapshot.find("/fixed float64 1 written-by constant"), std::string::npos) << snapshot;
+    EXPECT_NE(snapshot.find("/outside float64 1 written-by external"), std::string::npos) << snapshot;
+}
