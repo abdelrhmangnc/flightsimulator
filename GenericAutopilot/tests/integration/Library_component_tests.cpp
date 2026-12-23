@@ -5,6 +5,7 @@
 #include <GAF/demo/Demo_components.h>
 #include <GAF/desktop/Desktop_file_system.h>
 #include <GAF/runtime/System.h>
+#include <GAF/simulation/Hold_controllers.h>
 #include <GAF/simulation/Mock_services.h>
 #include <GAF/simulation/Mock_vehicles.h>
 
@@ -89,6 +90,7 @@ protected:
         channels = Simulation::create_channels(description.channels, report);
         ASSERT_TRUE(Demo::register_demo_components(registry, channels).is_ok());
         ASSERT_TRUE(Simulation::register_mock_vehicles(registry).is_ok());
+        ASSERT_TRUE(Simulation::register_hold_controllers(registry).is_ok());
     }
     void start()
     {
@@ -124,29 +126,56 @@ protected:
         ASSERT_TRUE(system.start().is_ok());
         EXPECT_EQ(record(ticks), first);
     }
-    // The vehicle of an example alone, with fixed demands. A demand that is left out is never valid.
-    void start_vehicle(const std::string& name, const std::map<std::string, float64>& demands)
+    // The vehicle of an example alone, with these demands. They either last, or come once at the start and go
+    // stale half a second later.
+    void start_vehicle(const std::string& name,
+                       const std::map<std::string, float64>& demands,
+                       const Access access = Access::constant)
     {
         load(name);
+        start_vehicle_with(demands, access);
+    }
+    void start_vehicle_with(const std::map<std::string, float64>& demands, const Access access)
+    {
         description.components = {Component_description{component("vehicle")}};
         for (Property_declaration& property : description.properties)
         {
             const auto demand = demands.find(property.definition.path);
             if (demand != demands.end())
             {
-                property.definition.access = Access::constant;
+                property.definition.access = access;
                 property.definition.default_value = demand->second;
-            }
-            else if (property.definition.path.rfind("/demand/", 0U) == 0U)
-            {
-                property.definition.access = Access::external_write; // which nobody does
-            }
-            else
-            {
-                // A state, which the vehicle writes.
             }
         }
         start();
+    }
+    // One of the hold controllers of helicopter-hold.xml alone. A measurement either lasts, or comes once at
+    // the start and goes stale.
+    void start_hold(const std::string& axis,
+                    const float64 measured,
+                    const float64 target,
+                    const Access access = Access::constant)
+    {
+        load("helicopter-hold.xml");
+        description.components = {Component_description{component(axis + "-hold")}};
+        for (Property_declaration& property : description.properties)
+        {
+            if (property.definition.path == ("/measured/" + axis))
+            {
+                property.definition.access = access;
+                property.definition.default_value = measured;
+            }
+            else if (property.definition.path == ("/target/" + axis))
+            {
+                property.definition.default_value = target;
+            }
+            else
+            {
+                // Not used by this controller, or its demand.
+            }
+        }
+        start();
+        ASSERT_TRUE(system.step().is_ok());
     }
     float64 number(const std::string& path)
     {
@@ -236,12 +265,15 @@ TEST_F(Library_test, BoatDriftsButCannotTurnWithoutSpeed)
     EXPECT_NEAR(number("/true/east"), 4.0, 1.0e-9);
 }
 
-TEST_F(Library_test, BoatWithoutDemandsDrifts)
+TEST_F(Library_test, BoatThatLosesItsDemandsComesToRestInTheWater)
 {
-    start_vehicle("boat.xml", {});
-    ASSERT_TRUE(system.run(1000).is_ok());
-    EXPECT_NEAR(number("/true/north"), -3.0, 1.0e-9);
-    EXPECT_NEAR(number("/true/east"), 4.0, 1.0e-9);
+    start_vehicle("boat.xml", {{"/demand/speed", 4.0}, {"/demand/turn-rate", 0.5}}, Access::external_write);
+    ASSERT_TRUE(system.run(50).is_ok());
+    EXPECT_GT(number("/true/speed"), 0.5);
+    ASSERT_TRUE(system.run(10000).is_ok());
+    EXPECT_NEAR(number("/true/speed"), 0.0, 1.0e-6);
+    EXPECT_NEAR(number("/true/velocity-north"), -0.3, 1.0e-6); // only the current
+    EXPECT_NEAR(number("/true/velocity-east"), 0.4, 1.0e-6);
 }
 
 TEST_F(Library_test, BoatTurnsNoTighterThanItsRadius)
@@ -311,12 +343,23 @@ TEST_F(Library_test, HelicopterFliesAlongItsOwnAxes)
     EXPECT_DOUBLE_EQ(number("/true/climb-rate"), 0.0);
 }
 
-TEST_F(Library_test, HelicopterWithoutDemandsStaysWhereItIs)
+TEST_F(Library_test, HelicopterThatLosesItsDemandsHovers)
 {
-    start_vehicle("helicopter.xml", {});
-    ASSERT_TRUE(system.run(2000).is_ok());
-    EXPECT_DOUBLE_EQ(number("/true/height"), 0.0);
-    EXPECT_DOUBLE_EQ(number("/true/rotor-speed"), 1.0);
+    load("helicopter.xml");
+    component("vehicle").parameters = {{"spin-up-time", "0.1", "s", {}}};
+    start_vehicle_with({{"/demand/speed-forward", 20.0},
+                        {"/demand/speed-right", 5.0},
+                        {"/demand/climb-rate", 4.0},
+                        {"/demand/turn-rate", 0.5}},
+                       Access::external_write);
+    ASSERT_TRUE(system.run(50).is_ok());
+    EXPECT_GT(number("/true/velocity-north"), 1.0);
+    ASSERT_TRUE(system.run(5000).is_ok());
+    EXPECT_GT(number("/true/height"), 0.5); // still in the air
+    for (const char* const state : {"velocity-north", "velocity-east", "climb-rate"})
+    {
+        EXPECT_NEAR(number(std::string{"/true/"} + state), 0.0, 1.0e-6) << state;
+    }
 }
 
 TEST_F(Library_test, HelicopterLoopRepeatsAfterReset)
@@ -324,6 +367,77 @@ TEST_F(Library_test, HelicopterLoopRepeatsAfterReset)
     load("helicopter.xml");
     start();
     expect_same_after_reset(2500); // it is in the air by then
+}
+
+TEST_F(Library_test, HeightHoldDemandsTheErrorOverItsTimeConstant)
+{
+    start_hold("height", 20.0, 22.0);
+    EXPECT_DOUBLE_EQ(number("/demand/climb-rate"), 0.5);
+}
+
+TEST_F(Library_test, HeightHoldLimitsItsDemand)
+{
+    start_hold("height", 400.0, 10.0);
+    EXPECT_DOUBLE_EQ(number("/demand/climb-rate"), -3.0);
+}
+
+TEST_F(Library_test, HeadingHoldTurnsTheShorterWay)
+{
+    start_hold("heading", 3.0, -3.0);
+    EXPECT_NEAR(number("/demand/turn-rate"), (6.283185307179586 - 6.0) / 4.0, 1.0e-12);
+}
+
+TEST_F(Library_test, HoldDemandsNothingOnceItsMeasurementIsLost)
+{
+    start_hold("height", 0.0, 100.0, Access::external_write);
+    EXPECT_DOUBLE_EQ(number("/demand/climb-rate"), 3.0);
+    ASSERT_TRUE(system.run(50).is_ok());
+    EXPECT_DOUBLE_EQ(number("/demand/climb-rate"), 0.0);
+    EXPECT_EQ(read("/demand/climb-rate").quality, Quality::valid);
+}
+
+TEST_F(Library_test, HelicopterReachesAndHoldsItsTargets)
+{
+    load("helicopter-hold.xml");
+    start();
+    float64 highest{0.0};
+    for (int tick{0}; tick < 6000; ++tick)
+    {
+        ASSERT_TRUE(system.step().is_ok());
+        highest = std::max(highest, number("/true/height"));
+        if (tick >= 4500)
+        {
+            ASSERT_NEAR(number("/true/height"), 30.0, 0.2) << tick;
+            ASSERT_NEAR(number("/true/heading"), -1.5, 0.01) << tick;
+        }
+    }
+    EXPECT_LT(highest, 30.5); // hardly overshoots
+}
+
+// The same controller, unchanged, for a vehicle of another kind.
+TEST_F(Library_test, HeadingHoldSteersTheBoat)
+{
+    load("helicopter-hold.xml");
+    const Component_description hold{component("heading-hold")};
+    const Property_declaration target{*std::find_if(description.properties.begin(), description.properties.end(),
+                                                    [](const Property_declaration& property)
+                                                    { return property.definition.path == "/target/heading"; })};
+    registry = Testing::make_probe_registry(script);
+    load("boat.xml");
+    description.components = {hold, Component_description{component("vehicle")},
+                              Component_description{component("sensor")}};
+    description.properties.push_back(target);
+    for (Property_declaration& property : description.properties)
+    {
+        if (property.definition.path == "/demand/speed")
+        {
+            property.definition.access = Access::constant;
+            property.definition.default_value = 2.0;
+        }
+    }
+    start();
+    ASSERT_TRUE(system.run(9000).is_ok());
+    EXPECT_NEAR(number("/true/heading"), -1.5, 0.05);
 }
 
 TEST_F(Library_test, VehicleLoopRepeatsAfterReset)

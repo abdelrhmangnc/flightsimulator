@@ -1,0 +1,20 @@
+<logging schema-version="1.0" output-directory="log/helicopter-hold">
+  <record property="/demand/climb-rate" rate-hz="10"/>
+  <record property="/demand/turn-rate" rate-hz="10"/>
+  <record property="/true/north" rate-hz="10"/>
+  <record property="/true/east" rate-hz="10"/>
+  <record property="/true/height" rate-hz="10"/>
+  <record property="/true/heading" rate-hz="10"/>
+  <record property="/true/velocity-north" rate-hz="10"/>
+  <record property="/true/velocity-east" rate-hz="10"/>
+  <record property="/true/climb-rate" rate-hz="10"/>
+  <record property="/true/rotor-speed" rate-hz="10"/>
+  <record property="/measured/north" rate-hz="10"/>
+  <record property="/measured/east" rate-hz="10"/>
+  <record property="/measured/height" rate-hz="10"/>
+  <record property="/measured/heading" rate-hz="10"/>
+  <record property="/measured/velocity-north" rate-hz="10"/>
+  <record property="/measured/velocity-east" rate-hz="10"/>
+  <record property="/measured/climb-rate" rate-hz="10"/>
+  <record property="/measured/rotor-speed" rate-hz="10"/>
+</logging>

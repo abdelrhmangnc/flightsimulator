@@ -62,13 +62,15 @@ This runs one simulated minute in a fraction of a second and writes CSV files to
 | `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |
 | `signals-real-time.xml` | The same system paced by the real clock |
 | `rover.xml`, `multirotor.xml`, `boat.xml`, `helicopter.xml` | The same loop with four different mock vehicles. Only configuration differs. The boat drifts with a current and can turn only while moving. The helicopter lifts off once its rotor is up to speed |
+| `helicopter-hold.xml` | The helicopter climbs to a height, turns to a heading, and holds both |
 | `attitude.xml` | Vector and attitude properties: an arm on a tilted turntable |
 | `tutorial.xml` | The system built in the developer guide |
 | `jsbsim-airplane.xml`, `jsbsim-glider.xml` | Realistic airplanes, in the [optional build with JSBSim](docs/jsbsim.md) |
 | `replay.xml` | Recorded data in place of a vehicle, and what happens when it ends |
 
-Apart from the JSBSim airplanes, the vehicles are mocks with simplified motion. All controllers
-are open-loop mocks.
+Apart from the JSBSim airplanes, the vehicles are mocks with simplified motion. Controllers
+are open-loop mocks, except in `helicopter-hold.xml`: its two teaching controllers work on the mock vehicles and
+must not be used to operate a real one.
 
 ## License
 

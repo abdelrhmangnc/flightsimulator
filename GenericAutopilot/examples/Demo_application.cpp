@@ -11,6 +11,7 @@
 #include <GAF/jsbsim/Jsbsim_vehicle.h>
 #endif
 #include <GAF/runtime/System.h>
+#include <GAF/simulation/Hold_controllers.h>
 #include <GAF/simulation/Mock_services.h>
 #include <GAF/simulation/Mock_vehicles.h>
 #include <GAF/simulation/Replay.h>
@@ -27,7 +28,8 @@ Status register_components(Component_registry& registry, HAL::Byte_channels& cha
     Status result{};
     for (const Status status :
          {Demo::register_demo_components(registry, channels), Simulation::register_mock_vehicles(registry),
-          Tutorial::register_position_switch(registry), Tutorial::register_cart(registry)})
+          Simulation::register_hold_controllers(registry), Tutorial::register_position_switch(registry),
+          Tutorial::register_cart(registry)})
     {
         result = result.is_ok() ? status : result;
     }

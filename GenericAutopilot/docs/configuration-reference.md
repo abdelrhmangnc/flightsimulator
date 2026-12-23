@@ -60,6 +60,8 @@ register other types.
 | `mock.helicopter` | demands → states | `response-time`, `spin-up-time` (of the rotor, before it can lift off) |
 | `mock.<vehicle>-sensor` | states → states, measured | `noise`, `bias` (fractions of each range), `seed`, `dropout-interval` |
 | `mock.<vehicle>-controller` | states → demands | `period`, `amplitude` (fraction of each range) |
+| `simulation.height-hold` | `height`, `target` → `climb-rate` | `time-constant`. Teaching controller, for simulation only |
+| `simulation.heading-hold` | `heading`, `target` → `turn-rate` | `time-constant`. Teaching controller, for simulation only |
 | `replay.<id>` | → one per recorded property | |
 | `tutorial.cart`, `tutorial.position-switch` | See the [developer guide](developer-guide.md) | |
 

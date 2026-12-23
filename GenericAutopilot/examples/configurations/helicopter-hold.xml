@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- The mock helicopter climbs to a height and turns to a heading, and holds both. For simulation only. -->
+<system schema-version="1.0" name="helicopter-hold" base-rate-hz="100">
+  <include category="properties" file="helicopter-hold/properties.xml"/>
+  <include category="components" file="helicopter-hold/components.xml"/>
+  <include category="vehicle" file="helicopter/vehicle.xml"/>
+  <include category="logging" file="helicopter-hold/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

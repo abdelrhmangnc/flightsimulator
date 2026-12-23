@@ -5,6 +5,7 @@ education only.
 
 ## Scope limits
 - No operational control laws, flight-ready control loops, or physical actuator commands. Use mocks.
+  The only closed loops are the teaching controllers for mock vehicles (D19). Others need the owner's consent.
 - Do not claim compliance or certification.
 - `../Eureka` is separate legacy code. Do not modify or reuse it.
 

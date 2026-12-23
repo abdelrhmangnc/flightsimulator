@@ -25,7 +25,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | EXE-1, EXE-2, EXE-4, EXE-5, EXE-6 | Done | `System_test.*`, `ExecutionOrder.*` |
 | EXE-3 | Done | `Clocks.*`, `Application_test.RealTimeRunTakesRealTime` |
 | CTL-1, CTL-3 | Done | `MockVehicles.*`, `Hosts.*`, `Library_test.*` |
-| CTL-2 | Done | Review: mock controllers are open loop, and actuators have metadata only |
+| CTL-2 | Done | Review: actuators have metadata only. Mock controllers are open loop; two teaching controllers close a loop around mock vehicles at the owner's request (D19) |
 | HAL-1, HAL-2 | Done | `Clocks.*`, `LoopbackChannel.*`, `PersistentStores.*`, `OutputDirectory.*`, `DescribedActuators.*`, `Replay.*` |
 | SAF-1, SAF-3, SAF-5 | Done | `SystemFaults.*`, `SystemState.*`, `Component_manager_test.*`, `Application_test.FatalFaultIsReported` |
 | SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*`, `Sensor_fault.*`, `Application_test.RejectedNumberDoesNotStopTheRun` |

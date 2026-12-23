@@ -18,7 +18,7 @@ The headers are the reference. Each documents its own contract.
 | Controllers and vehicles | [`Controller.h`](../include/GAF/interfaces/Controller.h), [`Vehicle_adapter.h`](../include/GAF/interfaces/Vehicle_adapter.h), [`Hosts.h`](../include/GAF/components/Hosts.h) |
 | Hardware abstraction | [`hal`](../include/GAF/hal): time, files, output, sensors, actuator metadata, byte channels, persistent storage |
 | Logging | [`Run_log.h`](../include/GAF/logging/Run_log.h), [file formats](logging.md) |
-| Mocks and replay | [`Mock_vehicles.h`](../include/GAF/simulation/Mock_vehicles.h), [`Mock_services.h`](../include/GAF/simulation/Mock_services.h), [`Replay.h`](../include/GAF/simulation/Replay.h) |
+| Mocks and replay | [`Mock_vehicles.h`](../include/GAF/simulation/Mock_vehicles.h), [`Hold_controllers.h`](../include/GAF/simulation/Hold_controllers.h), [`Mock_services.h`](../include/GAF/simulation/Mock_services.h), [`Replay.h`](../include/GAF/simulation/Replay.h) |
 | Demo components | [`Demo_components.h`](../include/GAF/demo/Demo_components.h) |
 | A complete application | [`Demo_application.cpp`](../examples/Demo_application.cpp) |
 

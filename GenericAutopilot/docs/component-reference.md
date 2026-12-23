@@ -281,6 +281,24 @@ listed, because its outputs come from the recording.
 | Parameter | `seed` | int32 | 1 | 1 | 1 | 2147483647 |
 | Parameter | `dropout-interval` | int32 | 1 | 0 | 0 | 2147483647 |
 
+## simulation.heading-hold
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `heading` | float64 | rad | required | | |
+| Input | `target` | float64 | rad | required | | |
+| Output | `turn-rate` | float64 | rad/s | optional | | |
+| Parameter | `time-constant` | float64 | s | 4 | 0.1 | 600 |
+
+## simulation.height-hold
+
+| | Name | Type | Unit | Default | Minimum | Maximum |
+|---|---|---|---|---|---|---|
+| Input | `height` | float64 | m | required | | |
+| Input | `target` | float64 | m | required | | |
+| Output | `climb-rate` | float64 | m/s | optional | | |
+| Parameter | `time-constant` | float64 | s | 4 | 0.1 | 600 |
+
 ## tutorial.cart
 
 | | Name | Type | Unit | Default | Minimum | Maximum |
