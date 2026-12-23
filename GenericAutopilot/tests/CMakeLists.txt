@@ -15,6 +15,11 @@ endfunction()
 gaf_add_test(core_tests SOURCES unit/Core_tests.cpp DEPENDS GAF::core)
 gaf_add_test(math_tests SOURCES unit/Math_tests.cpp DEPENDS GAF::math GAF::erfa)
 target_compile_definitions(math_tests PRIVATE EIGEN_RUNTIME_NO_MALLOC)
+if(Eigen3_VERSION VERSION_GREATER_EQUAL 5 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC 16 warns inside Eigen's Cholesky factorization about an empty block, for which Eigen does not run the
+    # code in question. The warning stays visible, but does not stop the build.
+    target_compile_options(math_tests PRIVATE -Wno-error=null-dereference)
+endif()
 gaf_add_test(diagnostics_tests SOURCES unit/Diagnostics_tests.cpp DEPENDS GAF::diagnostics)
 gaf_add_test(property_tests SOURCES unit/Property_tests.cpp DEPENDS GAF::properties)
 gaf_add_test(configuration_tests
