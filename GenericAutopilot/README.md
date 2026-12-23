@@ -57,6 +57,13 @@ Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests on
 This runs one simulated minute in a fraction of a second and writes CSV files to `log/rover`.
 `--output <directory>` chooses another place.
 
+To see the run as charts, with [`plot_run.py`](tools/plot_run.py):
+
+    python3 tools/plot_run.py log/rover --open
+
+It writes `plots.html` to the log directory and needs nothing but Python. [Logs and reports](docs/logging.md)
+says more.
+
 | Configuration | Shows |
 |---|---|
 | `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |

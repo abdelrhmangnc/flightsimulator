@@ -32,6 +32,22 @@ component type `replay.drive`, with an output `rover-speed` for property `/rover
 To get one column per property in Python:
 `pandas.read_csv("properties.csv").pivot(index="time-ns", columns="property", values="value")`.
 
+## Plots
+
+`python3 tools/plot_run.py <log directory>` draws `properties.csv` as a web page, `plots.html`, in the same
+directory. `--open` also shows it in the browser, and `--output` chooses another file. The page is
+complete in itself, so it can be sent to somebody else.
+
+- Properties with the same last name, type, and unit share a chart, for example `/true/height` and
+  `/measured/height`. Others share one with up to two neighbors of the same type and unit.
+- A property under `/target` is a dashed line. `/true`, `/measured`, and `/demand` have the same color everywhere.
+- Angles are in degrees, and an attitude is drawn as yaw, pitch, and roll.
+- `north` and `east` beside each other, or a vector named `ned`, also give a map.
+- A line has a gap where the value was not valid. Text is not drawn, and the page says so.
+- A log that contains a reset is refused, because its time goes backwards.
+
+Only what the logging file records can be drawn.
+
 ## events.csv
 
 `time-ns,severity,event,source,property,detail,value`. The meaning of `detail`:

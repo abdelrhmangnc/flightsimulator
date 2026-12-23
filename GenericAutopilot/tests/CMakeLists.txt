@@ -48,6 +48,9 @@ if(GAF_BUILD_EXAMPLES)
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_baselines.py $<TARGET_FILE:gaf_run>
             ${PROJECT_SOURCE_DIR}/examples/configurations ${CMAKE_CURRENT_SOURCE_DIR}/baselines
             ${CMAKE_CURRENT_BINARY_DIR}/baseline-runs)
+    add_test(NAME plot_run_tests
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/plot_run_tests.py $<TARGET_FILE:gaf_run>
+            ${PROJECT_SOURCE_DIR}/examples/configurations)
     add_test(NAME command_line_mistake COMMAND gaf_run)
     set_tests_properties(command_line_mistake PROPERTIES PASS_REGULAR_EXPRESSION "Usage: gaf_run")
 endif()
