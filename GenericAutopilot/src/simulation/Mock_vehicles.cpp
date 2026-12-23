@@ -275,6 +275,131 @@ private:
     float64 turn_rate_rad_s_{0.0};
 };
 
+// A helicopter: its demands are relative to its own axes, and it stays where it is until its rotor is up to
+// speed and lifts it off the ground.
+constexpr float64 helicopter_ceiling_m{500.0};
+constexpr std::array<HAL::Channel_descriptor, 4> helicopter_demands{{
+    {"speed-forward", Units::meter_per_second, -5.0, 20.0},
+    {"speed-right", Units::meter_per_second, -5.0, 5.0},
+    {"climb-rate", Units::meter_per_second, -3.0, 4.0},
+    {"turn-rate", Units::radian_per_second, -0.5, 0.5},
+}};
+constexpr std::array<HAL::Channel_descriptor, 8> helicopter_states{{
+    {"north", Units::meter, -position_limit_m, position_limit_m},
+    {"east", Units::meter, -position_limit_m, position_limit_m},
+    {"height", Units::meter, 0.0, helicopter_ceiling_m},
+    {"heading", Units::radian, -pi, pi},
+    {"velocity-north", Units::meter_per_second, -25.0, 25.0},
+    {"velocity-east", Units::meter_per_second, -25.0, 25.0},
+    {"climb-rate", Units::meter_per_second, -3.0, 4.0},
+    {"rotor-speed", Units::one, 0.0, 1.0}, // as a fraction of the speed needed to fly
+}};
+const std::array<Parameter_descriptor, 2> helicopter_parameters{{
+    vehicle_parameters[0U],
+    {"spin-up-time", Property_type::real64, Units::second, Property_value{10.0}, 0.1, 600.0},
+}};
+
+class Mock_helicopter final : public Mock_vehicle
+{
+public:
+    Span<const Parameter_descriptor> parameters() const noexcept override
+    {
+        return Span<const Parameter_descriptor>{helicopter_parameters.data(), helicopter_parameters.size()};
+    }
+    Channels demands() const noexcept override
+    {
+        return view_of(helicopter_demands);
+    }
+    Channels states() const noexcept override
+    {
+        return view_of(helicopter_states);
+    }
+    Status configure(const Parameter_set& parameters) override
+    {
+        const Result<float64> spin_up_time{parameters.get<float64>("spin-up-time")};
+        if (!spin_up_time.is_ok())
+        {
+            return spin_up_time.status();
+        }
+        spin_up_time_s_ = spin_up_time.value();
+        return Mock_vehicle::configure(parameters);
+    }
+    Status reset() noexcept override
+    {
+        motion_ = Motion{};
+        return Status{};
+    }
+    // The rotor starts by itself and never stops. Without valid demands the helicopter hovers where it is.
+    Status step(const Time_point /*now*/,
+                const Duration step,
+                const Span<const Sample<float64>> demands,
+                const Span<float64> states) noexcept override
+    {
+        const float64 step_s{to_seconds(step)};
+        motion_.rotor_speed = std::min(motion_.rotor_speed + (step_s / spin_up_time_s_), 1.0);
+        if (motion_.rotor_speed >= 1.0)
+        {
+            fly(demands, step_s);
+        }
+        const float64 north_part{std::cos(motion_.heading_rad)};
+        const float64 east_part{std::sin(motion_.heading_rad)};
+        const float64 velocity_north{(motion_.forward_m_s * north_part) - (motion_.right_m_s * east_part)};
+        const float64 velocity_east{(motion_.forward_m_s * east_part) + (motion_.right_m_s * north_part)};
+        motion_.north_m += velocity_north * step_s;
+        motion_.east_m += velocity_east * step_s;
+        const std::array<float64, helicopter_states.size()> values{{motion_.north_m, motion_.east_m, motion_.height_m,
+                                                                    motion_.heading_rad, velocity_north, velocity_east,
+                                                                    motion_.climb_m_s, motion_.rotor_speed}};
+        for (std::size_t i{0U}; i < values.size(); ++i)
+        {
+            states[i] = clamp_to(helicopter_states[i], values[i]);
+        }
+        return Status{};
+    }
+
+private:
+    struct Motion
+    {
+        float64 north_m{0.0};
+        float64 east_m{0.0};
+        float64 height_m{0.0};
+        float64 heading_rad{0.0};
+        float64 forward_m_s{0.0};
+        float64 right_m_s{0.0};
+        float64 climb_m_s{0.0};
+        float64 turn_rate_rad_s{0.0};
+        float64 rotor_speed{0.0};
+    };
+
+    void fly(const Span<const Sample<float64>> demands, const float64 step_s) noexcept
+    {
+        motion_.climb_m_s = follow(motion_.climb_m_s, demands[2U], step_s);
+        const float64 height{motion_.height_m + (motion_.climb_m_s * step_s)};
+        motion_.height_m = std::clamp(height, 0.0, helicopter_ceiling_m);
+        if ((height <= 0.0) || (height >= helicopter_ceiling_m))
+        {
+            motion_.climb_m_s = 0.0;
+        }
+        if (motion_.height_m > 0.0)
+        {
+            motion_.forward_m_s = follow(motion_.forward_m_s, demands[0U], step_s);
+            motion_.right_m_s = follow(motion_.right_m_s, demands[1U], step_s);
+            motion_.turn_rate_rad_s = follow(motion_.turn_rate_rad_s, demands[3U], step_s);
+        }
+        else
+        {
+            // On the ground it neither slides nor turns.
+            motion_.forward_m_s = 0.0;
+            motion_.right_m_s = 0.0;
+            motion_.turn_rate_rad_s = 0.0;
+        }
+        motion_.heading_rad = std::remainder(motion_.heading_rad + (motion_.turn_rate_rad_s * step_s), 2.0 * pi);
+    }
+
+    float64 spin_up_time_s_{1.0};
+    Motion motion_{};
+};
+
 // ---- Controller ----
 
 const std::array<Parameter_descriptor, 2> controller_parameters{{
@@ -500,9 +625,13 @@ Status register_mock_vehicles(Component_registry& registry)
         status = register_mock_vehicle<Mock_multirotor>(registry, "mock.multirotor", view_of(multirotor_demands),
                                                         view_of(multirotor_states));
     }
-    return status.is_ok()
-               ? register_mock_vehicle<Mock_boat>(registry, "mock.boat", view_of(boat_demands), view_of(boat_states))
-               : status;
+    if (status.is_ok())
+    {
+        status = register_mock_vehicle<Mock_boat>(registry, "mock.boat", view_of(boat_demands), view_of(boat_states));
+    }
+    return status.is_ok() ? register_mock_vehicle<Mock_helicopter>(
+                                registry, "mock.helicopter", view_of(helicopter_demands), view_of(helicopter_states))
+                          : status;
 }
 
 } // namespace GAF::Simulation

@@ -95,7 +95,8 @@ std::string last_value(const std::string& csv, const std::string& property)
 
 TEST_F(Application_test, SimulatedRunsAreByteIdentical)
 {
-    for (const std::string name : {"signals", "rover", "multirotor", "boat", "replay", "tutorial", "attitude"})
+    for (const std::string name :
+         {"signals", "rover", "multirotor", "boat", "helicopter", "replay", "tutorial", "attitude"})
     {
         const std::string file{configurations + "/" + name + ".xml"};
         ASSERT_EQ(run(file, name + "-1"), Exit_code::success) << output.str();
@@ -125,6 +126,8 @@ TEST_F(Application_test, VehiclesMove)
     EXPECT_NE(last_value(log("r", "properties.csv"), "/true/east"), "0");
     ASSERT_EQ(run(configurations + "/multirotor.xml", "m"), Exit_code::success);
     EXPECT_NE(last_value(log("m", "properties.csv"), "/true/north"), "0");
+    ASSERT_EQ(run(configurations + "/helicopter.xml", "h"), Exit_code::success);
+    EXPECT_NE(last_value(log("h", "properties.csv"), "/true/height"), "0");
     ASSERT_EQ(run(configurations + "/boat.xml", "b"), Exit_code::success);
     EXPECT_NE(last_value(log("b", "properties.csv"), "/true/east"), "0");
 }

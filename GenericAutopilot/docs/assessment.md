@@ -1,7 +1,8 @@
 # Final assessment
 
 State of the framework at the end of the six planned phases, 2026-12-23, updated the same day for the
-JSBSim airplane, vector and attitude properties and their frames, the boat, and the Windows build.
+JSBSim airplane, vector and attitude properties and their frames, the boat, the helicopter, and the
+Windows build.
 
 **In short:** the framework does what the brief asked for in simulation. It is suitable for teaching,
 research, and software experiments on a desktop computer. It is not suitable for operating a real
@@ -11,7 +12,7 @@ vehicle, and nothing here claims otherwise.
 
 | Goal | Assessment |
 |---|---|
-| Independent of vehicle type | Shown for a rover, a multirotor, a boat, the tutorial cart, and airplanes simulated by JSBSim, without framework changes. For helicopter and VTOL vehicles it is a design intention that nobody has tried |
+| Independent of vehicle type | Shown for a rover, a multirotor, a boat, a helicopter, the tutorial cart, and airplanes simulated by JSBSim, without framework changes. For VTOL vehicles it is a design intention that nobody has tried |
 | Configured by XML | Yes, with every problem reported by file and line before anything runs |
 | Modular and replaceable parts | Yes. Layer rules are checked on every push |
 | Deterministic | Yes in simulation: repeated runs are byte-identical. In real-time mode, timing depends on the desktop system |
@@ -38,7 +39,7 @@ vehicle, and nothing here claims otherwise.
 
 In order of value for research use:
 
-1. A helicopter or VTOL vehicle, the kinds not tried yet.
+1. A VTOL vehicle, the last kind named in the brief that was not tried.
 2. Wind and turbulence for the JSBSim airplane.
 3. A log writer on its own thread.
 

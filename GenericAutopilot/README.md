@@ -61,7 +61,7 @@ This runs one simulated minute in a fraction of a second and writes CSV files to
 |---|---|
 | `signals.xml` | A signal that is interrupted: its reader notices, reports it, and recovers. Also a message channel |
 | `signals-real-time.xml` | The same system paced by the real clock |
-| `rover.xml`, `multirotor.xml`, `boat.xml` | The same loop with three different mock vehicles. Only configuration differs. The boat drifts with a current and can turn only while moving |
+| `rover.xml`, `multirotor.xml`, `boat.xml`, `helicopter.xml` | The same loop with four different mock vehicles. Only configuration differs. The boat drifts with a current and can turn only while moving. The helicopter lifts off once its rotor is up to speed |
 | `attitude.xml` | Vector and attitude properties: an arm on a tilted turntable |
 | `tutorial.xml` | The system built in the developer guide |
 | `jsbsim-airplane.xml`, `jsbsim-glider.xml` | Realistic airplanes, in the [optional build with JSBSim](docs/jsbsim.md) |
