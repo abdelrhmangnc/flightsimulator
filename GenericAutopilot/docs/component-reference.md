@@ -12,8 +12,8 @@ listed, because its outputs come from the recording.
 | | Name | Type | Unit | Default | Minimum | Maximum |
 |---|---|---|---|---|---|---|
 | Input | `attitude` | attitude | 1 | required | | |
-| Input | `body` | vector3 | m | required | | |
-| Output | `ned` | vector3 | m | required | | |
+| Input | `body` | vector3, body | m | required | | |
+| Output | `ned` | vector3, ned | m | required | | |
 
 ## demo.counter
 
@@ -67,7 +67,7 @@ listed, because its outputs come from the recording.
 | | Name | Type | Unit | Default | Minimum | Maximum |
 |---|---|---|---|---|---|---|
 | Output | `attitude` | attitude | 1 | required | | |
-| Output | `angular-rate` | vector3 | rad/s | optional | | |
+| Output | `angular-rate` | vector3, body | rad/s | optional | | |
 | Parameter | `angular-rate` | vector3 | rad/s | required | -100 | 100 |
 | Parameter | `start` | attitude | 1 | 1 0 0 0 |  |  |
 

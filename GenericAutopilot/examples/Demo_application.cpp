@@ -53,8 +53,9 @@ void list_ports(const Span<const Port_descriptor> ports, const std::string_view 
 {
     for (const Port_descriptor& port : ports)
     {
-        output << "| " << direction << " | `" << port.name << "` | " << to_text(port.type) << " | " << port.unit.symbol
-               << " | " << (port.required ? "required" : "optional") << " | | |\n";
+        output << "| " << direction << " | `" << port.name << "` | " << to_text(port.type)
+               << (port.frame.empty() ? "" : ", ") << port.frame << " | " << port.unit.symbol << " | "
+               << (port.required ? "required" : "optional") << " | | |\n";
     }
 }
 

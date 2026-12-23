@@ -25,7 +25,8 @@ enum class Status_code : std::uint8_t
     unavailable_data,
     end_of_data,
     io_error,
-    component_fault
+    component_fault,
+    frame_mismatch // last, because event logs contain the numbers
 };
 
 std::string_view to_text(Status_code code) noexcept;

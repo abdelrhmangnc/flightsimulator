@@ -29,6 +29,9 @@ struct Port_descriptor
     Property_type type{Property_type::real64};
     Unit unit{};
     bool required{true};
+    // Coordinate frame of a vector3 (see GAF/core/Frames.h). The connected property must state the same one.
+    // Empty accepts any frame, for components that treat all frames alike.
+    std::string_view frame{};
 };
 
 // A view: the catalog keeps its own copy of the type name and of the arrays. The names inside the

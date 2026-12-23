@@ -95,5 +95,5 @@ Results that a strict checker would still report, besides the deviations above:
 Code of Phases 4 to 6 was checked on the same day for Rules 110, 157, 160, 168, 184, 192, 200, and 206, with no
 violations found.
 
-The largest cyclomatic complexity is 17; the limit is 20. Not examined systematically: Rules 113 (see
+The largest cyclomatic complexity is 18; the limit is 20. Not examined systematically: Rules 113 (see
 DEV-2), 136, 137, 203, and 204.

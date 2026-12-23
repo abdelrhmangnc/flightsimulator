@@ -29,6 +29,7 @@ struct Property_definition
     std::optional<float64> maximum{};
     Access access{Access::owner_write};
     std::string description{};
+    std::string frame{}; // coordinate frame of a vector3, for example "ned"; empty if not stated
 };
 
 // Absolute path of lowercase segments: each starts with a letter and continues with letters,
@@ -41,7 +42,11 @@ Status check_value(const Property_value& value,
                    const std::optional<float64>& minimum,
                    const std::optional<float64>& maximum) noexcept;
 
-// Checks a definition on its own: path, default value, bounds, and SI unit.
+// Checks the name of a coordinate frame, which may be empty: lowercase letters, digits, and '-', starting with
+// a letter. Only a vector3 can have one, since the frames of an attitude are fixed. Fails with frame_mismatch.
+Status check_frame(Property_type type, std::string_view frame) noexcept;
+
+// Checks a definition on its own: path, default value, bounds, SI unit, and frame.
 Status check_definition(const Property_definition& definition) noexcept;
 
 } // namespace GAF

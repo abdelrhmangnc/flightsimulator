@@ -126,6 +126,23 @@ TEST(PropertyValue, EveryElementIsChecked)
     EXPECT_EQ(check_value(Attitude_value{1.0 + 1.0e-5, 0.0, 0.0, 0.0}, {}, {}).code(), Status_code::out_of_range);
 }
 
+TEST(PropertyDefinition, OnlyVectorsHaveAFrame)
+{
+    for (const char* const good : {"", "ned", "body", "camera-2"})
+    {
+        EXPECT_TRUE(check_frame(Property_type::vector3, good).is_ok()) << good;
+    }
+    for (const char* const bad : {"NED", "2d", "-a", "a b", "a/b"})
+    {
+        EXPECT_EQ(check_frame(Property_type::vector3, bad).code(), Status_code::frame_mismatch) << bad;
+    }
+    EXPECT_TRUE(check_frame(Property_type::attitude, "").is_ok());
+    EXPECT_EQ(check_frame(Property_type::attitude, "ned").code(), Status_code::frame_mismatch);
+    Property_definition definition{real("/a")};
+    definition.frame = "ned";
+    EXPECT_EQ(check_definition(definition).code(), Status_code::frame_mismatch);
+}
+
 TEST(PropertyValue, TextKeepsItsTerminator)
 {
     EXPECT_TRUE(make_text(std::string(63U, 'x')).is_ok());

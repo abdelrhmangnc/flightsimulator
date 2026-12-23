@@ -30,7 +30,8 @@ Every file has `schema-version="1.0"`. A DTD is not allowed.
   right dimension is converted to SI, also for a `vector3`. Integers are never scaled.
 - **Parameter sets:** may be used from any components file. A component's own value wins over a set. The
   same parameter from two sets is an error.
-- **Ports:** required ports must be connected, each port once. Type must match, and so must unit.
+- **Ports:** required ports must be connected, each port once. Type must match, and so must unit and,
+  for a `vector3`, the coordinate frame if the port has one.
 - **Writers:** an `output` property has exactly one writer, and at least one if anything reads it.
   `constant` and `external` properties cannot be written by components.
 - **Framework properties:** `/simulation/time`, `/simulation/tick`, `/simulation/status`,
@@ -78,6 +79,7 @@ connects them to components.
 | `unit` | An SI unit from the list below. If absent, `1` (no unit) |
 | `default` | Value at the start and after a reset |
 | `min`, `max` | A write outside them is rejected, and the property becomes invalid. For a `vector3` they apply to each number; an `attitude` has none |
+| `frame` | Coordinate frame of a `vector3`, see below. Not allowed for other types |
 | `access` | `output` (the default: one component writes it), `constant`, or `external` (the application writes it) |
 
 A reader gets the value with a quality: `never-written`, `valid`, `stale` (older than the reader's
@@ -85,7 +87,9 @@ A reader gets the value with a quality: `never-written`, `valid`, `stale` (older
 future is invalid, because its source has a wrong clock.
 
 A `vector3` is written as three numbers with spaces between them, for example `default="2 0 0.5"`. All three
-have the same unit. State the coordinate frame in the `description`, because nothing checks it.
+have the same unit. `frame` names its coordinate frame, for example `body` (forward, right, down), `ned`
+(north, east, down), or a name of your own. A port that expects a certain frame can only be connected to a
+property that states it. [component-reference.md](component-reference.md) lists the frame after the type.
 
 An `attitude` is a unit quaternion `w x y z` that converts body coordinates (forward, right, down) to
 north-east-down. `1 0 0 0` is level and facing north. From yaw, pitch, and roll:

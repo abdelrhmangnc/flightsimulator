@@ -22,7 +22,7 @@ TEST(Status, DefaultsToOk)
 TEST(Status, EveryCodeHasDistinctText)
 {
     std::set<std::string_view> texts{};
-    const auto last = static_cast<int>(Status_code::component_fault);
+    const auto last = static_cast<int>(Status_code::frame_mismatch);
     for (int i{0}; i <= last; ++i)
     {
         texts.insert(to_text(static_cast<Status_code>(i)));

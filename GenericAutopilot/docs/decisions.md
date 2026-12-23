@@ -1,6 +1,6 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 and D16 followed on 2026-12-23. Later changes add a
+D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 to D17 followed on 2026-12-23. Later changes add a
 new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -136,3 +136,21 @@ core does not depend on it.
   Groups of scalar properties would keep the problem of mixed times.
 - **Cost:** the coordinate frame of a `vector3` is not checked. Connecting a body vector to an input that
   expects north-east-down is accepted if the units agree, just as with single numbers before.
+
+## D17. Coordinate frames are checked at startup, like units
+
+- **Decision (2026-12-23):** a `vector3` property, port, or channel can name its coordinate frame. If a port
+  names one, the connected property must name the same one, or configuration fails. This removes the cost
+  stated in D16. The owner asked for the check; the details below have not been individually reviewed.
+- **Not stating a frame is an error** where a port expects one. Accepting it would leave the mistake hidden in
+  exactly the configurations that were written with less care.
+- **A port may accept any frame**, for components such as filters that treat all frames alike. It is the
+  component's author who decides this, not the configuration.
+- **Frames are names, not a fixed list**, because vehicles have their own, such as a camera or a wheel.
+  `body`, `ned`, and `ecef` are defined in `GAF/core/Frames.h` and correspond to the types in `math`.
+- **No automatic conversion.** Converting needs an attitude of a certain moment, so it belongs in a component
+  that shows where it comes from, such as `demo.body-to-ned`.
+- **Alternatives:** frame types in C++ only, as in `math`, cannot see connections made in XML. A tree of frames
+  with conversions between them, as in ROS, is more than a startup check needs.
+- **Cost:** a frame says how axes point, not where the origin is or at which moment. A path through a port that
+  accepts any frame is checked only on each side. Parameters and recordings do not state frames.

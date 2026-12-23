@@ -2,7 +2,7 @@
 
 Status: **accepted 2026-12-22**. All phases are
 implemented; see [requirements.md](requirements.md) for the evidence. Reasons and alternatives are in [decisions.md](decisions.md)
-(cited as D1 to D16), and the C++ API is in [interfaces.md](interfaces.md).
+(cited as D1 to D17), and the C++ API is in [interfaces.md](interfaces.md).
 
 ## 1. Summary
 
@@ -209,7 +209,7 @@ degraded, failed) is reported separately from lifecycle state.
 - Paths are absolute and lowercase, for example `/sensors/imu/status`.
 - Types are `bool`, `int32`, `uint32`, `int64`, `float64`, 63-character text, `vector3`, and
   `attitude`, a unit quaternion from body to north-east-down (D16). A vector or attitude has one
-  timestamp and one quality.
+  timestamp and one quality. The coordinate frame of a `vector3` is checked at startup (D17).
 - Every property has exactly one writer. A second writer is a configuration error.
 - Paths are resolved once at startup into ports. Reading a port is a pointer dereference.
 - Every read returns value, timestamp, and quality (`never_written`, `valid`, `stale`, `invalid`).

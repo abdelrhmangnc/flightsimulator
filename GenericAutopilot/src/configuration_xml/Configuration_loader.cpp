@@ -165,6 +165,7 @@ private:
             Property_definition& definition{property.definition};
             definition.path = element.text("path");
             definition.description = element.text("description");
+            definition.frame = element.text("frame");
             definition.type = property_type(element.text("type"));
             definition.unit = unit(element, "unit");
             definition.minimum = optional_real(element, "min");

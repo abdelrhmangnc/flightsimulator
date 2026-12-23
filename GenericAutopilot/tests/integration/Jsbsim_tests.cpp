@@ -37,11 +37,11 @@ const std::array<std::pair<const char*, const char*>, 13> states{{{"north", "m"}
                                                                   {"airspeed", "m/s"},
                                                                   {"climb-rate", "m/s"}}};
 
-const std::array<std::tuple<const char*, const char*, Property_value>, 4> spatial_states{
-    {{"position", "m", Vector3_value{}},
-     {"velocity", "m/s", Vector3_value{}},
-     {"attitude", "1", Attitude_value{}},
-     {"angular-rate", "rad/s", Vector3_value{}}}};
+const std::array<std::tuple<const char*, const char*, Property_value, const char*>, 4> spatial_states{
+    {{"position", "m", Vector3_value{}, "ned"},
+     {"velocity", "m/s", Vector3_value{}, "ned"},
+     {"attitude", "1", Attitude_value{}, ""},
+     {"angular-rate", "rad/s", Vector3_value{}, "body"}}};
 
 struct Flight_options
 {
@@ -87,13 +87,14 @@ public:
             description_.properties.push_back(property);
             airplane.outputs.push_back({name, property.definition.path, {}, false, {}});
         }
-        for (const auto& [name, unit, value] : spatial_states)
+        for (const auto& [name, unit, value, frame] : spatial_states)
         {
             Property_declaration property{};
             property.definition.path = std::string{"/"} + name;
             property.definition.type = type_of(value);
             property.definition.unit = find_unit(unit).value();
             property.definition.default_value = value;
+            property.definition.frame = frame;
             description_.properties.push_back(property);
             airplane.outputs.push_back({name, property.definition.path, {}, false, {}});
         }

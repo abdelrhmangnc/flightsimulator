@@ -28,6 +28,8 @@ std::string explain_definition(const Property_definition& definition, const Stat
         return "default value is not of type " + std::string{to_text(definition.type)};
     case Status_code::unit_mismatch:
         return "unit " + quoted(definition.unit.symbol) + " is not an SI unit; properties are stored in SI";
+    case Status_code::frame_mismatch:
+        return "frame " + quoted(definition.frame) + " is malformed, or stated for a type other than vector3";
     case Status_code::out_of_range:
         return (definition.type == Property_type::attitude) ? "default value is not a unit quaternion"
                                                             : "default value is outside its own bounds";
@@ -238,6 +240,17 @@ private:
             add(report_, Status_code::type_mismatch, connection.where,
                 subject + quoted(port.name) + " has type " + std::string{to_text(port.type)} + " but property " +
                     quoted(property.path) + " has type " + std::string{to_text(property.type)});
+        }
+        else if (!port.frame.empty() && (property.frame != port.frame))
+        {
+            add(report_, Status_code::frame_mismatch, connection.where,
+                subject + quoted(port.name) + " has coordinate frame " + quoted(port.frame) + " but property " +
+                    quoted(property.path) +
+                    (property.frame.empty() ? " does not state its frame" : " has frame " + quoted(property.frame)));
+        }
+        else
+        {
+            // The same type, and no contradiction about the frame.
         }
         if (!is_same_dimension(property.unit, port.unit))
         {

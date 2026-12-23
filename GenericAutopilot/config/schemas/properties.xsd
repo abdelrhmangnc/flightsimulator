@@ -37,6 +37,8 @@
                 </xs:restriction>
               </xs:simpleType>
             </xs:attribute>
+            <!-- Coordinate frame of a vector3, such as "ned" or "body". Any name may be used. -->
+            <xs:attribute name="frame" type="Identifier"/>
             <xs:attribute name="description" type="xs:string"/>
           </xs:complexType>
         </xs:element>
