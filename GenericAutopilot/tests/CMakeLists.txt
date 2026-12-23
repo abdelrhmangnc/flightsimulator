@@ -46,7 +46,12 @@ if(GAF_BUILD_EXAMPLES)
 endif()
 gaf_add_test(library_component_tests SOURCES integration/Library_component_tests.cpp
     DEPENDS GAF::runtime GAF::simulation GAF::demo GAF::configuration_xml GAF::desktop)
-foreach(name IN ITEMS application_tests library_component_tests)
+if(GAF_JSBSIM AND GAF_BUILD_EXAMPLES)
+    gaf_add_test(jsbsim_tests SOURCES integration/Jsbsim_tests.cpp
+        DEPENDS GAF::jsbsim libJSBSim gaf_demo_application GAF::runtime)
+    target_compile_definitions(jsbsim_tests PRIVATE GAF_JSBSIM_DATA_DIRECTORY="${GAF_JSBSIM_DATA_DIRECTORY}")
+endif()
+foreach(name IN ITEMS jsbsim_tests application_tests library_component_tests)
     if(TARGET ${name})
         target_compile_definitions(${name} PRIVATE
             GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas"

@@ -1,0 +1,12 @@
+<logging schema-version="1.0" output-directory="log/jsbsim">
+  <record property="/controls/aileron" rate-hz="10"/>
+  <record property="/controls/elevator" rate-hz="10"/>
+  <record property="/airplane/north" rate-hz="10"/>
+  <record property="/airplane/east" rate-hz="10"/>
+  <record property="/airplane/height" rate-hz="10"/>
+  <record property="/airplane/roll" rate-hz="10"/>
+  <record property="/airplane/pitch" rate-hz="10"/>
+  <record property="/airplane/heading" rate-hz="10"/>
+  <record property="/airplane/airspeed" rate-hz="10"/>
+  <record property="/airplane/climb-rate" rate-hz="10"/>
+</logging>

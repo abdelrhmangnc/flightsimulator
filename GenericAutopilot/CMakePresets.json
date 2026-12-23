@@ -12,14 +12,17 @@
     { "name": "clang-sanitize", "inherits": "clang",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_SANITIZERS": "address,undefined" } },
     { "name": "coverage", "inherits": "clang",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_COVERAGE": "ON" } }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_COVERAGE": "ON" } },
+    { "name": "jsbsim", "inherits": "gcc", "displayName": "With the JSBSim airplane; downloads JSBSim",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "GAF_JSBSIM": "ON" } }
   ],
   "buildPresets": [
     { "name": "gcc-release", "configurePreset": "gcc-release" },
     { "name": "clang-release", "configurePreset": "clang-release" },
     { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize" },
     { "name": "clang-sanitize", "configurePreset": "clang-sanitize" },
-    { "name": "coverage", "configurePreset": "coverage" }
+    { "name": "coverage", "configurePreset": "coverage" },
+    { "name": "jsbsim", "configurePreset": "jsbsim" }
   ],
   "testPresets": [
     { "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true } },
@@ -27,6 +30,7 @@
     { "name": "gcc-sanitize", "configurePreset": "gcc-sanitize", "output": { "outputOnFailure": true } },
     { "name": "clang-sanitize", "configurePreset": "clang-sanitize", "output": { "outputOnFailure": true } },
     { "name": "coverage", "configurePreset": "coverage", "output": { "outputOnFailure": true },
-      "environment": { "LLVM_PROFILE_FILE": "${sourceDir}/build/coverage/profiles/%p.profraw" } }
+      "environment": { "LLVM_PROFILE_FILE": "${sourceDir}/build/coverage/profiles/%p.profraw" } },
+    { "name": "jsbsim", "configurePreset": "jsbsim", "output": { "outputOnFailure": true } }
   ]
 }

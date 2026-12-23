@@ -3,6 +3,7 @@ project(Generic_autopilot VERSION 0.1.0 LANGUAGES C CXX)
 
 option(GAF_BUILD_TESTS "Build the test suite" ON)
 option(GAF_BUILD_EXAMPLES "Build the demo program" ON)
+option(GAF_JSBSIM "Download JSBSim and build the airplane adapter" OFF)
 option(GAF_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(GAF_ASSERTIONS "Terminate on a broken precondition" ON)
 option(GAF_COVERAGE "Instrument for the coverage report (Clang only)" OFF)
@@ -14,6 +15,11 @@ find_package(LibXml2 2.9.14 REQUIRED)
 find_package(Eigen3 3.4 REQUIRED NO_MODULE)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ERFA REQUIRED IMPORTED_TARGET erfa>=2.0)
+
+if(GAF_JSBSIM)
+    include(cmake/Jsbsim.cmake)
+    gaf_add_jsbsim()
+endif()
 
 add_subdirectory(src)
 

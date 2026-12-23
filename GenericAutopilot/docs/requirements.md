@@ -31,7 +31,7 @@ baseline, **A** automated build or analysis check, **R** review.
 | SAF-2, SAF-4 | Done | `Property_store_test.*`, `EventQueue.*`, `Sensor_fault.*`, `Application_test.RejectedNumberDoesNotStopTheRun` |
 | SAF-6 | Done | `RandomFaults.*`, `Sensor_fault.*`, `UncheckedDescription.*`, and the review in [verification.md](verification.md), which also lists failures that nothing detects |
 | SIM-1 | Done | `Application_test.SimulatedRunsAreByteIdentical`, `regression_baselines` |
-| SIM-2, SIM-3 | Done | `Replay.*`, `Recording_mistake.*`, `Library_test.VehicleLoopRepeatsAfterReset`, `convention_check` |
+| SIM-2, SIM-3 | Done | `Replay.*`, `Recording_mistake.*`, `Library_test.VehicleLoopRepeatsAfterReset`, `convention_check`; optional build: `Jsbsim.*` |
 | TST-1 | Done | Unit, integration, configuration, lifecycle, scheduler, fault, numerical, and regression tests exist |
 | MTH-1 to MTH-3 | Done | `Rotation.*`, `Geodesy.*`, `LinearAlgebra.*`, `Math.DoesNotAllocate` |
 | LOG-1, LOG-2, LOG-3 | Done | `Run_log_test.*`, `Application_test.*` |
@@ -179,4 +179,4 @@ baseline, **A** automated build or analysis check, **R** review.
 | 8 | "Flight controller" interfaces against excluded control algorithms | Interfaces and mocks only; demands are abstract |
 | 9 | Whether properties can be changed from outside while running | Only those marked for external writes, applied at the start of a tick |
 | 10 | "Communication settings" with no protocol named | Byte-channel interface and an in-memory loopback; no protocol |
-| 11 | License | Not stated, and the repository has none; needs an owner decision |
+| 11 | License | Not stated in the brief; the owner chose MIT on 2026-12-23 |

@@ -8,6 +8,11 @@ target_link_libraries(gaf_demo_application
     PUBLIC GAF::runtime
     PRIVATE gaf_tutorial GAF::configuration_xml GAF::demo GAF::simulation GAF::desktop gaf_options)
 
+if(GAF_JSBSIM)
+    target_link_libraries(gaf_demo_application PRIVATE GAF::jsbsim)
+    target_compile_definitions(gaf_demo_application PRIVATE GAF_JSBSIM_DATA_DIRECTORY="${GAF_JSBSIM_DATA_DIRECTORY}")
+endif()
+
 add_executable(gaf_run main.cpp)
 target_link_libraries(gaf_run PRIVATE gaf_demo_application gaf_options)
 target_compile_definitions(gaf_run PRIVATE GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas")

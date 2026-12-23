@@ -1,6 +1,6 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22. Later changes add a
+D1 to D14 were **accepted** by the project owner on 2026-12-22. D15 followed on 2026-12-23. Later changes add a
 new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -75,7 +75,7 @@ The plan is immutable data and the engine interprets it. There is no abstract ba
 ## D13. GoogleTest for tests, all dependencies from system packages
 - **Alternatives:** Catch2 and doctest are also suitable. GoogleTest has fixtures, parameterized
   tests, and death tests, and is packaged everywhere.
-- **Why system packages:** nothing is vendored or downloaded during a build.
+- **Why system packages:** nothing is vendored or downloaded during a build. D15 makes one optional exception.
 - **Cost:** versions vary by distribution, so CMake states a minimum and CI records what it used.
 
 ## D14. Eigen for linear algebra, ERFA for Earth geometry and astronomy
@@ -98,3 +98,20 @@ core does not depend on it.
   therefore name both frames, and raw ERFA matrices never leave the wrapper.
 - **Cost:** Eigen is template-heavy and hard to review against JSF++. Neither library is claimed to be
   certified for safety-critical use.
+
+## D15. JSBSim as the first external simulator
+
+- **Decision (2026-12-23):** an optional target `jsbsim` adapts JSBSim 1.3.3 to `Vehicle_adapter` (D11). It is
+  off by default. The owner asked for an open-source flight simulator; the choice of JSBSim and the details
+  below have not been individually reviewed.
+- **Why JSBSim:** it is a library rather than a program, has no graphics, is deterministic with a fixed
+  step, comes with civil airplanes and gliders, and has been in use for over 20 years.
+- **Alternatives:** FlightGear uses JSBSim itself and adds graphics, a separate process, and network timing,
+  which would end exact repetition. Gazebo is centered on robots and brings many dependencies. X-Plane is
+  not open source.
+- **Exception to D13:** Ubuntu has no JSBSim package. CMake downloads the release from PyPI, which holds the
+  complete C++ source, and checks a pinned SHA-256.
+- **Cost:** JSBSim throws exceptions and allocates memory in each step (DEV-16, DEV-17), and its license is
+  LGPL-2.1. Keeping it optional keeps all three out of every other build.
+- **Rejected:** JSBSim's own reset, because two of the three aircraft tested did not repeat exactly after it.
+  The adapter loads the aircraft again.

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- The same with a glider: only the aircraft and the starting speed differ. Needs a build with GAF_JSBSIM=ON. -->
+<system schema-version="1.0" name="jsbsim-glider" base-rate-hz="100">
+  <include category="properties" file="jsbsim/properties.xml"/>
+  <include category="components" file="jsbsim/glider.xml"/>
+  <include category="logging" file="jsbsim/logging.xml"/>
+  <include category="simulation" file="shared/simulated-minute.xml"/>
+</system>

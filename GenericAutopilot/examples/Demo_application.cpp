@@ -7,6 +7,9 @@
 #include <GAF/demo/Demo_components.h>
 #include <GAF/desktop/Desktop_file_system.h>
 #include <GAF/desktop/Desktop_services.h>
+#ifdef GAF_JSBSIM_DATA_DIRECTORY
+#include <GAF/jsbsim/Jsbsim_vehicle.h>
+#endif
 #include <GAF/runtime/System.h>
 #include <GAF/simulation/Mock_services.h>
 #include <GAF/simulation/Mock_vehicles.h>
@@ -19,7 +22,7 @@ namespace
 {
 
 // This is where to add your own component types.
-Status register_components(Component_registry& registry, HAL::Byte_channels& channels)
+Status register_components(Component_registry& registry, HAL::Byte_channels& channels, std::ostream& output)
 {
     Status result{};
     for (const Status status :
@@ -28,6 +31,15 @@ Status register_components(Component_registry& registry, HAL::Byte_channels& cha
     {
         result = result.is_ok() ? status : result;
     }
+#ifdef GAF_JSBSIM_DATA_DIRECTORY
+    if (result.is_ok())
+    {
+        result = Jsbsim::register_airplane(registry, GAF_JSBSIM_DATA_DIRECTORY,
+                                           [&output](const std::string& message) { output << message << '\n'; });
+    }
+#else
+    static_cast<void>(output); // only JSBSim has messages to show
+#endif
     return result;
 }
 
@@ -89,7 +101,7 @@ Exit_code run(const Options& options, std::ostream& output)
     const std::string directory{
         (separator == std::string::npos) ? "" : options.configuration_file.substr(0U, separator + 1U)};
     const Status replays{Simulation::register_replays(registry, files, directory, description, report)};
-    if (!register_components(registry, channels).is_ok())
+    if (!register_components(registry, channels, output).is_ok())
     {
         output << "Component registration failed.\n";
         return Exit_code::run_failed;
@@ -159,7 +171,7 @@ Exit_code list_components(std::ostream& output)
 {
     HAL::Byte_channels channels{};
     Component_registry registry{};
-    if (!register_components(registry, channels).is_ok())
+    if (!register_components(registry, channels, output).is_ok())
     {
         output << "Component registration failed.\n";
         return Exit_code::run_failed;

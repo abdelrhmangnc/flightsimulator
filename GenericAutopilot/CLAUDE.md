@@ -17,7 +17,7 @@ education only.
 
 ## Architecture rules
 - Layers may include only what `tools/check_conventions.py` allows. libxml2 stays in
-  `configuration_xml`; Eigen and ERFA stay in `math`.
+  `configuration_xml`; Eigen and ERFA stay in `math`; JSBSim stays in the optional `jsbsim`.
 - No heap allocation, blocking, or string lookup while the system runs. Startup may allocate.
 - Framework code reports failure with `Status` or `Result`, never exceptions. `GAF_ASSERT` is only
   for programming errors, never for bad input.
@@ -33,9 +33,10 @@ education only.
 
 ## Build and check
     cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
-Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All four must pass. Then:
+Presets: `gcc-release`, `clang-release`, `gcc-sanitize`, `clang-sanitize`. All four must pass, and `jsbsim`
+(downloads JSBSim) after changes to vehicles or the adapter. Then:
     find include src tests examples -name '*.h' -o -name '*.cpp' | xargs clang-format -i
-    find src examples -name "*.cpp" | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
+    find src examples -name "*.cpp" -not -path "src/jsbsim/*" | xargs -P4 -n1 clang-tidy -p build/clang-release --quiet
     cppcheck --std=c++17 --enable=warning,performance,portability --inline-suppr --error-exitcode=1 -I include -I examples src examples --quiet
 `tools/coverage.sh` prints coverage. If `regression_baselines` fails, find out why before updating the
 baselines (`docs/verification.md`).

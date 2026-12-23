@@ -18,6 +18,7 @@ standard.
 | [Interfaces](docs/interfaces.md) | Public C++ API |
 | [Configuration reference](docs/configuration-reference.md) | XML files and rules |
 | [Component reference](docs/component-reference.md) | Ports and parameters of every component type |
+| [JSBSim airplanes](docs/jsbsim.md) | Optional airplanes from an established flight simulator |
 | [Logs and reports](docs/logging.md) | Files that a run writes, and replay |
 | [Verification](docs/verification.md) | What was checked, failure modes, and known gaps |
 | [Requirements](docs/requirements.md) | Requirements, assumptions, and traceability |
@@ -48,10 +49,13 @@ This runs one simulated minute in a fraction of a second and writes CSV files to
 | `signals-real-time.xml` | The same system paced by the real clock |
 | `rover.xml`, `multirotor.xml` | The same loop with two different mock vehicles. Only configuration differs |
 | `tutorial.xml` | The system built in the developer guide |
+| `jsbsim-airplane.xml`, `jsbsim-glider.xml` | Realistic airplanes, in the [optional build with JSBSim](docs/jsbsim.md) |
 | `replay.xml` | Recorded data in place of a vehicle, and what happens when it ends |
 
-The vehicles and controllers are mocks. The motion is simplified and the controllers are open loop.
+Apart from the JSBSim airplanes, the vehicles are mocks with simplified motion. All controllers
+are open-loop mocks.
 
 ## License
 
-[MIT](LICENSE). It covers this directory only, not `../Eureka`.
+[MIT](LICENSE). It covers this directory only, not `../Eureka`. The optional JSBSim is downloaded, not included,
+and is licensed under LGPL-2.1.

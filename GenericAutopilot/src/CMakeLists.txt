@@ -54,3 +54,11 @@ gaf_add_library(simulation
     DEPENDS GAF::components)
 
 gaf_add_library(demo SOURCES demo/Demo_components.cpp DEPENDS GAF::components)
+
+if(GAF_JSBSIM)
+    gaf_add_library(jsbsim
+        SOURCES jsbsim/Jsbsim_vehicle.cpp
+        DEPENDS GAF::components
+        PRIVATE_DEPENDS GAF::math libJSBSim)
+    target_compile_options(gaf_jsbsim PRIVATE -fexceptions) # DEV-16
+endif()
