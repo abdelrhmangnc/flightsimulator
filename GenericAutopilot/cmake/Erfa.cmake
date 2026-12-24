@@ -21,7 +21,10 @@ if(GAF_DOWNLOAD_ERFA)
     # Its test program, and version functions that need its own build system.
     list(FILTER GAF_ERFA_SOURCES EXCLUDE REGEX "/(t_erfa_c|t_erfa_c_extra|erfaversion)\\.c$")
     add_library(gaf_erfa_c STATIC ${GAF_ERFA_SOURCES})
-    target_compile_options(gaf_erfa_c PRIVATE -ffp-contract=off) # as in Gaf_target.cmake
+    if(NOT MSVC)
+        target_compile_options(gaf_erfa_c PRIVATE -ffp-contract=off) # as in Gaf_target.cmake
+    endif()
+    set_target_properties(gaf_erfa_c PROPERTIES FOLDER "Third party")
     target_include_directories(gaf_erfa_c SYSTEM INTERFACE ${GAF_ERFA_SOURCE_DIRECTORY})
     target_link_libraries(gaf_erfa INTERFACE gaf_erfa_c)
 else()

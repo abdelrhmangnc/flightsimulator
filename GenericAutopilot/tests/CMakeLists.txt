@@ -1,4 +1,5 @@
 add_library(gaf_test_support STATIC support/Allocation_counter.cpp)
+set_target_properties(gaf_test_support PROPERTIES FOLDER Tests)
 target_include_directories(gaf_test_support PUBLIC support)
 target_link_libraries(gaf_test_support PUBLIC gaf_options GTest::gtest_main)
 
@@ -8,6 +9,7 @@ function(gaf_add_test name)
     target_link_libraries(${name} PRIVATE gaf_test_support ${ARG_DEPENDS})
     # Per build, so that test runs of different builds cannot disturb each other.
     target_compile_definitions(${name} PRIVATE GAF_TEST_OUTPUT_DIRECTORY="${CMAKE_CURRENT_BINARY_DIR}")
+    set_target_properties(${name} PROPERTIES FOLDER Tests)
     add_test(NAME ${name} COMMAND ${name})
     set_tests_properties(${name} PROPERTIES TIMEOUT 60)
 endfunction()

@@ -61,5 +61,7 @@ if(GAF_JSBSIM)
         SOURCES jsbsim/Jsbsim_vehicle.cpp
         DEPENDS GAF::components
         PRIVATE_DEPENDS GAF::math libJSBSim)
-    target_compile_options(gaf_jsbsim PRIVATE -fexceptions) # DEV-16
+    if(NOT MSVC)
+        target_compile_options(gaf_jsbsim PRIVATE -fexceptions) # DEV-16
+    endif()
 endif()

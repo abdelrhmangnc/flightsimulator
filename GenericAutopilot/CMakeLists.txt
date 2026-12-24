@@ -10,6 +10,8 @@ option(GAF_ASSERTIONS "Terminate on a broken precondition" ON)
 option(GAF_COVERAGE "Instrument for the coverage report (Clang only)" OFF)
 set(GAF_SANITIZERS "" CACHE STRING "Value for -fsanitize=, for example address,undefined")
 
+# Groups the projects of a Visual Studio solution.
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 include(cmake/Gaf_target.cmake)
 
 find_package(LibXml2 2.9.14 REQUIRED)

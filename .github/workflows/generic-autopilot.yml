@@ -45,6 +45,26 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }}
       - run: ctest --preset ${{ matrix.preset }}
+  visual-studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, preset: visual-studio }
+          - { os: windows-2025, preset: visual-studio-2026 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: GenericAutopilot
+    env:
+      VCPKG_ROOT: C:\vcpkg
+    steps:
+      - uses: actions/checkout@v4
+      - run: git -C C:\vcpkg rev-parse HEAD; cmake --version; & "C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe" -all -property displayName
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - run: ctest --preset ${{ matrix.preset }}
   lint:
     runs-on: ubuntu-24.04
     steps:

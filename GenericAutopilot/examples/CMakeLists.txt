@@ -16,3 +16,9 @@ endif()
 add_executable(gaf_run main.cpp)
 target_link_libraries(gaf_run PRIVATE gaf_demo_application gaf_options)
 target_compile_definitions(gaf_run PRIVATE GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas")
+set_target_properties(gaf_tutorial gaf_demo_application gaf_run PROPERTIES FOLDER Examples)
+# What Visual Studio starts with F5. Other generators ignore this.
+set_property(DIRECTORY ${PROJECT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT gaf_run)
+set_target_properties(gaf_run PROPERTIES
+    VS_DEBUGGER_WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+    VS_DEBUGGER_COMMAND_ARGUMENTS examples/configurations/helicopter-hold.xml)
