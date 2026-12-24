@@ -66,6 +66,14 @@ folders. JSBSim is included. You need the workload *Desktop development with C++
 For Visual Studio 2026, use `visual-studio-2026` in both places. The first `cmake` command builds the libraries, which
 takes several minutes. Then press F5 in Visual Studio to run the helicopter-hold example. Its logs go to `log`.
 
+**Without vcpkg:** some networks block the programs that vcpkg downloads. The preset `visual-studio-source` needs no
+vcpkg and no `VCPKG_ROOT`. It gets the source code of the libraries, with Git from GitHub and as archives from
+files.pythonhosted.org, and builds them as part of the solution:
+
+    cmake --preset visual-studio-source
+    cmake --build --preset visual-studio-source --parallel
+    cmake --open build\visual-studio-source
+
 The `.sln` file is generated, so change `CMakeLists.txt` instead of the project settings. To build and test without
 opening Visual Studio, use `cmake --build --preset visual-studio` and `ctest --preset visual-studio`.
 
