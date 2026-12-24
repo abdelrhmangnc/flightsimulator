@@ -43,7 +43,7 @@ found in the audit below and describe existing code. They were accepted on 2026-
 asked for the work to be completed without waiting for approvals; the owner did not comment on them
 individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and were
 approved on 2026-12-23. DEV-18 came with the Windows build and was approved on the same day.
-DEV-19 and DEV-20 are **proposed** and wait for approval.
+DEV-19 and DEV-20 came with the STM32 example and Visual Studio, and were approved on 2026-12-24.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|

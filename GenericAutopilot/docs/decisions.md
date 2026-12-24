@@ -1,7 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23. D20 and D21
-are **proposed**: the owner asked for both features, but has not yet reviewed the details. Later
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23,
+and D20 and D21 on 2026-12-24. Later
 changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -185,7 +185,7 @@ core does not depend on it.
 
 ## D20. Visual Studio, with libraries from vcpkg
 
-- **Decision (2026-12-24, proposed):** CMake also generates a solution for Visual Studio 2022 and 2026, with one
+- **Decision (2026-12-24):** CMake also generates a solution for Visual Studio 2022 and 2026, with one
   project per target. The owner asked for it. This replaces the reason against Visual Studio in D18; MSYS2 stays.
 - **Libraries:** vcpkg builds Eigen, libxml2, and GoogleTest, listed in `vcpkg.json`. ERFA and JSBSim are downloaded
   as before (D15, D18). The versions of the three are those of the installed vcpkg, not pinned.
@@ -196,7 +196,7 @@ core does not depend on it.
 
 ## D21. The simulation on an STM32
 
-- **Decision (2026-12-24, proposed):** `examples/stm32` runs a mock vehicle on a microcontroller. The owner asked for
+- **Decision (2026-12-24):** `examples/stm32` runs a mock vehicle on a microcontroller. The owner asked for
   a way to run the framework from STM32CubeIDE.
 - **Simulation only.** The brief excludes flight-ready configurations and actuator commands, and this does not
   change that: the program uses no peripheral except a serial port that sends logs.
