@@ -15,11 +15,14 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "GAF_COVERAGE": "ON" } },
     { "name": "jsbsim", "inherits": "gcc", "displayName": "With the JSBSim airplane; downloads JSBSim",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "GAF_JSBSIM": "ON" } },
-    { "name": "visual-studio", "displayName": "Visual Studio 2022 solution",
-      "generator": "Visual Studio 17 2022", "architecture": "x64",
+    { "name": "visual-studio-base", "hidden": true, "generator": "Visual Studio 17 2022", "architecture": "x64",
       "cacheVariables": { "GAF_JSBSIM": "ON" }, "binaryDir": "${sourceDir}/build/${presetName}",
-      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
+    { "name": "visual-studio", "inherits": "visual-studio-base", "displayName": "Visual Studio 2022 solution",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" },
+    { "name": "visual-studio-source", "inherits": "visual-studio-base",
+      "displayName": "Visual Studio 2022 solution without vcpkg; builds the libraries from source",
+      "cacheVariables": { "GAF_DOWNLOAD_LIBRARIES": "ON" } },
     { "name": "visual-studio-2026", "inherits": "visual-studio", "displayName": "Visual Studio 2026 solution",
       "generator": "Visual Studio 18 2026" }
   ],
@@ -31,6 +34,7 @@
     { "name": "coverage", "configurePreset": "coverage" },
     { "name": "jsbsim", "configurePreset": "jsbsim" },
     { "name": "visual-studio", "configurePreset": "visual-studio", "configuration": "Release" },
+    { "name": "visual-studio-source", "configurePreset": "visual-studio-source", "configuration": "Release" },
     { "name": "visual-studio-2026", "configurePreset": "visual-studio-2026", "configuration": "Release" }
   ],
   "testPresets": [
@@ -42,6 +46,8 @@
       "environment": { "LLVM_PROFILE_FILE": "${sourceDir}/build/coverage/profiles/%p.profraw" } },
     { "name": "jsbsim", "configurePreset": "jsbsim", "output": { "outputOnFailure": true } },
     { "name": "visual-studio", "configurePreset": "visual-studio", "configuration": "Release",
+      "output": { "outputOnFailure": true } },
+    { "name": "visual-studio-source", "configurePreset": "visual-studio-source", "configuration": "Release",
       "output": { "outputOnFailure": true } },
     { "name": "visual-studio-2026", "configurePreset": "visual-studio-2026", "configuration": "Release",
       "output": { "outputOnFailure": true } }

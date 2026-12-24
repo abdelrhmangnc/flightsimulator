@@ -192,6 +192,9 @@ core does not depend on it.
 - **Warnings:** `/W4` as errors. It has no equal of some GCC warnings, so GCC and Clang remain the stricter check.
 - **Exceptions** stay enabled, because Microsoft's standard library does not officially support turning them off. The
   framework still throws none (DEV-20).
+- **Without vcpkg (added 2026-12-24):** the owner's network refuses the programs that vcpkg downloads, and GitLab,
+  where Eigen is hosted. With `GAF_DOWNLOAD_LIBRARIES`, CMake builds the three from pinned source instead. Eigen then
+  comes from a Python package; its headers were compared with the 3.4.0 release and are identical.
 - **Alternative:** hand-written project files would have to be kept in step with CMake.
 
 ## D21. The simulation on an STM32

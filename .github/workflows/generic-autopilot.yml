@@ -51,6 +51,7 @@ jobs:
       matrix:
         include:
           - { os: windows-2022, preset: visual-studio }
+          - { os: windows-2022, preset: visual-studio-source }
           - { os: windows-2025, preset: visual-studio-2026 }
     runs-on: ${{ matrix.os }}
     defaults:
