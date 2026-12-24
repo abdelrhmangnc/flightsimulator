@@ -1,8 +1,10 @@
 // Application assembly.
 #include <Cart.h>
+#include <Cpp_export.h>
 #include <Demo_application.h>
 #include <Position_switch.h>
 
+#include <GAF/configuration/Configuration_validator.h>
 #include <GAF/configuration_xml/Configuration_loader.h>
 #include <GAF/demo/Demo_components.h>
 #include <GAF/desktop/Desktop_file_system.h>
@@ -168,6 +170,37 @@ Exit_code run(const Options& options, std::ostream& output)
         output << "The logs are incomplete (" << to_text(system.log_status().code()) << ").\n";
     }
     return (status.is_ok() && system.log_status().is_ok()) ? Exit_code::success : Exit_code::run_failed;
+}
+
+Exit_code export_cpp(const Options& options, std::ostream& output)
+{
+    Desktop::Desktop_file_system files{};
+    Configuration_report report{};
+    const Result<System_description> loaded{
+        load_configuration(files, options.configuration_file, options.schema_directory, report)};
+    if (!loaded.is_ok())
+    {
+        return refuse(report, output);
+    }
+    const System_description& description{loaded.value()};
+    if (!description.simulation.replays.empty())
+    {
+        output << "A replay reads a file, so this configuration cannot be exported.\n";
+        return Exit_code::invalid_configuration;
+    }
+    HAL::Byte_channels channels{Simulation::create_channels(description.channels, report)};
+    Component_registry registry{};
+    if (!register_components(registry, channels, output).is_ok())
+    {
+        output << "Component registration failed.\n";
+        return Exit_code::run_failed;
+    }
+    if (!validate(description, registry.catalog(), report).is_ok() || !report.empty())
+    {
+        return refuse(report, output);
+    }
+    output << to_cpp(description);
+    return Exit_code::success;
 }
 
 Exit_code list_components(std::ostream& output)

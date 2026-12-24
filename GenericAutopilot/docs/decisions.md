@@ -1,6 +1,7 @@
 # Architecture decision record
 
-D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23. Later
+D1 to D14 were **accepted** by the project owner on 2026-12-22, and D15 to D19 on 2026-12-23,
+and D20 and D21 on 2026-12-24. Later
 changes add a new entry that supersedes the old one, rather than rewriting it.
 
 ## D1. New directory, leaving `Eureka` alone
@@ -181,3 +182,28 @@ core does not depend on it.
 - **In `simulation`, not in the framework core,** beside the mock vehicles they are meant for.
 - **Cost:** nothing can technically stop somebody from connecting them to something else. The header, README, and
   this entry say that they are unfit for it: they do not notice a plausible but wrong measurement.
+
+## D20. Visual Studio, with libraries from vcpkg
+
+- **Decision (2026-12-24):** CMake also generates a solution for Visual Studio 2022 and 2026, with one
+  project per target. The owner asked for it. This replaces the reason against Visual Studio in D18; MSYS2 stays.
+- **Libraries:** vcpkg builds Eigen, libxml2, and GoogleTest, listed in `vcpkg.json`. ERFA and JSBSim are downloaded
+  as before (D15, D18). The versions of the three are those of the installed vcpkg, not pinned.
+- **Warnings:** `/W4` as errors. It has no equal of some GCC warnings, so GCC and Clang remain the stricter check.
+- **Exceptions** stay enabled, because Microsoft's standard library does not officially support turning them off. The
+  framework still throws none (DEV-20).
+- **Alternative:** hand-written project files would have to be kept in step with CMake.
+
+## D21. The simulation on an STM32
+
+- **Decision (2026-12-24):** `examples/stm32` runs a mock vehicle on a microcontroller. The owner asked for
+  a way to run the framework from STM32CubeIDE.
+- **Simulation only.** The brief excludes flight-ready configurations and actuator commands, and this does not
+  change that: the program uses no peripheral except a serial port that sends logs.
+- **Configuration as C++:** libxml2 and a file system do not belong on the chip, so `gaf_run --export-cpp` checks the
+  XML and writes it as code. A test compares the stored code with the XML.
+- **An example, not a new layer.** The framework needed no change except in its build files. `GAF_EMBEDDED` leaves out
+  the libraries that need an operating system, Eigen, or ERFA.
+- **Own startup code** for the STM32F4, without ST's libraries. It is short, needs no download or license, and runs in
+  QEMU. Other chips supply two functions instead.
+- **Cost:** a real board was not available, so clock, pin, and serial port are checked against an emulator only.

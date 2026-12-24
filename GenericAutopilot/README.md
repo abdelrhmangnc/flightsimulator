@@ -19,6 +19,7 @@ standard.
 | [Configuration reference](docs/configuration-reference.md) | XML files and rules |
 | [Component reference](docs/component-reference.md) | Ports and parameters of every component type |
 | [JSBSim airplanes](docs/jsbsim.md) | Optional airplanes from an established flight simulator |
+| [The simulation on an STM32](docs/stm32.md) | Building with STM32CubeIDE, and what was tried |
 | [Logs and reports](docs/logging.md) | Files that a run writes, and replay |
 | [Verification](docs/verification.md) | What was checked, failure modes, and known gaps |
 | [Requirements](docs/requirements.md) | Requirements, assumptions, and traceability |
@@ -46,7 +47,32 @@ MSYS2 window, and run:
 
 The first `cmake` command also downloads the source of ERFA. The result is an ordinary Windows program,
 `gaf_run.exe`. It needs DLLs of MSYS2, so start it from the same window, or add `C:\msys64\ucrt64\bin` to your
-`PATH`. Visual Studio's compiler is not supported.
+`PATH`.
+
+### Visual Studio
+
+This creates a solution for Visual Studio 2022 with one project for each library, program, and test, sorted into
+folders. JSBSim is included. You need the workload *Desktop development with C++*, Python, and
+[vcpkg](https://github.com/microsoft/vcpkg), which builds the libraries. In **Developer PowerShell**:
+
+    git clone https://github.com/microsoft/vcpkg C:\vcpkg
+    C:\vcpkg\bootstrap-vcpkg.bat
+    $env:VCPKG_ROOT = "C:\vcpkg"
+    git clone https://github.com/abdelrhmangnc/flightsimulator
+    cd flightsimulator\GenericAutopilot
+    cmake --preset visual-studio
+    cmake --open build\visual-studio
+
+For Visual Studio 2026, use `visual-studio-2026` in both places. The first `cmake` command builds the libraries, which
+takes several minutes. Then press F5 in Visual Studio to run the helicopter-hold example. Its logs go to `log`.
+
+The `.sln` file is generated, so change `CMakeLists.txt` instead of the project settings. To build and test without
+opening Visual Studio, use `cmake --build --preset visual-studio` and `ctest --preset visual-studio`.
+
+### STM32
+
+The helicopter example also runs on an STM32F4 microcontroller, as a simulation without any control of hardware.
+[The simulation on an STM32](docs/stm32.md) explains how to build it with STM32CubeIDE.
 
 Dependencies: libxml2 (XML and XSD), Eigen and ERFA (math), GoogleTest (tests only).
 

@@ -17,7 +17,7 @@ vehicle, and nothing here claims otherwise.
 | Modular and replaceable parts | Yes. Layer rules are checked on every push |
 | Deterministic | Yes in simulation: repeated runs are byte-identical. In real-time mode, timing depends on the desktop system |
 | Failures are not hidden | Yes for the failures listed in [verification.md](verification.md), which also names four that nothing detects |
-| JSF++ and MISRA ideas | Applied and audited against JSF++, with 17 documented deviations. No formal compliance |
+| JSF++ and MISRA ideas | Applied and audited against JSF++, with 19 documented deviations. No formal compliance |
 | No operational control | Yes. Controllers are open-loop mocks, except two teaching controllers for the mock vehicles (D19). Actuators have no command interface |
 
 [requirements.md](requirements.md) gives the evidence for each requirement.
@@ -33,7 +33,7 @@ vehicle, and nothing here claims otherwise.
 - **Vehicle files describe sensors and actuators, but nothing links them to components.**
 - **Loopback is the only communication channel.** There are no serial or network channels.
 - **Log files are written by the main thread**, so a slow disk can delay a real-time run.
-- **Linux and Windows on x86-64 only** have been tried, Windows only with GCC from MSYS2.
+- **Linux and Windows on x86-64** have been tried, and one example in an [emulated STM32](stm32.md), not on a board.
 
 ## If the work continues
 

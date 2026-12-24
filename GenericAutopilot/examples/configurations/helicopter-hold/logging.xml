@@ -1,4 +1,4 @@
-<logging schema-version="1.0" output-directory="log/helicopter-hold">
+<logging schema-version="1.0" output-directory="log/helicopter-hold" queue-capacity="32">
   <record property="/target/height" rate-hz="10"/>
   <record property="/target/heading" rate-hz="10"/>
   <record property="/demand/climb-rate" rate-hz="10"/>

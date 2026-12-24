@@ -1,0 +1,6 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "generic-autopilot",
+  "version": "0.1.0",
+  "dependencies": [ "eigen3", "gtest", { "name": "libxml2", "default-features": false } ]
+}

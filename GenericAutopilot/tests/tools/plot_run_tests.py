@@ -51,6 +51,15 @@ class Plot_run_test(unittest.TestCase):
         self.assertEqual(chart["lines"][0]["values"], [None, 6.0, None])
         self.assertEqual(chart["lines"][0]["times"], [0.0, 1.0, 2.0])
 
+    def test_skips_other_output_in_a_serial_capture(self):
+        rows = '0,/a,float64,m,5,valid\n# 0,info,"state changed,x\n# \n1000000000,/a,float64,m,6,valid\n# finished: ok\n'
+        file = self.directory / "properties.csv"
+        file.write_text("# system: x\n" + HEADER + rows, encoding="utf-8")
+        self.assertEqual([p.values for p in plot_run.read_log(file)[0]], [[[5.0], [6.0]]])
+        file.write_text("# system: x\n" + HEADER + "# x\nbad\n", encoding="utf-8")
+        with self.assertRaisesRegex(plot_run.Bad_log, "properties.csv:4: "):
+            plot_run.read_log(file)
+
     def test_shows_angles_in_degrees(self):
         chart, = self.charts(f"0,/heading,float64,rad,{math.pi},valid\n")
         self.assertEqual((chart["unit"], chart["lines"][0]["values"], chart["lines"][0]["wraps"]), ("°", [180.0], True))
