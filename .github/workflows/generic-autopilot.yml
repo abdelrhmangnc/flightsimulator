@@ -65,6 +65,18 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: ctest --preset ${{ matrix.preset }}
+  stm32:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [MinSizeRel, Debug]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib qemu-system-arm
+      - run: cmake -S examples/stm32 -B build/stm32 -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DGAF_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build build/stm32
+      - run: python3 tools/check_stm32.py build/stm32/gaf_stm32f4.elf tests/baselines/helicopter-hold
   lint:
     runs-on: ubuntu-24.04
     steps:
@@ -72,7 +84,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ninja-build clang-18 clang-format-18 clang-tidy-18 cppcheck libxml2-dev libeigen3-dev liberfa-dev libgtest-dev
       - run: find include src tests examples -name '*.h' -o -name '*.cpp' | xargs clang-format-18 --dry-run --Werror
       - run: cmake --preset clang-release
-      - run: find src examples -name "*.cpp" -not -path "src/jsbsim/*" | xargs -P4 -n1 clang-tidy-18 -p build/clang-release --quiet
+      - run: find src examples -name "*.cpp" -not -path "src/jsbsim/*" -not -path "examples/stm32/*" | xargs -P4 -n1 clang-tidy-18 -p build/clang-release --quiet
       - run: cmake --preset jsbsim -DCMAKE_CXX_COMPILER=clang++
       - run: clang-tidy-18 -p build/jsbsim --quiet src/jsbsim/*.cpp
       - run: cppcheck --std=c++17 --enable=warning,performance,portability --inline-suppr --error-exitcode=1 -j4 -I include -I examples src examples --quiet

@@ -1,10 +1,11 @@
 # Each library may depend only on what is listed here. See docs/architecture.md, section 2.
-gaf_add_library(core SOURCES core/Assertion.cpp core/Status.cpp core/Unit.cpp)
-target_compile_definitions(gaf_core PRIVATE GAF_ASSERTIONS_ENABLED=$<BOOL:${GAF_ASSERTIONS}>)
-
-gaf_add_library(math SOURCES math/Geodesy.cpp DEPENDS GAF::core Eigen3::Eigen PRIVATE_DEPENDS GAF::erfa)
-# Excludes Eigen's LGPL code.
-target_compile_definitions(gaf_math PUBLIC EIGEN_MPL2_ONLY)
+# With GAF_EMBEDDED, the program supplies the functions of Assertion.h, and libraries that need an operating system or
+# another library are left out.
+gaf_add_library(core SOURCES core/Status.cpp core/Unit.cpp)
+if(NOT GAF_EMBEDDED)
+    target_sources(gaf_core PRIVATE core/Assertion.cpp)
+    target_compile_definitions(gaf_core PRIVATE GAF_ASSERTIONS_ENABLED=$<BOOL:${GAF_ASSERTIONS}>)
+endif()
 
 gaf_add_library(diagnostics SOURCES diagnostics/Event.cpp diagnostics/Event_queue.cpp DEPENDS GAF::core)
 
@@ -22,14 +23,6 @@ gaf_add_library(configuration
             configuration/Configuration_validator.cpp
             configuration/Execution_order.cpp
     DEPENDS GAF::interfaces)
-
-gaf_add_library(configuration_xml
-    SOURCES configuration_xml/Configuration_loader.cpp configuration_xml/XML_document.cpp
-    DEPENDS GAF::configuration GAF::hal
-    PRIVATE_DEPENDS LibXml2::LibXml2)
-target_include_directories(gaf_configuration_xml PRIVATE configuration_xml)
-
-gaf_add_library(desktop SOURCES desktop/Desktop_file_system.cpp desktop/Desktop_services.cpp DEPENDS GAF::hal)
 
 gaf_add_library(components
     SOURCES components/Channel_ports.cpp
@@ -53,6 +46,22 @@ gaf_add_library(simulation
     SOURCES simulation/Hold_controllers.cpp simulation/Mock_services.cpp simulation/Mock_vehicles.cpp
         simulation/Replay.cpp
     DEPENDS GAF::components)
+
+if(GAF_EMBEDDED)
+    return()
+endif()
+
+gaf_add_library(math SOURCES math/Geodesy.cpp DEPENDS GAF::core Eigen3::Eigen PRIVATE_DEPENDS GAF::erfa)
+# Excludes Eigen's LGPL code.
+target_compile_definitions(gaf_math PUBLIC EIGEN_MPL2_ONLY)
+
+gaf_add_library(configuration_xml
+    SOURCES configuration_xml/Configuration_loader.cpp configuration_xml/XML_document.cpp
+    DEPENDS GAF::configuration GAF::hal
+    PRIVATE_DEPENDS LibXml2::LibXml2)
+target_include_directories(gaf_configuration_xml PRIVATE configuration_xml)
+
+gaf_add_library(desktop SOURCES desktop/Desktop_file_system.cpp desktop/Desktop_services.cpp DEPENDS GAF::hal)
 
 gaf_add_library(demo SOURCES demo/Demo_components.cpp DEPENDS GAF::components PRIVATE_DEPENDS GAF::math)
 

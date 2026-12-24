@@ -12,6 +12,7 @@ network and no other files. --open shows it in the browser. Only Python's standa
 - Angles are shown in degrees, although logs hold radians.
 - "north" and "east" beside each other, or a vector named "ned", also give a map of the path.
 - A line has a gap where the value was not valid.
+- Lines that start with "#" are skipped. The STM32 example puts its other output there.
 """
 import argparse
 import csv
@@ -49,14 +50,20 @@ def numbers(type_name, text):
     return values
 
 
+def is_comment(row):
+    return bool(row) and row[0].startswith("#")
+
+
 def read_log(path):
     """Returns the properties that can be drawn, and the paths of those that cannot."""
     properties, skipped, last_time = {}, [], -1
     with open(path, encoding="utf-8", newline="") as file:
         rows = csv.reader(file)
-        if next(rows, None) != HEADER:
+        if next((row for row in rows if not is_comment(row)), None) != HEADER:
             raise Bad_log(f"{path}: not a property log, its first line should be {','.join(HEADER)}")
         for row in rows:
+            if is_comment(row):
+                continue
             where = f"{path}:{rows.line_num}"
             if len(row) != len(HEADER):
                 raise Bad_log(f"{where}: {len(row)} fields instead of {len(HEADER)}")

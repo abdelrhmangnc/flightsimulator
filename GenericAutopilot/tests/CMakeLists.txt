@@ -42,6 +42,21 @@ if(GAF_BUILD_EXAMPLES)
     gaf_add_test(application_tests SOURCES integration/Application_tests.cpp DEPENDS gaf_demo_application)
     gaf_add_test(spatial_tests SOURCES integration/Spatial_tests.cpp
         DEPENDS gaf_demo_application GAF::runtime GAF::simulation)
+    foreach(name IN ITEMS helicopter-hold attitude signals)
+        set(source ${PROJECT_SOURCE_DIR}/examples/stm32/System_configuration.cpp)
+        if(NOT name STREQUAL "helicopter-hold")
+            set(source ${CMAKE_CURRENT_BINARY_DIR}/exported-${name}.cpp)
+            file(GLOB parts CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/examples/configurations/${name}/*.xml)
+            add_custom_command(OUTPUT ${source}
+                COMMAND gaf_run --export-cpp ${PROJECT_SOURCE_DIR}/examples/configurations/${name}.xml > ${source}
+                DEPENDS gaf_run ${PROJECT_SOURCE_DIR}/examples/configurations/${name}.xml ${parts} VERBATIM)
+        endif()
+        gaf_add_test(cpp_export_${name}_tests SOURCES integration/Cpp_export_tests.cpp ${source}
+            DEPENDS gaf_demo_application GAF::configuration_xml GAF::desktop)
+        target_compile_definitions(cpp_export_${name}_tests PRIVATE
+            GAF_SCHEMA_DIRECTORY="${PROJECT_SOURCE_DIR}/config/schemas" GAF_EXPORTED_FILE="${source}"
+            GAF_XML_CONFIGURATION="${PROJECT_SOURCE_DIR}/examples/configurations/${name}.xml")
+    endforeach()
     gaf_add_test(tutorial_tests SOURCES integration/Tutorial_tests.cpp DEPENDS gaf_tutorial GAF::runtime)
     add_test(NAME document_check
         COMMAND Python3::Interpreter ${PROJECT_SOURCE_DIR}/tools/check_documents.py ${PROJECT_SOURCE_DIR}
