@@ -19,7 +19,8 @@ extern "C"
 
     /* ---- The simulation supplies this. ---- */
 
-    /* Runs the configured simulation once. Needs about 16 KB of stack, and the heap. Returns 0 if all went well. */
+    /* Runs the configured simulation once. The helicopter example needs 4 KB of
+     * stack and 90 KB of heap. Returns 0 if all went well. */
     int32_t gaf_run_simulation(void);
 
 #ifdef __cplusplus

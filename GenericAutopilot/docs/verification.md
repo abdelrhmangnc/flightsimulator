@@ -9,7 +9,9 @@ research tool. It is not a safety assessment, and no compliance is claimed.
 |---|---|
 | Four builds: GCC and Clang, release and with address and undefined-behavior sanitizers | Compiler warnings as errors, memory errors, undefined behavior |
 | Windows builds with GCC from MSYS2, with its current library versions | That nothing depends on Linux |
-| All tests in each build | See [requirements.md](requirements.md) for what each test shows |
+| Windows builds with Visual Studio 2022 and 2026, including JSBSim | That a third compiler agrees |
+| STM32 example in QEMU, compared with the baselines of helicopter-hold | That the core runs on a microcontroller, without an operating system |
+| All tests in each desktop build | See [requirements.md](requirements.md) for what each test shows |
 | `regression_baselines` | Results of the simulated example systems against stored files |
 | `convention_check` | Layer dependencies and several JSF++ rules |
 | `document_check` | Links, quoted code, test names, and the component reference in the documents |
@@ -92,7 +94,8 @@ fallback message in a case where another message is already given.
 
 - How the plots look. `plot_run_tests` checks their data; the page itself was looked at in Chromium only.
 - Other vehicle kinds than rover, multirotor, boat, helicopter, and the airplanes in [jsbsim.md](jsbsim.md).
-- Other platforms than x86-64 Linux and Windows, and Visual Studio's compiler.
+- Other platforms than x86-64 Linux and Windows. The STM32 example ran in an emulator only: not on a board, and not
+  from STM32CubeIDE. clang-tidy does not check its code.
 - On Windows: sanitizers, Clang, and allocations made inside the C++ library's DLL, which the test that
   forbids them while running cannot see there.
 - Real-time behavior under load. The desktop clock gives no guarantees.

@@ -8,6 +8,7 @@ MEMORY
 ENTRY(reset_handler)
 stack_top = ORIGIN(RAM) + LENGTH(RAM);
 stack_size = 16K;
+minimum_heap = 92K; /* the helicopter example needs 90K */
 
 SECTIONS
 {
@@ -23,11 +24,11 @@ SECTIONS
     .data : { data_start = .; *(.data*) *(.got*) *(.igot*) . = ALIGN(4); data_end = .; } > RAM AT > FLASH
     data_source = LOADADDR(.data);
     .bss (NOLOAD) : { bss_start = .; *(.bss*) *(COMMON) . = ALIGN(8); bss_end = .; } > RAM
-    .heap (NOLOAD) : { heap_start = .; . = . + 32K; } > RAM /* fails to link if less than this is left */
+    .heap (NOLOAD) : { heap_start = .; . = . + minimum_heap; } > RAM
     heap_end = stack_top - stack_size;
     .rel.dyn : { *(.rel.iplt) } > FLASH
     ASSERT(SIZEOF(.rel.dyn) == 0, "relocation at run time is not supported")
-    ASSERT(heap_start + 32K <= heap_end, "not enough RAM")
+    ASSERT(heap_start + minimum_heap <= heap_end, "not enough RAM")
 
     /* Information for the debugger, which is not loaded. A section that is not named anywhere here is an error. */
     .comment 0 : { *(.comment) }

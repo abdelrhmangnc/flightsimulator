@@ -32,7 +32,7 @@ Rule numbers below were checked against [document 2RDU00001 Rev C, December 2005
 | Warnings are fixed, not suppressed. An unavoidable suppression has a reason beside it | 218 | Review |
 
 Warning set: `-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast
--Wdouble-promotion -Wfloat-equal -Wnull-dereference -Werror`.
+-Wdouble-promotion -Wfloat-equal -Wnull-dereference -Werror`. Visual Studio: `/W4 /WX`.
 
 ## Deviations from JSF++
 
@@ -43,6 +43,7 @@ found in the audit below and describe existing code. They were accepted on 2026-
 asked for the work to be completed without waiting for approvals; the owner did not comment on them
 individually. DEV-16 and DEV-17 came with JSBSim ([D15](decisions.md)) and were
 approved on 2026-12-23. DEV-18 came with the Windows build and was approved on the same day.
+DEV-19 and DEV-20 are **proposed** and wait for approval.
 
 | ID | AV Rule | Strength | Deviation | Reason |
 |---|---|---|---|---|
@@ -63,6 +64,8 @@ approved on 2026-12-23. DEV-18 came with the Windows build and was approved on t
 | DEV-16 | 208 | shall | `src/jsbsim` is compiled with exceptions and catches them | JSBSim throws. Every call to it is wrapped, so no exception leaves the adapter |
 | DEV-17 | 206 | shall | The JSBSim airplane allocates memory while running | JSBSim does so internally. Optional simulation target only |
 | DEV-18 | 26 | shall | Conditional compilation in `tests/support/Allocation_counter.cpp` and `tests/integration/Jsbsim_tests.cpp` | Windows has no `std::aligned_alloc` or `setenv`; test code only |
+| DEV-19 | 47, 182, 209 | shall | Fixed register addresses, names that start with `_`, and `int` in `examples/stm32/Board_stm32f4.cpp` | A chip's registers and the functions its C library calls are given; example code only |
+| DEV-20 | 208 | shall | Visual Studio builds the framework with exceptions enabled | Its standard library does not officially support turning them off. The framework throws none, which the other builds enforce |
 
 AV Rule 16 restricts the libraries usable in safety-critical code. None of libxml2, Eigen, ERFA, or the desktop
 standard library is claimed to meet it, which is one reason this framework is not suitable for such use.

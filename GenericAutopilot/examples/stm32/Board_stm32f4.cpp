@@ -1,6 +1,8 @@
 // Startup and serial port of an STM32F4, without ST's libraries. The chip keeps the 16 MHz internal clock that it
 // starts with, so the program does not depend on the crystal of the board.
 //
+// Deviation DEV-19 (AV Rules 47, 182, 209): registers are fixed addresses, and the C library sets names and types.
+//
 // Output: USART2 on pin PA2, 115200 baud, 8N1. NUCLEO-64 boards connect it to their USB port.
 #include <Board.h>
 
@@ -158,7 +160,8 @@ extern "C"
     void* _sbrk(const std::ptrdiff_t increment)
     {
         static char* end{&heap_start};
-        if (increment > (&heap_end - end))
+        const std::uintptr_t limit{reinterpret_cast<std::uintptr_t>(&heap_end)};
+        if (increment > static_cast<std::ptrdiff_t>(limit - reinterpret_cast<std::uintptr_t>(end)))
         {
             errno = ENOMEM;
             return reinterpret_cast<void*>(-1);
