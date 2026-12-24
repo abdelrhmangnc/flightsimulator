@@ -56,6 +56,9 @@ class Plot_run_test(unittest.TestCase):
         file = self.directory / "properties.csv"
         file.write_text("# system: x\n" + HEADER + rows, encoding="utf-8")
         self.assertEqual([p.values for p in plot_run.read_log(file)[0]], [[[5.0], [6.0]]])
+        file.write_text("# system: x\n" + HEADER + "# x\nbad\n", encoding="utf-8")
+        with self.assertRaisesRegex(plot_run.Bad_log, "properties.csv:4: "):
+            plot_run.read_log(file)
 
     def test_shows_angles_in_degrees(self):
         chart, = self.charts(f"0,/heading,float64,rad,{math.pi},valid\n")

@@ -50,21 +50,17 @@ def numbers(type_name, text):
     return values
 
 
-def is_comment(row):
-    return bool(row) and row[0].startswith("#")
-
-
 def read_log(path):
     """Returns the properties that can be drawn, and the paths of those that cannot."""
     properties, skipped, last_time = {}, [], -1
     with open(path, encoding="utf-8", newline="") as file:
-        rows = csv.reader(file)
-        if next((row for row in rows if not is_comment(row)), None) != HEADER:
+        # A line that is skipped still counts, so that error messages give the right line.
+        lines = [(number, line) for number, line in enumerate(file, 1) if not line.startswith("#")]
+        rows = csv.reader(line for _, line in lines)
+        if next(rows, None) != HEADER:
             raise Bad_log(f"{path}: not a property log, its first line should be {','.join(HEADER)}")
         for row in rows:
-            if is_comment(row):
-                continue
-            where = f"{path}:{rows.line_num}"
+            where = f"{path}:{lines[rows.line_num - 1][0]}"
             if len(row) != len(HEADER):
                 raise Bad_log(f"{where}: {len(row)} fields instead of {len(HEADER)}")
             time_text, name, type_name, unit, value, quality = row
